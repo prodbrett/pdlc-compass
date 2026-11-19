@@ -1,0 +1,556 @@
+# PDLC Compass — Jira Backlog Breakdown (`Business Epic > Capability > Feature`)
+
+This document decomposes the **PDLC Compass** application into a Jira-ready backlog following the **`Business Epic > Capability > Feature`** hierarchy. Every item specifies its **parent–child relationships**, **named user group / business value**, and **machine-testable Acceptance Criteria** written in deterministic `Given / When / Then` (BDD) format suitable for automated UI/E2E testing (e.g., Playwright, Cypress) or unit/integration test harnesses.
+
+---
+
+## 1. Parent–Child Traceability Matrix
+
+| Key | Issue Type | Parent Key | Child Keys | Title | Named User Group / Domain |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **BE-01** | Business Epic | — | `CAP-01`, `CAP-02`, `CAP-03`, `CAP-04` | PDLC Compass — Operating Model Visibility, Continuous Improvement & Delivery Governance Platform | Enterprise Product, Engineering, Agile & Executive Leadership |
+| **CAP-01** | Capability | `BE-01` | `FEAT-01` .. `FEAT-08` | Review & Insights — Executive Reporting, Ways of Working Visibility & Peer Learning | Executives, Portfolio & Journey Lab Leaders, Agile Coaches, Team Members & New Joiners |
+| **FEAT-01** | Feature | `CAP-01` | — | Quarterly Business Review (QBR) & Full-Screen Presentation Export | Review & Insights · Page 1 (`qbr`) |
+| **FEAT-02** | Feature | `CAP-01` | — | Delivery Rollup | Review & Insights · Page 2 (`portfolio`) |
+| **FEAT-03** | Feature | `CAP-01` | — | Ways of Working Improvement | Review & Insights · Page 3 (`trends`) |
+| **FEAT-04** | Feature | `CAP-01` | — | Community of Practice (Peer Benchmarking) | Review & Insights · Page 4 (`compare`) |
+| **FEAT-05** | Feature | `CAP-01` | — | Ways of Working | Review & Insights · Page 5 (`grid`) |
+| **FEAT-06** | Feature | `CAP-01` | — | Ways of Working History | Review & Insights · Page 6 (`audit`) |
+| **FEAT-07** | Feature | `CAP-01` | — | Playbooks | Review & Insights · Page 7 (`onboarding`) |
+| **FEAT-08** | Feature | `CAP-01` | — | Delivery Reviews | Review & Insights · Page 8 (`workitems`) |
+| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11` | Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Results | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
+| **FEAT-09** | Feature | `CAP-02` | — | Ways of Working Healthcheck | Inspect & Adapt · Page 1 (`healthcheck`) |
+| **FEAT-10** | Feature | `CAP-02` | — | Delivery Healthcheck | Inspect & Adapt · Page 2 (`run_review`) |
+| **FEAT-11** | Feature | `CAP-02` | — | Results Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
+| **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15` | Configure & Govern — Operating Model, Role Blueprints, OKRs & Ways of Working Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
+| **FEAT-12** | Feature | `CAP-03` | — | Organization Structure | Configure & Govern · Page 1 (`org`) |
+| **FEAT-13** | Feature | `CAP-03` | — | Role Blueprint & Roster (incl. Governance Deviation Queue) | Configure & Govern · Page 2 (`som`) |
+| **FEAT-14** | Feature | `CAP-03` | — | Quarterly OKRs & Alignment | Configure & Govern · Page 3 (`kpis`) |
+| **FEAT-15** | Feature | `CAP-03` | — | Ways of Working & Stage Goals | Configure & Govern · Page 4 (`config_wow`) |
+| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-20` | Cross-Cutting Platform Experience — Search, Appearance, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
+| **FEAT-16** | Feature | `CAP-04` | — | Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`) | Cross-Cutting · Search & Discovery |
+| **FEAT-17** | Feature | `CAP-04` | — | Appearance & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
+| **FEAT-18** | Feature | `CAP-04` | — | Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips | Cross-Cutting · Hierarchy Navigation & Context |
+| **FEAT-19** | Feature | `CAP-04` | — | Collapsible Responsive Sidebar, Slide-Over Drawers & Keyboard Ergonomics | Cross-Cutting · Shell Layout & Interaction |
+| **FEAT-20** | Feature | `CAP-04` | — | Local State Auto-Persistence & Demo Data Reset | Cross-Cutting · Client State Resilience |
+
+```mermaid
+flowchart TD
+  BE["BE-01: PDLC Compass Platform"]
+  BE --> C1["CAP-01: Review & Insights"]
+  BE --> C2["CAP-02: Inspect & Adapt"]
+  BE --> C3["CAP-03: Configure & Govern"]
+  BE --> C4["CAP-04: Cross-Cutting Platform Experience"]
+
+  C1 --> F1["FEAT-01: Quarterly Business Review"]
+  C1 --> F2["FEAT-02: Delivery Rollup"]
+  C1 --> F3["FEAT-03: Ways of Working Improvement"]
+  C1 --> F4["FEAT-04: Community of Practice"]
+  C1 --> F5["FEAT-05: Ways of Working"]
+  C1 --> F6["FEAT-06: Ways of Working History"]
+  C1 --> F7["FEAT-07: Playbooks"]
+  C1 --> F8["FEAT-08: Delivery Reviews"]
+
+  C2 --> F9["FEAT-09: Ways of Working Healthcheck"]
+  C2 --> F10["FEAT-10: Delivery Healthcheck"]
+  C2 --> F11["FEAT-11: Results Healthcheck"]
+
+  C3 --> F12["FEAT-12: Organization Structure"]
+  C3 --> F13["FEAT-13: Role Blueprint & Roster"]
+  C3 --> F14["FEAT-14: Quarterly OKRs & Alignment"]
+  C3 --> F15["FEAT-15: Ways of Working & Stage Goals"]
+
+  C4 --> F16["FEAT-16: Quick-Jump Search"]
+  C4 --> F17["FEAT-17: Appearance & Theme"]
+  C4 --> F18["FEAT-18: Dual-Hierarchy Scope & Tooltips"]
+  C4 --> F19["FEAT-19: Responsive Sidebar & Drawers"]
+  C4 --> F20["FEAT-20: Persistence & Demo Reset"]
+```
+
+---
+
+## 2. Business Epic
+
+### `BE-01`: PDLC Compass — Operating Model Visibility, Continuous Improvement & Delivery Governance Platform
+
+- **Issue Type:** Business Epic
+- **Parent Key:** None (Top-Level Business Epic)
+- **Child Keys:** `CAP-01`, `CAP-02`, `CAP-03`, `CAP-04`
+- **Business Benefit Statement:**
+  Enterprise product organizations operating across multiple Portfolios, Journey Labs, Domains, and Squads frequently lose visibility into how execution practices affect strategic outcomes, suffer from slow Time to Elaborate (TTE) and Time to Market (TTM), and struggle to govern a Standard Operating Model without stifling team autonomy. **PDLC Compass** provides a unified operating-model governance and continuous-improvement platform across the 7-stage Product Development Life Cycle (`INTAKE → BACKLOG → IDEATE → READY → IN PROGRESS → DONE → RELEASED`). It delivers measurable business value by:
+  1. **Linking Ways of Working to Strategic Outcomes:** Directly connecting periodic team healthchecks, named procedure changes, and delivery lessons to TTE/TTM flow metrics and quarterly OKR attainment counts.
+  2. **Closing the Inspect → Adapt Loop:** Converting Amber/Red healthcheck findings, peer benchmarking insights, and delivery lessons into tracked Improvement Actions and versioned procedure updates.
+  3. **Balancing Standardization with Autonomy:** Enforcing clear single-Accountable (`A`) RACI governance, default per-level Ways of Working baselines, and PMO→COO role deviation approvals while allowing teams to customize procedures and maintain private self-improvement checks.
+  4. **Accelerating Executive Alignment & Onboarding:** Eliminating manual QBR deck assembly through reconciled, exportable executive scorecards and providing role-tailored onboarding playbooks.
+
+#### Acceptance Criteria (`BE-01`)
+- **AC-BE-01.1 (End-to-End Closed-Loop Traceability):**
+  - **Given** a user completes a Ways of Working Healthcheck with a new Improvement Action, promotes a Delivery Review lesson, or logs a Community of Practice adoption action for a team
+  - **When** the user navigates to `Delivery Rollup`, `Ways of Working Improvement`, and `Quarterly Business Review` (including exported Slide 6)
+  - **Then** the newly created open Improvement Action count and item text appear consistently across all three Review & Insights views and the exported presentation HTML with zero unhandled runtime errors.
+- **AC-BE-01.2 (Transparent Direct RAG Math Invariant):**
+  - **Given** any team, stage, rollup, trend point, or QBR Ways of Working summary across the application with at least 1 standard healthcheck rating
+  - **When** RAG percentages are computed and rendered
+  - **Then** `greenPct + amberPct + redPct === 100`, `green + amber + red === total`, and custom team self-improvement checks are excluded from `total`.
+- **AC-BE-01.3 (Full 15-View Navigation & Scope Integrity):**
+  - **Given** the application is loaded with default seed data
+  - **When** an automated runner clicks each of the 15 sidebar navigation views across `Review & Insights`, `Inspect & Adapt`, and `Configure & Govern`
+  - **Then** every view renders non-empty content inside `#appContent`, renders at most one `#pageScopeBar`, and throws `0` uncaught exceptions or console errors.
+
+---
+
+## 3. Capabilities & Features
+
+---
+
+### `CAP-01`: Review & Insights — Executive Reporting, Ways of Working Visibility & Peer Learning
+
+- **Issue Type:** Capability
+- **Parent Key:** `BE-01`
+- **Child Keys:** `FEAT-01`, `FEAT-02`, `FEAT-03`, `FEAT-04`, `FEAT-05`, `FEAT-06`, `FEAT-07`, `FEAT-08`
+- **Named User Groups & Capability Statement:**
+  Gives **Executives, Portfolio Leaders, Journey Lab Leads, Agile Coaches, Engineering/Product Managers, and New Joiners** a read-first visibility suite ordered from broadest executive scope (`Quarterly Business Review`) to narrowest team/deliverable scope (`Delivery Reviews`), enabling them to track OKR delivery, compare peer practices, inspect stage-level Ways of Working improvement, review version history, onboard new role holders, and audit delivered work without risking accidental configuration edits.
+
+#### Acceptance Criteria (`CAP-01`)
+- **AC-CAP-01.1 (Menu Ordering & Broadest-to-Narrowest Structure):**
+  - **Given** the sidebar navigation is rendered
+  - **When** inspecting buttons under the `Review & Insights` section in DOM order
+  - **Then** the exact ordered sequence of views is `qbr`, `portfolio`, `trends`, `compare`, `grid`, `audit`, `onboarding`, `workitems`.
+- **AC-CAP-01.2 (Shared Read-Context Preservation Across WoW Read Views):**
+  - **Given** a user selects Squad `Checkout Squad` (`sq_checkout`) on `Ways of Working` (`grid`)
+  - **When** the user navigates to `Ways of Working History` (`audit`) and then to `Playbooks` (`onboarding`)
+  - **Then** both views preserve `Checkout Squad` as the active target without forcing re-selection.
+- **AC-CAP-01.3 (Read-Only Separation from Governance Edits):**
+  - **Given** a user is on any `Review & Insights` view (`qbr`, `portfolio`, `trends`, `compare`, `grid`, `audit`, `onboarding`, `workitems`)
+  - **When** inspecting the rendered view
+  - **Then** standard Ways of Working RACI grids and OKR target inputs are read-only, and modifying procedures or running assessments directs the user to `Inspect & Adapt` or `Configure & Govern`.
+
+---
+
+#### `FEAT-01`: Quarterly Business Review (QBR) & Full-Screen Presentation Export
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `qbr`
+- **Description:** Executive QBR view combining (1) 6-quarter OKR attainment counts (`Goals Met / Exceeded`, `Minimums Met`, `Below Minimum`) across 3 historical quarters, the selected quarter, and 2 projected quarters with a `Portfolio & Lab OKRs` vs. `All Org Levels` toggle, (2) Business Epics resolved in the quarter vs. due in the quarter with no resolution date grouped by `Portfolio › Portfolio Epic`, (3) Ways of Working Healthcheck overview broken down by Portfolio aggregating Journey Lab checks and open Improvement Actions, and (4) one-click full-screen preview and standalone 6-slide HTML presentation export.
+- **Acceptance Criteria:**
+  - **AC-FEAT-01.1 (100% OKR Reconciliation Across Headline, Chart & Scorecard):**
+    - **Given** the user is on `qbr` with Enterprise scope (`All Portfolios`) and `Portfolio & Lab OKRs` toggle active (`state.qbrOkrScope === 'exec'`)
+    - **When** comparing the current-quarter total in the Executive Headline Card, the current-quarter stacked bar in the 6-quarter SVG chart, and the row count of the OKR Scorecard Table
+    - **Then** all three counts are strictly equal (`trajectorySeries[3].total === okrRows.length`) and every scorecard row belongs to `portfolio` or `lab`.
+  - **AC-FEAT-01.2 (All Org Levels Toggle & Narrowed Scope Behavior):**
+    - **Given** the user clicks `All Org Levels` in Section 01 on `qbr`
+    - **When** the view re-renders
+    - **Then** the Headline Card, 6-quarter chart, and Scorecard Table all update to the full scoped OKR count (`33` at Enterprise scope); and when scoped to a Domain or Squad, the `Portfolio & Lab OKRs` toggle is hidden while totals still reconcile 100%.
+  - **AC-FEAT-01.3 (Business Epics Quarter Partitioning):**
+    - **Given** a selected QBR quarter `Q`
+    - **When** Section 02 renders
+    - **Then** subsection 1 lists only Business Epics (`level === 'lab'`) whose `resolutionDate` falls within `Q`, subsection 2 lists only Business Epics with empty `resolutionDate` and `dueDate` falling within `Q`, and both counts match the Business Epics Headline Card.
+  - **AC-FEAT-01.4 (Portfolio-Grouped Journey Lab WoW Aggregate & Standalone 6-Slide Export):**
+    - **Given** the user clicks `Export Presentation (HTML)` or `Present Full-Screen`
+    - **When** `buildQbrPresentationHtml(qbr)` generates the presentation document
+    - **Then** the output is a valid HTML document containing exactly 6 `<section class="slide">` elements, Slide 5 displays Portfolio-grouped Journey Lab aggregates with stacked bars and open action badges, Slide 6 includes `Active Improvement Actions` for the next quarter, and Slide 1–3 OKR counts match the active QBR OKR scope.
+
+---
+
+#### `FEAT-02`: Delivery Rollup
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `portfolio`
+- **Description:** Expandable 4-level guiding-team matrix (`Portfolio › Journey Lab › Domain › Squad`, collapsed by default at the Portfolio level) displaying compact 100% stacked RAG bars with exception-first captions across all 7 PDLC stages, clickable open Improvement Action chips opening a slide-over tracker drawer, TTE and TTM against active targets, and strict single-team focus mode (no child teams) when a specific unit is scoped.
+- **Acceptance Criteria:**
+  - **AC-FEAT-02.1 (Collapsed Default & Level-by-Level Expansion):**
+    - **Given** the user opens `Delivery Rollup` with `Display All` scope and default state
+    - **When** the table renders
+    - **Then** only Portfolio rows are initially visible; clicking `▶` on a Portfolio expands its Journey Labs, and clicking `Expand All` / `Collapse All` toggles all 4 hierarchy levels deterministically.
+  - **AC-FEAT-02.2 (Strict Single-Team Scoping — No Child Leak):**
+    - **Given** the user selects a specific Journey Lab in the Scope Bar on `Delivery Rollup`
+    - **When** the table renders
+    - **Then** exactly 1 data row is displayed for that Journey Lab using only its own `lab`-level healthcheck ratings (zero child Domain or Squad rows are rendered).
+  - **AC-FEAT-02.3 (Compact Stacked Stage Bars & Action Drawer):**
+    - **Given** `Delivery Rollup` is rendered
+    - **When** inspecting stage cells and clicking a team's `🎯 N open` action chip
+    - **Then** stage cells render `.rag-mini-bar` stacked bars with exception-first captions (and zero `.rag-mini-trio` 3-pill rows) with full G/A/R tooltip text, and clicking `🎯 N open` opens the slide-over drawer listing that team's Improvement Actions with functional Open/Done checkboxes.
+
+---
+
+#### `FEAT-03`: Ways of Working Improvement
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `trends`
+- **Description:** Time-series improvement dashboard plotting 100% stacked standard RAG healthcheck trends alongside color-matched TTM (Blue) and TTE (Teal) flow & target lines, clickable Named Ways of Working Version markers (with Before vs. After impact drawer), optional Resolved Deliverables plotted at the active RAG level, a `Show RAGs For` level selector (`Portfolio Level | Journey Lab Level | Domain Level`), a 7-stage PDLC drilldown filter, and an Active Improvement Actions panel.
+- **Acceptance Criteria:**
+  - **AC-FEAT-03.1 (Show RAGs For Level Selector Scope Rules):**
+    - **Given** the user selects a Portfolio (or `All Portfolios`) on `Ways of Working Improvement`
+    - **When** inspecting the `Show RAGs For` selector
+    - **Then** options `Portfolio Level`, `Journey Lab Level`, and `Domain Level` are available; when a Journey Lab is selected, `Journey Lab Level` and `Domain Level` are available; switching between them recomputes the KPI cards, chart series, and Recorded Healthchecks table strictly from units at the selected RAG level.
+  - **AC-FEAT-03.2 (PDLC Stage Drilldown Filtering):**
+    - **Given** the user selects a specific stage button (e.g., `READY`) in the `Filter by PDLC Stage` bar
+    - **When** `resolveTrendsData()` recomputes
+    - **Then** every series point's `dist.total` equals strictly the count of standard checks belonging to `READY` across the scoped target units (strictly less than `All 7 Stages`), and the Active Improvement Actions panel filters to `stageId === 'ready'`.
+  - **AC-FEAT-03.3 (Interactive Version Milestones & Resolved Deliverables):**
+    - **Given** `WoW Versions` and `Resolved Items` chart toggles are enabled
+    - **When** clicking a version milestone pill or a resolved deliverable pill
+    - **Then** clicking a version opens the Version Details Drawer displaying Before vs. After RAG/TTE/TTM impact, and clicking a resolved deliverable navigates directly to `workitems` with that deliverable selected.
+
+---
+
+#### `FEAT-04`: Community of Practice (Peer Benchmarking)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `compare`
+- **Description:** Peer benchmarking matrix that cascades automatically by selected scope (`All Portfolios → Portfolios`; `Portfolio → Journey Labs`; `Journey Lab → Domains`; `Domain → Squads`; `Squad → Sibling Squads`), featuring automated **Peer Learning Highlights** (`Approved Procedures to Adopt` and `Peer Coaching Matches`) with one-click SOP inspection and **`🎯 Log Adoption / Coaching Action`** buttons, compact stacked stage RAG bars, and `Custom` vs. `Default` procedure badges.
+- **Acceptance Criteria:**
+  - **AC-FEAT-04.1 (Cascading Peer Level Matrix):**
+    - **Given** the user switches the Scope Bar successively across `All Portfolios`, a single Portfolio, a single Journey Lab, and a single Domain on `compare`
+    - **Then** the matrix columns switch respectively to Portfolios, that Portfolio's Journey Labs, that Journey Lab's Domains, and that Domain's Squads, comparing strictly level-specific checks for each peer.
+  - **AC-FEAT-04.2 (Automated Peer Learning Highlights & One-Click Action Logging):**
+    - **Given** 2 or more peers are displayed on `compare`
+    - **When** clicking `🎯 Log Adoption Action` or `🎯 Log Coaching Action` on a Peer Learning card
+    - **Then** a new open Improvement Action is added to `state.improvementActions` targeting the learner team and stage, duplicate clicks do not create duplicate actions, and clicking `📄 Inspect SOP` / `📄 Shared SOP` opens the SOP drawer.
+  - **AC-FEAT-04.3 (Compact Bars & Custom vs. Default Procedure Badges):**
+    - **Given** `compare` is rendered
+    - **When** inspecting table cells
+    - **Then** every stage cell renders `.rag-mini-bar` (zero `.rag-mini-trio`), displays either a `Custom` or `Default` badge next to the procedure name, and includes an inline `📄 SOP` link.
+
+---
+
+#### `FEAT-05`: Ways of Working
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `grid`
+- **Description:** Read-only `Role × Stage` RACI matrix showing procedures, single-Accountable (`A`) ownership, role notes, external Documentation links, in-app SOP checklists, compact stacked stage health bars, and support for inspecting either each level's `★ Default Ways of Working` or an individual team.
+- **Acceptance Criteria:**
+  - **AC-FEAT-05.1 (Explicit Single-Target Selector Including Default Ways of Working):**
+    - **Given** no read target has been chosen yet and the user opens `Ways of Working`
+    - **When** the page renders
+    - **Then** a target picker is shown with no `All` / `Display All` option; selecting a level exposes `★ Default Ways of Working` alongside each team at that level.
+  - **AC-FEAT-05.2 (Single-Accountable Display & SOP Access):**
+    - **Given** a team or `★ Default Ways of Working` is selected on `grid`
+    - **When** inspecting every PDLC stage column
+    - **Then** each stage displays exactly one `A` (Accountable) pill, renders a compact stacked stage RAG bar for team targets, and provides clickable `📄 SOP` triggers that open the SOP checklist drawer.
+
+---
+
+#### `FEAT-06`: Ways of Working History
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `audit`
+- **Description:** Read-only chronological log of descriptively named (never numeric-only) Ways of Working version updates for individual teams and `★ Default Ways of Working`, with clickable rows opening the Version Details Drawer showing effective date, author, summary, and Before vs. After RAG/TTE/TTM impact.
+- **Acceptance Criteria:**
+  - **AC-FEAT-06.1 (Target Selection & Default Baseline History Support):**
+    - **Given** a user selects a team or `★ Default Ways of Working` on `Ways of Working History`
+    - **When** versions exist for that `(level, unitId)` (including `unitId === '__default__'`)
+    - **Then** rows are sorted descending by `effectiveDate` and clicking any version button opens the Version Details Drawer with that version's name, author, area, and summary without throwing errors.
+  - **AC-FEAT-06.2 (Read-Context Sync with Ways of Working & Playbooks):**
+    - **Given** the user changes the selected target on `audit`
+    - **When** navigating to `grid` or `onboarding`
+    - **Then** `state.wowReadTarget` matches the newly selected target across all three read screens.
+
+---
+
+#### `FEAT-07`: Playbooks
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `onboarding`
+- **Description:** Role-filtered onboarding and execution playbook across all 7 PDLC stages for either a level's `★ Default Ways of Working` or an individual team, with the Role selector integrated into the Playbook target bar, an `All 7 Stages | Active Only · A/R` filter, one-click in-app SOP Checklist drawers, rostered Key Stage Collaborators (`A`/`R`), and "What Good Looks Like" Green/Avoid quality criteria.
+- **Acceptance Criteria:**
+  - **AC-FEAT-07.1 (Integrated Role Selector & Active-Stage Filtering):**
+    - **Given** a team or Default Ways of Working is selected on `Playbooks`
+    - **When** inspecting the `#pageScopeBar` and clicking `Active Only · A/R`
+    - **Then** the Role dropdown is rendered inside the Playbook target bar, and toggling `Active Only · A/R` renders strictly the subset of stages where the selected role holds `A` or `R`.
+  - **AC-FEAT-07.2 (Actionable Stage Card Content):**
+    - **Given** a specific team (e.g., `Checkout Squad`) and role are selected on `Playbooks`
+    - **When** inspecting any stage card
+    - **Then** the card renders the Stage Goal, a clickable `📄 Open SOP Checklist` button, a `Key Stage Collaborators` section listing `A`/`R` partner roles with rostered assignees when populated, and a `What Good Looks Like` box listing that stage's standard Green and Avoid criteria.
+
+---
+
+#### `FEAT-08`: Delivery Reviews
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Key:** `workitems`
+- **Description:** Collapsible 1-N delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with quick status filters (`All`, `In Flight`, `At Risk / Late`, `Missing Outcome`), compact stage RAG pipeline bars, Schedule & Resolution dates, owning-team Primary & Secondary OKRs, measured outcomes, lessons learnt, historical check log, and one-click promotion of `Recommended Approach Update` into an Improvement Action or `Ways of Working & Stage Goals`.
+- **Acceptance Criteria:**
+  - **AC-FEAT-08.1 (Quick-Filter Hierarchy Preservation):**
+    - **Given** the user clicks `At Risk / Late` or `In Flight` on `Delivery Reviews`
+    - **When** the hierarchy table re-renders
+    - **Then** all matching deliverables and their ancestor chain remain visible and auto-expanded, and the filter chip count matches the count of items satisfying `matchesDeliveryReviewFilter()`.
+  - **AC-FEAT-08.2 (Lesson Promotion to Improvement Action & Ways of Working Handoff):**
+    - **Given** a selected deliverable has a non-empty `recommendedApproachChange`
+    - **When** the user clicks `🎯 Create Improvement Action`
+    - **Then** a new open Improvement Action referencing `sourceWorkItemKey === item.key` is added on the owning team; and when the user clicks `🛠️ Update Ways of Working ↗`, the app navigates to `config_wow` with the owning team pre-selected and displays a dismissible `Delivery Lesson Context` banner.
+  - **AC-FEAT-08.3 (Stage-Gated Pipeline Visualization):**
+    - **Given** an in-flight deliverable whose `currentStage` is earlier than `released`
+    - **When** inspecting the 7-stage pipeline in the detail panel
+    - **Then** stages at or before `currentStage` render compact stacked RAG bars (`.rag-mini-bar`) and durations, while stages after `currentStage` display `🔒 Upcoming` and `—`.
+
+---
+
+### `CAP-02`: Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Results
+
+- **Issue Type:** Capability
+- **Parent Key:** `BE-01`
+- **Child Keys:** `FEAT-09`, `FEAT-10`, `FEAT-11`
+- **Named User Groups & Capability Statement:**
+  Gives **Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches, and Delivery Leads** structured, cadence-driven assessment workflows to inspect execution health, evaluate in-flight and completed deliverables, capture quarterly KPI actuals with transparent telemetry vs. override tracking, and convert findings into owned Improvement Actions.
+
+#### Acceptance Criteria (`CAP-02`)
+- **AC-CAP-02.1 (Menu Composition):**
+  - **Given** the sidebar navigation is rendered
+  - **When** inspecting buttons under `Inspect & Adapt`
+  - **Then** exactly 3 views appear in order: `Ways of Working Healthcheck` (`healthcheck`), `Delivery Healthcheck` (`run_review`), and `Results Healthcheck` (`results_healthcheck`).
+- **AC-CAP-02.2 (Immediate Propagation to Review & Insights):**
+  - **Given** a user saves a new Ways of Working Healthcheck, Delivery Healthcheck, or Results Healthcheck edit
+  - **When** navigating immediately to `qbr`, `portfolio`, `trends`, or `workitems`
+  - **Then** the saved RAG distribution, improvement actions, deliverable dates/lessons, or KPI attainment counts reflect the newly saved values with zero page reload required.
+
+---
+
+#### `FEAT-09`: Ways of Working Healthcheck
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Key:** `healthcheck`
+- **Description:** Strict single-team Ways of Working assessment enforcing blank-slate selection on sidebar entry (no `All`, no pre-selected default team, no TTM/TTE goal inputs), capturing Check-in Date, Label, and Facilitator, displaying Previous Check-in RAG per standard check, showing inline root-cause/evidence inputs on Amber/Red checks, supporting private Custom Self-Improvement Checks (excluded from charts), and managing carried-forward and new Improvement Actions (`Stage`, `Owner`, `Target Date`, `Open/Done`).
+- **Acceptance Criteria:**
+  - **AC-FEAT-09.1 (Strict Blank-Slate Entry & Absence of TTM/TTE Inputs):**
+    - **Given** the user clicks `Ways of Working Healthcheck` in the sidebar
+    - **When** the view renders
+    - **Then** `getSelectedHealthcheckTeam()` returns `null`, no `All` / `Display All` option exists, and after selecting a team, zero TTM/TTE goal inputs (`hcTtmInput`, `hcTteInput`) exist in the DOM.
+  - **AC-FEAT-09.2 (Check-in Metadata, Previous RAG & Conditional Amber/Red Notes):**
+    - **Given** a team is selected on `healthcheck`
+    - **When** a standard check is rated `amber` or `red`
+    - **Then** an inline evidence/root-cause text input renders for that check, each check displays its `Prev (MM-DD)` badge, and Check-in Date, Label, and Facilitator inputs bind to `state.draftHealthcheckMeta`.
+  - **AC-FEAT-09.3 (Save Persists Healthcheck & Improvement Actions Without Contaminating Charts with Custom Checks):**
+    - **Given** the user adds a Custom Check, toggles a carried-forward action to Done, adds a new draft Improvement Action, and clicks `💾 Save Healthcheck & Actions`
+    - **When** save completes
+    - **Then** `state.healthchecks.length` increments by 1 with the recorded `date`, `label`, `facilitator`, and `checkNotes`; `state.improvementActions` includes the newly added open action and updated Done status; and `computeStandardRagDist()` excludes the Custom Check from `total`.
+
+---
+
+#### `FEAT-10`: Delivery Healthcheck
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Key:** `run_review`
+- **Description:** Stage-gated deliverable assessment workflow across the delivery hierarchy allowing teams to create/edit deliverables, set `Current Stage Status` (locking future stages in read-only preview and locking `Resolution Date` until `RELEASED`), link strictly owning-team Primary & Secondary OKRs (preventing duplicate selection), capture stage durations/RAG checks, and record Measured Outcomes, Lessons Learnt, and Recommended Approach Changes.
+- **Acceptance Criteria:**
+  - **AC-FEAT-10.1 (Stage-Gated Locking & Resolution Date Guard):**
+    - **Given** a deliverable is opened in the Delivery Healthcheck runner with `currentStage === 'ready'`
+    - **When** inspecting all 7 stage cards and the `Resolution Date` input
+    - **Then** stages `INTAKE`, `BACKLOG`, `IDEATE`, and `READY` have enabled RAG buttons and duration inputs, stages `IN PROGRESS`, `DONE`, and `RELEASED` have disabled inputs (`🔒 Upcoming · Locked`), and `Resolution Date` is disabled until `currentStage` is changed to `released`.
+  - **AC-FEAT-10.2 (Owning-Team OKR Restriction & Primary/Secondary De-Duplication):**
+    - **Given** a deliverable owned by team `T` is opened in the Delivery Healthcheck runner
+    - **When** selecting OKR `K1` as `Primary OKR`
+    - **Then** only OKRs owned by `T` appear in Primary and Secondary lists, `K1` is automatically removed from `secondaryKpiIds`, and `K1`'s Secondary checkbox is disabled and labeled `(Primary)`.
+  - **AC-FEAT-10.3 (Persistence of Delivery Check History):**
+    - **Given** the user edits ratings, outcome, lessons, and clicks `💾 Save Healthcheck, Dates & Lessons`
+    - **When** save completes
+    - **Then** a new timestamped entry is prepended to `item.checksHistory` with computed reached-stage RAG counts/percentages and the deliverable's updated fields persist to `Delivery Reviews`.
+
+---
+
+#### `FEAT-11`: Results Healthcheck
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Key:** `results_healthcheck`
+- **Description:** Quarterly KPI actuals and commentary capture across the **current quarter and previous 3 quarters** (4-quarter window), distinguishing auto-derived live telemetry (`⚡ Live Telemetry` for `TTM`, `TTE`, `Q-GREEN`) from manual overrides (`✎ Override` + one-click `↺ Reset`), persisting timestamped snapshots via `💾 Save Snapshot`, and organizing teams into collapsible cards with live G/A/R attainment badges.
+- **Acceptance Criteria:**
+  - **AC-FEAT-11.1 (4-Quarter Editable Window & Live vs. Manual Override Transparency):**
+    - **Given** the user is on `Results Healthcheck` for the current quarter
+    - **When** modifying a current-quarter `TTM`, `TTE`, or `Q-GREEN` value away from its live healthcheck value
+    - **Then** the metric switches from `⚡ Live Telemetry` to `✎ Override (Live: ...)` with a `↺ Reset` button, the 4th KPI card (`Telemetry & Snapshot Status`) increments the Override count, and clicking `↺ Reset` restores `actual = null` and returns the badge to `⚡ Live Telemetry`.
+  - **AC-FEAT-11.2 (Real Snapshot Persistence):**
+    - **Given** the user clicks `💾 Save Snapshot`
+    - **When** the handler completes
+    - **Then** a new record containing `{ quarter, savedAt, green, amber, red, measured, total }` is added to `state.resultsSnapshots` and the 4th KPI card displays `Snapshot saved <timestamp>`.
+  - **AC-FEAT-11.3 (Collapsible Team Cards & Non-Duplicate Quarter Chrome):**
+    - **Given** `Results Healthcheck` renders
+    - **When** clicking `Collapse All` / `Expand All` or clicking a team card header
+    - **Then** team tables collapse/expand while keeping team G/A/R attainment badges visible, and only one quarter selector exists on the page (no duplicate 4-button quarter KPI card).
+
+---
+
+### `CAP-03`: Configure & Govern — Operating Model, Role Blueprints, OKRs & Ways of Working Administration
+
+- **Issue Type:** Capability
+- **Parent Key:** `BE-01`
+- **Child Keys:** `FEAT-12`, `FEAT-13`, `FEAT-14`, `FEAT-15`
+- **Named User Groups & Capability Statement:**
+  Gives **Portfolio Agile PMO Leads, COO / Operating Model Governors, and Product & Engineering Leaders** controlled administration over the 4-tier organization hierarchy, Standard Operating Model role blueprints and deviation approvals, multi-quarter OKR targets and vertical alignment, and versioned Ways of Working procedures and stage goals.
+
+#### Acceptance Criteria (`CAP-03`)
+- **AC-CAP-03.1 (Menu Composition):**
+  - **Given** the sidebar navigation is rendered
+  - **When** inspecting buttons under `Configure & Govern`
+  - **Then** exactly 4 views appear in order: `Organization Structure` (`org`), `Role Blueprint & Roster` (`som`), `Quarterly OKRs & Alignment` (`kpis`), and `Ways of Working & Goals` (`config_wow`).
+- **AC-CAP-03.2 (Governance Invariants Enforced on Write):**
+  - **Given** a user saves changes in `Configure & Govern`
+  - **When** publishing a procedure version, assigning `A` in RACI, or escalating a role deviation
+  - **Then** numeric-only version names are rejected, single-Accountable (`A`) RACI is automatically enforced, and role deviations follow the `pending_pmo → escalated_coo → approved_coo / rejected` state machine.
+
+---
+
+#### `FEAT-12`: Organization Structure
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Key:** `org`
+- **Description:** 4-column cascading organization configurator (`Portfolios › Journey Labs › Domains › Squads`) driven by the unified Scope Bar, supporting adding/editing units at every tier and providing direct per-team shortcuts to `Roster` (`som`), `Healthcheck` (`openTeamHealthcheck`), and `Edit`.
+- **Acceptance Criteria:**
+  - **AC-FEAT-12.1 (Cascading Column Scoping & CRUD):**
+    - **Given** the user clicks a Portfolio card in column 1 on `org`
+    - **When** the view re-renders
+    - **Then** columns 2, 3, and 4 filter strictly to Journey Labs, Domains, and Squads under that Portfolio; adding a new unit via `+ Add` appends it under the active parent and makes it immediately selectable in the Scope Bar.
+  - **AC-FEAT-12.2 (Direct Team Healthcheck & Roster Shortcuts):**
+    - **Given** the user clicks the `Healthcheck` button on a specific Squad card (e.g., `Checkout Squad`) in `org`
+    - **When** `openTeamHealthcheck('squad', 'sq_checkout')` executes
+    - **Then** the app opens `Ways of Working Healthcheck` with `Checkout Squad` directly selected (unlike sidebar entry which resets to blank-slate); clicking `Roster` opens `som` in `roster` mode scoped to that unit.
+
+---
+
+#### `FEAT-13`: Role Blueprint & Roster (incl. Governance Deviation Queue)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Key:** `som`
+- **Description:** Manages Standard Operating Model role assignments per org level and governs Non-Blueprint Role Deviations through the `Portfolio Agile PMO → COO` workflow, offering both a **`🏛️ Team Roster`** mode and an enterprise/scoped **`⚖️ Deviation Queue`** inbox so PMO and COO can action all pending deviations without switching teams one by one.
+- **Acceptance Criteria:**
+  - **AC-FEAT-13.1 (Role Blueprint Assignment & Fill Status):**
+    - **Given** the user is in `Team Roster` mode on `som`
+    - **When** clearing or filling a blueprint role assignee input
+    - **Then** the row status badge toggles deterministically between `Vacant` and `Filled`, and the updated fill rate propagates to `QBR` Section 03 (`wowOverall.bpFillPct`).
+  - **AC-FEAT-13.2 (Enterprise Governance Deviation Queue Workflow):**
+    - **Given** the user switches to `⚖️ Deviation Queue` on `som` with `All Portfolios` scope
+    - **When** clicking `PMO: Escalate →` on a `pending_pmo` deviation and then `COO: Approve ✓` on an `escalated_coo` deviation
+    - **Then** the deviation transitions `pending_pmo → escalated_coo → approved_coo` with audit notes/date recorded, disappears from the `Action Needed` filter once approved, and suppresses the single-team fallback banner while in `queue` mode.
+
+---
+
+#### `FEAT-14`: Quarterly OKRs & Alignment
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Key:** `kpis`
+- **Description:** Multi-quarter OKR target and vertical-alignment manager covering the **current quarter and up to 5 quarters in advance** (6 quarters), displaying `Planned` status for future quarters (never live current-quarter actuals), providing optional **Measurement Methodology & Documentation URLs** (`docUrl`), and offering a **`📋 Team Tables` | `🌳 Alignment Tree`** view switcher with **`⚠️ Orphan OKRs`** detection and inline parent mapping.
+- **Acceptance Criteria:**
+  - **AC-FEAT-14.1 (Future-Quarter Planning Integrity — No Stale Live Actuals):**
+    - **Given** the user selects any future quarter (`QUARTERS[1]` through `QUARTERS[5]`, i.e., `+1Q` to `+5Q`) in `Planning Quarter`
+    - **When** `renderKpis()` renders
+    - **Then** the header shows `Future Planning`, every row displays `—` and `Planned` (never `Goal Met` or live `TTM`/`TTE`/`Q-GREEN` actuals from the current quarter), and the `Capture Actuals →` shortcut is hidden.
+  - **AC-FEAT-14.2 (OKR Alignment Tree & Orphan Detection):**
+    - **Given** at least one non-Portfolio OKR has an empty `parentKpiRef`
+    - **When** switching to `🌳 Alignment Tree` or toggling `⚠️ Orphan OKRs` in `📋 Team Tables`
+    - **Then** the `Orphan OKRs` counter equals the exact number of unmapped non-Portfolio OKRs in scope, Tree view displays an `Unmapped / Orphan OKRs` alert with inline parent `<select>` mapping, and selecting a parent OKR moves that node under its parent branch and decrements `orphanCount` by 1.
+  - **AC-FEAT-14.3 (Methodology Documentation URL Support):**
+    - **Given** the user adds or edits a `docUrl` on an OKR via the Add/Edit OKR drawer
+    - **When** saving a valid URL
+    - **Then** a clickable `🔗 Methodology Docs` anchor (`target="_blank"`, `rel="noopener noreferrer"`) renders on that OKR in `kpis`, `results_healthcheck`, and `qbr`.
+
+---
+
+#### `FEAT-15`: Ways of Working & Stage Goals
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Key:** `config_wow`
+- **Description:** Strict blank-slate configuration screen for editing either a level's **`★ Default Ways of Working`** or an individual team's stage procedures, Documentation links, SOP checklists, Single-Accountable (`A`) RACI, Named Approach Versions (rejecting numeric-only names), and per-level High-Level Stage Goals, plus displaying delivery-lesson context when launched from `Delivery Reviews`.
+- **Acceptance Criteria:**
+  - **AC-FEAT-15.1 (Blank-Slate Write Gate & Default Inheritance):**
+    - **Given** the user clicks `Ways of Working & Goals` in the sidebar
+    - **When** the view renders
+    - **Then** `getSelectedConfigWowTeam()` returns `null` (forcing explicit selection of a level's `★ Default Ways of Working` or a single team).
+  - **AC-FEAT-15.2 (Single-Accountable RACI Enforcement & Named Version Validation):**
+    - **Given** the user opens the Procedure Drawer for a stage
+    - **When** assigning `A` to a second role and attempting to save with a numeric-only version name (e.g., `v1.0` or `2.3`)
+    - **Then** the previous `A` role automatically shifts to `R` (maintaining strictly 1 `A`), saving a numeric-only version name is blocked with validation feedback, and saving a descriptive name logs a new entry in `state.approachVersions` (including `unitId: '__default__'` for Default edits).
+
+---
+
+### `CAP-04`: Cross-Cutting Platform Experience — Search, Appearance, Contextual Scoping, Navigation & Persistence
+
+- **Issue Type:** Capability
+- **Parent Key:** `BE-01`
+- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`
+- **Named User Groups & Capability Statement:**
+  Gives **All PDLC Compass Users** fast cross-application navigation, accessible visual themes, unambiguous dual-hierarchy context, responsive viewport ergonomics, and safe local state persistence—supporting every core workflow without being tied to a single business page.
+
+#### Acceptance Criteria (`CAP-04`)
+- **AC-CAP-04.1 (Global Availability Across All 15 Views):**
+  - **Given** a user is on any of the 15 application views
+  - **When** triggering `Ctrl/Cmd+K`, switching themes, collapsing the sidebar, or pressing `Escape` with a drawer open
+  - **Then** each cross-cutting interaction operates consistently without corrupting active view state or duplicating shell DOM elements.
+
+---
+
+#### `FEAT-16`: Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Modal command palette accessible via `Ctrl+K` / `Cmd+K` or the sidebar `🔍 Quick Jump...` button, filtering across all 15 views, all org units (Portfolios, Journey Labs, Domains, Squads), all deliverables by key/title (e.g., `PUR-44`), and active OKRs, with full keyboard navigation (`↑`, `↓`, `Enter`, `Esc`).
+- **Acceptance Criteria:**
+  - **AC-FEAT-16.1 (Trigger & Non-Destructive Open/Close):**
+    - **Given** the user is on any active view (e.g., `qbr`)
+    - **When** clicking `🔍 Quick Jump...` in the sidebar or pressing `Ctrl+K` / `Cmd+K` and then pressing `Escape`
+    - **Then** `#quickJumpBackdrop` gains and loses `.open`, `state.view` remains unchanged, and `#pageScopeBar` count remains strictly `1` (never duplicated).
+  - **AC-FEAT-16.2 (Cross-Entity Search & Direct Jump):**
+    - **Given** the Quick-Jump modal is open
+    - **When** typing `PUR-44` and pressing `Enter` (or clicking the top result)
+    - **Then** the results list contains `PUR-44`, the modal closes, and the application navigates directly to `Delivery Reviews` (`workitems`) with `PUR-44` selected and expanded in the tree.
+
+---
+
+#### `FEAT-17`: Appearance & Theme Switching (System / Light / Dark)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Atlassian Design System (ADS) theme engine supporting `System` (default, tracking `prefers-color-scheme`), `Light`, and `Dark` preferences persisted in `localStorage` (`pdlc-compass:theme-pref`), dynamically re-theming both CSS tokens and inline SVG charts (Trend chart & QBR chart).
+- **Acceptance Criteria:**
+  - **AC-FEAT-17.1 (Theme Token Application & Persistence):**
+    - **Given** the user clicks `🌙 Dark` and then `☀ Light` in `#themeSwitcher`
+    - **When** `setThemePreference()` runs
+    - **Then** `document.documentElement.getAttribute('data-theme')` updates to `'dark'` / `'light'`, `localStorage.getItem('pdlc-compass:theme-pref')` persists the choice, and SVG charts re-render with matching dark/light palettes.
+  - **AC-FEAT-17.2 (System Default Alignment):**
+    - **Given** no theme preference is stored in `localStorage`
+    - **When** the application initializes
+    - **Then** `themePreference` defaults to `'system'` and follows `window.matchMedia('(prefers-color-scheme: dark)')`.
+
+---
+
+#### `FEAT-18`: Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Automatically renders the appropriate contextual scope bar (`#pageScopeBar`) directly below each page's `.page-header`: Team/WoW hierarchy (`Portfolio › Journey Lab › Domain › Squad`), Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`), Trends RAG-level scope bar, or Explicit Single-Team selector bar—paired with hover tooltips on every level lozenge showing Jira Issue Type, OKR focus, and Operating Model context.
+- **Acceptance Criteria:**
+  - **AC-FEAT-18.1 (Automatic Scope Bar Mode Switching):**
+    - **Given** the user navigates between `qbr`, `trends`, `grid`, `healthcheck`, and `workitems`
+    - **When** each view renders
+    - **Then** `#pageScopeBar` renders directly after `.page-header`, switching deterministically to Team/WoW hierarchy on `qbr`, Trends RAG-level bar on `trends`, Single-Team (with Default) on `grid`, Single-Team (strict, no Default) on `healthcheck`, and Delivery hierarchy on `workitems`.
+  - **AC-FEAT-18.2 (Operating Model Hover Tooltips):**
+    - **Given** any `.lvl-tip` lozenge (`Portfolio`, `Journey Lab`, `Domain`, `Squad`, or delivery issue-type badge)
+    - **When** pointer hover enters and leaves the lozenge
+    - **Then** `#globalTooltip` becomes visible with the corresponding Jira Issue Type (`Portfolio Epic`, `Business Epic`, `Capability`, `Feature`) and hides cleanly on mouse leave.
+
+---
+
+#### `FEAT-19`: Collapsible Responsive Sidebar, Slide-Over Drawers & Keyboard Ergonomics
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Collapsible navigation sidebar (`«` / `»` button + automatic narrow-rail collapse at `≤1180px` viewport width), unified slide-over detail/edit drawers (`#drawerBackdrop`) with backdrop-click and `Escape`-key dismissal, and transient confirmation toast notifications (`#toast`).
+- **Acceptance Criteria:**
+  - **AC-FEAT-19.1 (Sidebar Collapse/Expand & Responsive Breakpoint):**
+    - **Given** a desktop viewport (`width > 1180px`)
+    - **When** the user clicks `#sidebarToggleBtn` twice
+    - **Then** `#appSidebar` toggles `.collapsed` (`width: 56px`) on the first click (`»`) and restores full width (`260px`, `«`) on the second click; at `≤1180px`, `.sidebar:not(.force-open)` collapses automatically via CSS `@media`.
+  - **AC-FEAT-19.2 (Drawer Backdrop & `Escape` Dismissal):**
+    - **Given** any slide-over drawer (SOP, Version Details, Team Actions, Org Edit, OKR Add/Edit, Deliverable Edit) is open (`#drawerBackdrop.open`)
+    - **When** the user presses `Escape` or clicks the backdrop outside `.drawer`
+    - **Then** `#drawerBackdrop` removes `.open` cleanly without mutating unsaved draft state.
+
+---
+
+#### `FEAT-20`: Local State Auto-Persistence & Demo Data Reset
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Automatically persists mutable application state (org units, healthchecks, improvement actions, OKRs, results snapshots, procedure versions, and deliverables) to `localStorage` (`pdlc-compass:state-v1`) on render, safely hydrates on page load with schema-version checking, and provides a confirmed **`↺ Reset`** button in the sidebar footer to restore the pristine default dataset.
+- **Acceptance Criteria:**
+  - **AC-FEAT-20.1 (State Persistence Across Reloads):**
+    - **Given** the user creates a new Improvement Action or saves a Healthcheck
+    - **When** `render()` completes and the page is reloaded (`hydrateAppState()`)
+    - **Then** `localStorage.getItem('pdlc-compass:state-v1')` contains schema `v: 1` with the newly created record, and the hydrated `state` retains that record after reload.
+  - **AC-FEAT-20.2 (Pristine Demo Data Reset & Corrupt Storage Resilience):**
+    - **Given** the user has modified demo data and clicks `↺ Reset` (confirming the dialog)
+    - **When** `resetDemoData()` executes
+    - **Then** `localStorage.removeItem('pdlc-compass:state-v1')` runs, all persisted collections match `DEFAULT_DEMO_SNAPSHOT` byte-for-byte, and if `localStorage` contains malformed JSON or mismatched schema version on load, `hydrateAppState()` fails safely without crashing startup.
