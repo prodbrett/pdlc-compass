@@ -745,15 +745,15 @@ function buildStandardChecks() {
 const STANDARD_CHECKS = buildStandardChecks();
 
 const SOPS = {
-  'sop_pf_triage': { id: 'sop_pf_triage', code: 'SOP-PF-01', title: 'Portfolio Investment Triage & Business Case', docUrl: 'https://docs.acme.internal/display/SOM/Portfolio+Investment+Triage', purpose: 'Govern Portfolio Epic intake and capital allocation.', steps: ['Score strategic alignment.', 'Validate Lean Business Case.', 'Assign Journey Lab owner.'], checklist: ['Executive sponsor named', 'Quarterly OKRs aligned'] },
-  'sop_lab_trio': { id: 'sop_lab_trio', code: 'SOP-LAB-01', title: 'Journey Lab Business Epic Discovery', docUrl: 'https://docs.acme.internal/display/SOM/Journey+Lab+Discovery', purpose: 'Validate end-to-end customer journey initiatives.', steps: ['Map customer friction.', 'Test journey prototype.', 'Decompose into Domain Capabilities.'], checklist: ['Journey OKR baseline set', 'Domain leads aligned'] },
-  'sop_dom_arch': { id: 'sop_dom_arch', code: 'SOP-DOM-01', title: 'Domain Capability Contract & Slicing', docUrl: 'https://docs.acme.internal/display/SOM/Domain+Capability+Contracts', purpose: 'Define clean API contracts and break work into Squad Features.', steps: ['Draft API & data contracts.', 'Verify NFRs.', 'Slice into independent Squad Features.'], checklist: ['Consumer tests defined', 'Squad ownership agreed'] },
-  'sop_intake_pm': { id: 'sop_intake_pm', code: 'SOP-SQ-INT', title: 'Weekly Opportunity Brief & Triage', docUrl: 'https://docs.acme.internal/display/PDLC/Weekly+Opportunity+Triage', purpose: 'Ensure incoming requests frame the user problem clearly.', steps: ['Weekly 30-min triage.', 'Verify Capability/OKR fit.', 'Respond within 72h.'], checklist: ['Problem separated from solution'] },
-  'sop_ideate_cust': { id: 'sop_ideate_cust', code: 'SOP-SQ-IDE', title: 'Continuous Weekly Customer Interviews', docUrl: 'https://docs.acme.internal/display/PDLC/Continuous+Customer+Interviews', purpose: 'Maintain weekly user interviews to validate assumptions inside TTE.', steps: ['Run 2–3 interviews weekly.', 'Rotate Engineer observer.', 'Publish 1-page snapshot.'], checklist: ['Riskiest assumption tested'] },
-  'sop_ready_amigos': { id: 'sop_ready_amigos', code: 'SOP-SQ-RDY', title: 'Three Amigos Vertical Slicing Gate', docUrl: 'https://docs.acme.internal/display/PDLC/Three+Amigos+Vertical+Slicing', purpose: 'Slice work into 1–3 day vertical increments with clear acceptance criteria.', steps: ['Slice vertically.', 'Map top 3 edge cases.', 'Specify telemetry & flags.'], checklist: ['Every slice delivers user value'] },
-  'sop_ip_wip': { id: 'sop_ip_wip', code: 'SOP-SQ-INP', title: 'Strict WIP Limits & Small-Batch Trunk Flow', docUrl: 'https://docs.acme.internal/display/PDLC/WIP+Limits+and+Trunk+Flow', purpose: 'Maximize flow efficiency and keep TTM low.', steps: ['Walk board right-to-left.', 'PRs <300 lines, 4h review.', 'Merge daily behind flags.'], checklist: ['WIP honored', 'Automated tests included'] },
-  'sop_done_dod': { id: 'sop_done_dod', code: 'SOP-SQ-DON', title: 'Automated DoD & Release Readiness', docUrl: 'https://docs.acme.internal/display/PDLC/Automated+DoD+Checklist', purpose: 'Ensure every Done item is immediately releasable.', steps: ['Verify CI & a11y green.', 'Check dashboards & rollback.', 'Run 10-min exploratory QA.'], checklist: ['Zero P1/P2 defects'] },
-  'sop_rel_canary': { id: 'sop_rel_canary', code: 'SOP-SQ-REL', title: 'Progressive Canary Rollout & 14-Day Review', docUrl: 'https://docs.acme.internal/display/PDLC/Canary+Rollout+and+Outcome+Review', purpose: 'Ship safely and measure real customer outcomes at Day 14.', steps: ['Ramp 5% → 25% → 100%.', 'Watch SLOs.', 'Run Day-14 Outcome Review.'], checklist: ['Outcome OKR measured'] }
+  'sop_pf_triage': { id: 'sop_pf_triage', code: 'SOP-PF-01', title: 'Portfolio Investment Triage & Business Case', docUrl: 'https://docs.pdlc-compass.org/display/SOM/Portfolio+Investment+Triage', purpose: 'Govern Portfolio Epic intake and capital allocation.', steps: ['Score strategic alignment.', 'Validate Lean Business Case.', 'Assign Journey Lab owner.'], checklist: ['Executive sponsor named', 'Quarterly OKRs aligned'] },
+  'sop_lab_trio': { id: 'sop_lab_trio', code: 'SOP-LAB-01', title: 'Journey Lab Business Epic Discovery', docUrl: 'https://docs.pdlc-compass.org/display/SOM/Journey+Lab+Discovery', purpose: 'Validate end-to-end customer journey initiatives.', steps: ['Map customer friction.', 'Test journey prototype.', 'Decompose into Domain Capabilities.'], checklist: ['Journey OKR baseline set', 'Domain leads aligned'] },
+  'sop_dom_arch': { id: 'sop_dom_arch', code: 'SOP-DOM-01', title: 'Domain Capability Contract & Slicing', docUrl: 'https://docs.pdlc-compass.org/display/SOM/Domain+Capability+Contracts', purpose: 'Define clean API contracts and break work into Squad Features.', steps: ['Draft API & data contracts.', 'Verify NFRs.', 'Slice into independent Squad Features.'], checklist: ['Consumer tests defined', 'Squad ownership agreed'] },
+  'sop_intake_pm': { id: 'sop_intake_pm', code: 'SOP-SQ-INT', title: 'Weekly Opportunity Brief & Triage', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Weekly+Opportunity+Triage', purpose: 'Ensure incoming requests frame the user problem clearly.', steps: ['Weekly 30-min triage.', 'Verify Capability/OKR fit.', 'Respond within 72h.'], checklist: ['Problem separated from solution'] },
+  'sop_ideate_cust': { id: 'sop_ideate_cust', code: 'SOP-SQ-IDE', title: 'Continuous Weekly Customer Interviews', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Continuous+Customer+Interviews', purpose: 'Maintain weekly user interviews to validate assumptions inside TTE.', steps: ['Run 2–3 interviews weekly.', 'Rotate Engineer observer.', 'Publish 1-page snapshot.'], checklist: ['Riskiest assumption tested'] },
+  'sop_ready_amigos': { id: 'sop_ready_amigos', code: 'SOP-SQ-RDY', title: 'Three Amigos Vertical Slicing Gate', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Three+Amigos+Vertical+Slicing', purpose: 'Slice work into 1–3 day vertical increments with clear acceptance criteria.', steps: ['Slice vertically.', 'Map top 3 edge cases.', 'Specify telemetry & flags.'], checklist: ['Every slice delivers user value'] },
+  'sop_ip_wip': { id: 'sop_ip_wip', code: 'SOP-SQ-INP', title: 'Strict WIP Limits & Small-Batch Trunk Flow', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/WIP+Limits+and+Trunk+Flow', purpose: 'Maximize flow efficiency and keep TTM low.', steps: ['Walk board right-to-left.', 'PRs <300 lines, 4h review.', 'Merge daily behind flags.'], checklist: ['WIP honored', 'Automated tests included'] },
+  'sop_done_dod': { id: 'sop_done_dod', code: 'SOP-SQ-DON', title: 'Automated DoD & Release Readiness', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Automated+DoD+Checklist', purpose: 'Ensure every Done item is immediately releasable.', steps: ['Verify CI & a11y green.', 'Check dashboards & rollback.', 'Run 10-min exploratory QA.'], checklist: ['Zero P1/P2 defects'] },
+  'sop_rel_canary': { id: 'sop_rel_canary', code: 'SOP-SQ-REL', title: 'Progressive Canary Rollout & 14-Day Review', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Canary+Rollout+and+Outcome+Review', purpose: 'Ship safely and measure real customer outcomes at Day 14.', steps: ['Ramp 5% → 25% → 100%.', 'Watch SLOs.', 'Run Day-14 Outcome Review.'], checklist: ['Outcome OKR measured'] }
 };
 
 function getDefaultProcedureForLevelStage(level, stageId) {
@@ -886,7 +886,7 @@ const state = {
       blueprintAssignments: { sq_pm: 'Maya Lin', sq_design: 'Chloe Moreau', sq_tl: 'Devon Brooks', sq_eng: 'A. Patel, J. Kim, R. Diaz', sq_qa: 'Hector Ruiz', sq_coach: 'Tariq Malik' },
       nonBlueprintRoles: [{ id: 'nbr_s1', roleName: 'Payments Vendor Liaison', holder: 'Marco Rossi', justification: 'Direct Stripe/Adyen certification coordination during Q4 checkout migration.', status: 'pending_pmo', pmoNote: 'Awaiting review by Portfolio PMO', cooDecisionDate: null }],
       stageProcedures: {
-        ideate: { name: 'Continuous Weekly Customer Interviews', sopId: 'sop_ideate_cust', isCustom: true, docUrl: 'https://docs.acme.internal/display/CHK/Continuous+Customer+Interviews', raci: { sq_pm: 'A', sq_design: 'R', sq_tl: 'R', sq_eng: 'C', sq_qa: 'C', sq_coach: 'C' }, notes: { sq_pm: 'Owns weekly cadence', sq_design: 'Runs prototypes', sq_tl: 'Feasibility spikes', sq_eng: 'Rotates observer', sq_qa: 'Edge-case risks', sq_coach: 'Guards TTE' } }
+        ideate: { name: 'Continuous Weekly Customer Interviews', sopId: 'sop_ideate_cust', isCustom: true, docUrl: 'https://docs.pdlc-compass.org/display/CHK/Continuous+Customer+Interviews', raci: { sq_pm: 'A', sq_design: 'R', sq_tl: 'R', sq_eng: 'C', sq_qa: 'C', sq_coach: 'C' }, notes: { sq_pm: 'Owns weekly cadence', sq_design: 'Runs prototypes', sq_tl: 'Feasibility spikes', sq_eng: 'Rotates observer', sq_qa: 'Edge-case risks', sq_coach: 'Guards TTE' } }
       }
     },
     { id: 'sq_wallet', domainId: 'dom_payments', name: 'Wallet & Pricing Squad', size: 7, activeVersionName: 'Baseline Ways of Working', blueprintAssignments: { sq_pm: 'Jordan Lee', sq_design: 'Ava Chen', sq_tl: 'Alex Rivera', sq_eng: '4 Engineers', sq_qa: 'Nora White', sq_coach: 'Tariq Malik' }, nonBlueprintRoles: [], stageProcedures: {} },
@@ -2318,7 +2318,7 @@ function saveNewKpi(ownerType, ownerId) {
   showToast(`Added "${name}" to ${state.activeQuarter} OKRs!`);
 }
 
-// ==================== MODE 1: RACI GRID, ONBOARDING & AUDIT ====================
+// ==================== WAYS OF WORKING: RACI GRID, ONBOARDING & AUDIT ====================
 function buildRaciGridHtml(level, unit, editable) {
   const roles = getEffectiveRolesForUnit(level, unit);
   const hc = getLatestHealthcheck(level, unit.id);
@@ -2468,7 +2468,7 @@ function saveProcedureDrawer() {
   closeDrawer(); render(); showToast(`Published "${vName}"!`);
 }
 
-// ==================== MODE 2: HEALTHCHECK, TRENDS & COMPARE ====================
+// ==================== QUALITY HEALTHCHECK, TRENDS & COMMUNITY OF PRACTICE ====================
 function renderHealthcheck() {
   const ctx = resolveFocusedContext();
   const { level, unit } = ctx;

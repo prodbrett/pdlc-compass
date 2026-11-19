@@ -6,7 +6,7 @@ Build **PDLC Compass**, a client-side web application (**React + Vite + TypeScri
 
 `INTAKE` → `BACKLOG` → `IDEATE` → `READY` → `IN PROGRESS` → `DONE` → `RELEASED`
 
-The application organizes delivery teams into a configurable 4-level hierarchy—**`Portfolios › Journey Labs › Domains › Squads`**—and operates in **three integrated modes** (plus Hierarchical Rollups, Org Hierarchy Configuration, and Import/Export settings):
+The application organizes delivery around **two complementary hierarchies**—a **Team & Ways of Working hierarchy** (`Portfolios › Journey Labs › Domains › Squads`) and a **Delivery ownership hierarchy** (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)—structured cleanly across **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern** workspaces:
 
 0. **Standard Operating Model (SOM), Multi-Level Teams, Jira Mapping & Quarterly OKRs (`Portfolios › Journey Labs › Domains › Squads`)**
    - **Contextual `Selected Scope` Bar (Placed Under Page Title & Description)**: Uses `Portfolio › Journey Lab › Domain › Squad` on Team & Ways of Working screens and `Portfolio › Portfolio Epic › Business Epic › Capability › Feature` on Delivery screens (each offering `All` options + `Display All`).
@@ -25,7 +25,7 @@ The application organizes delivery teams into a configurable 4-level hierarchy�
      - Active quarterly TTM/TTE thresholds drive 3-tier attainment badges (*Goal Met* / *Min Met* / *Below Min*) and Trend Chart reference lines across the application.
    - **Hierarchical Rollup Dashboard (Collapsed by Default)**: Starts collapsed at the top **Portfolio** level (never auto-expanded to Squads) so users expand down level-by-level on demand (`▶` per row, plus `Expand All` / `Collapse All`).
 
-1. **Mode 1 — Ways of Working (Document, Onboard & Audit)**
+1. **Ways of Working (Document, Onboard & Audit)**
    - **Decluttered RACI Role × Stage Grid** (`7 Stages` × `Team Roles`):
      - Each stage column header surfaces the active **Named Procedure / Approach** (`Standard` or `Self-Defined`), its **External Documentation Link**, and its linked in-app **SOP Document**.
      - Each `Role × Stage` square displays a crisp **RACI badge (`A`, `R`, `C`, `I`, or `—`)** plus a short 1-line responsibility note.
@@ -34,7 +34,7 @@ The application organizes delivery teams into a configurable 4-level hierarchy�
    - **Team Onboarding View**: Role-filtered walkthrough for new team members showing their exact responsibilities, active approaches, and linked SOP checklists across all 7 stages (exportable as Markdown).
    - **Stage Success Metrics & Quality Measures Registry**: Define standard success metrics per stage—including built-in **Time to Elaborate (TTE)** (`IDEATE`) and **Time to Market (TTM)** (`IDEATE + READY + IN PROGRESS`)—and weighted **Quality Measures** with High vs. Low quality criteria.
 
-2. **Mode 2 — Quality Healthcheck & Cross-Team Compare (RAG Scoring & Trends)**
+2. **Quality Healthchecks, Flow Trends & Community of Practice (RAG Scoring & Benchmarking)**
    - **Level-Specific Standard + Custom RAG Healthchecks**:
      - Each `(Level × Stage)` includes **3–4 Standard Healthcheck Checks** tailored to Portfolio, Journey Lab, Domain, or Squad teams. **Only Standard Checks** are included in the RAG % Trend Charts, Rollup Matrix, and Cross-Team Comparisons so metrics remain comparable.
      - Teams at any level can also add **unique Custom Self-Improvement Checks** to any stage (clearly badged as *Custom · Self-Improvement Only — Excluded from Charts*) so teams can track internal improvement habits safely without skewing org charts.
@@ -74,12 +74,10 @@ The application organizes delivery teams into a configurable 4-level hierarchy�
 
 ```mermaid
 flowchart TB
-    subgraph Modes["Three Operating Modes + Executive Views"]
-        Portfolio["Portfolio Overview (Multi-Team RAG Heatmap, TTE/TTM, Quick Switch)"]
-        M1["Mode 1: Ways of Working (Role × Stage Grid, SOP Editor, Onboarding View, Named Version Audit Log)"]
-        M2["Mode 2: Quality Healthcheck (RAG Check-in, RAG% + TTE/TTM + Version Markers Chart, Compare & Contrast, Downstream Impact)"]
-        M3["Mode 3: Work Item Assessments (Large Initiatives RAG, Actual TTE/TTM, Outcome & Lessons)"]
-        Config["Metrics, Quality Measures & Data (TTE/TTM Definitions, JSON Import/Export, Role Manager)"]
+    subgraph Workspaces["Core Workspaces (Review & Insights · Inspect & Adapt · Configure & Govern)"]
+        Review["Review & Insights (Delivery Rollup, Executive QBR, Flow & RAG Trends, Community of Practice, RACI, Onboarding, Delivery Reviews, Audit Log)"]
+        Inspect["Inspect & Adapt (Ways of Working Healthcheck, Delivery Healthcheck, Results Healthcheck)"]
+        Config["Configure & Govern (Organization Structure, Role Blueprint & Roster, Quarterly OKRs & Alignment, Ways of Working & Goals, Data Import/Export)"]
     end
 
     subgraph Domain["Pure TypeScript Domain & Analytics Engine"]
@@ -96,8 +94,8 @@ flowchart TB
         LS["localStorage (pdlc-compass:v3)"]
     end
 
-    Modes --> Domain
-    Modes --> Store
+    Workspaces --> Domain
+    Workspaces --> Store
     Store --> Validator
     Store <--> LS
 ```
@@ -266,7 +264,7 @@ export interface QualityMeasureDefinition {
   downstreamImpactNote: string;
 }
 
-/** Mode 2: Periodic Team Quality Healthcheck (RAG + TTE/TTM + Stage Metrics) */
+/** Periodic Team Ways of Working Healthcheck (RAG + TTE/TTM + Stage Metrics) */
 export interface HealthcheckRecord {
   id: string;
   teamId: string;
@@ -506,8 +504,8 @@ Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#F
    ```
 
 ### Manual Verification
-1. Run `npm run dev` and inspect all three modes in a browser.
-2. **Mode 1**: Update a Role × Stage approach with a linked SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in the Audit Log, Onboarding Guide, and as a Key Date Marker on the Trend Chart.
-3. **Mode 2**: Run a new RAG Healthcheck with updated TTE/TTM scores, verify the **RAG % + TTM/TTE + Key Dates Chart** updates cleanly, and inspect **Compare & Contrast** across sample teams.
-4. **Mode 3**: Create and assess a large piece of work across `INTAKE` → `RELEASED`, confirm TTE (`IDEATE`) and TTM (`IDEATE + READY + IN PROGRESS`) auto-calculate and downstream quality correlation renders accurately.
+1. Run `npm run dev` and inspect all workspaces (**Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**) in both Light and Dark themes.
+2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in the Version Audit Log, Onboarding Playbook, and as a clickable milestone marker on Flow & RAG Trends.
+3. **Healthchecks & Trends**: Run a **Ways of Working Healthcheck** and a **Results Healthcheck** (across current and previous 3 quarters), verify the **Flow & RAG Trends** chart and **Quarterly Business Review** update cleanly, and export the standalone 6-slide HTML presentation deck.
+4. **Delivery Reviews & Healthcheck**: Create and run a stage-gated **Delivery Healthcheck** on an in-flight deliverable, verify future stages remain visible but locked, owning-team OKR restriction holds, and resolved items plot on Flow & RAG Trends and group under **Portfolio › Portfolio Epic › Business Epic** in QBR.
 5. Verify full persistence across page reload and round-trip JSON Export → Clear → JSON Import.
