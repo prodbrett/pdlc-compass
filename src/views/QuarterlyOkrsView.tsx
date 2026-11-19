@@ -1,0 +1,396 @@
+import React from 'react';
+import type { BaseOrgUnit, OrgLevel, QuarterlyKpiItem, QuarterlyKpiRecord } from '@/types/pdlc';
+import { QUARTERS } from '@/data/framework';
+import { useApp } from '@/state/AppContext';
+import { evaluateKpiStatus, formatKpiVal } from '@/domain/qualityModel';
+import { getDomainsForScope, getLabsForPortfolio, getSquadsForScope } from '@/domain/orgHelpers';
+import {
+  ensureKpiRecord,
+  getAlignedChildrenForKpi,
+  getParentKpiOptions,
+  getResultKpiActual,
+  isAutoDerivedKpiCode,
+  isManualOverrideOnAutoKpi,
+} from '@/domain/kpiEngine';
+import { LevelTag, OkrDocLink, RagBadge } from '@/components/common/Badges';
+
+export const QuarterlyOkrsView: React.FC = () => {
+  const { state, updateState, navigateTo, openDrawer, showToast } = useApp();
+  const s = state.scope;
+  const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter((p) => p.id === s.portfolioId);
+  const scopedLabs = s.labId !== 'all' ? state.journeyLabs.filter((l) => l.id === s.labId) : getLabsForPortfolio(state, s.portfolioId);
+  const scopedDoms = s.domainId !== 'all' ? state.domains.filter((d) => d.id === s.domainId) : getDomainsForScope(state, s.portfolioId, s.labId);
+  const scopedSqs = s.squadId !== 'all' ? state.squads.filter((sq) => sq.id === s.squadId) : getSquadsForScope(state, s.portfolioId, s.labId, s.domainId);
+
+  const allTargets: Array<{ ownerType: OrgLevel; owner: BaseOrgUnit }> = [
+    ...scopedPfs.map((o) => ({ ownerType: 'portfolio' as const, owner: o })),
+    ...scopedLabs.map((o) => ({ ownerType: 'lab' as const, owner: o })),
+    ...scopedDoms.map((o) => ({ ownerType: 'domain' as const, owner: o })),
+    ...scopedSqs.map((o) => ({ ownerType: 'squad' as const, owner: o })),
+  ];
+  const visibleTargets =
+    state.kpiLevelFilter === 'all' ? allTargets : allTargets.filter((t) => t.ownerType === state.kpiLevelFilter);
+  const isFutureQuarter = QUARTERS.indexOf(state.activeQuarter as (typeof QUARTERS)[number]) > 0;
+
+  const scopedKpiIds = new Set<string>();
+  allTargets.forEach(({ ownerType, owner }) => {
+    ensureKpiRecord(state, ownerType, owner.id, state.activeQuarter).items.forEach((k) => scopedKpiIds.add(k.id));
+  });
+
+  let orphanCount = 0;
+  allTargets.forEach(({ ownerType, owner }) => {
+    if (ownerType === 'portfolio') return;
+    ensureKpiRecord(state, ownerType, owner.id, state.activeQuarter).items.forEach((k) => {
+      if (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef)) orphanCount += 1;
+    });
+  });
+
+  const updateKpiField = (
+    ownerType: OrgLevel,
+    ownerId: string,
+    code: string,
+    field: 'goal' | 'minExpected' | 'parentKpiRef',
+    value: string | number | null
+  ) => {
+    updateState((prev) => {
+      const rec = ensureKpiRecord(prev, ownerType, ownerId, prev.activeQuarter);
+      const exists = prev.quarterlyKpis.some((r) => r.id === rec.id);
+      const updated: QuarterlyKpiRecord = {
+        ...rec,
+        items: rec.items.map((it) => (it.code === code ? { ...it, [field]: value } : it)),
+      };
+      return {
+        ...prev,
+        quarterlyKpis: exists
+          ? prev.quarterlyKpis.map((r) => (r.id === rec.id ? updated : r))
+          : [...prev.quarterlyKpis, updated],
+      };
+    });
+    showToast('Updated Quarterly OKR.');
+  };
+
+  const deleteOkrItem = (ownerType: OrgLevel, ownerId: string, kpiItem: QuarterlyKpiItem) => {
+    if (kpiItem.builtIn) return;
+    if (typeof window.confirm === 'function' && !window.confirm(`Remove OKR "${kpiItem.code} — ${kpiItem.name}" for ${state.activeQuarter}?`)) {
+      return;
+    }
+    updateState((prev) => {
+      const rec = ensureKpiRecord(prev, ownerType, ownerId, prev.activeQuarter);
+      const exists = prev.quarterlyKpis.some((r) => r.id === rec.id);
+      const nextList = exists ? prev.quarterlyKpis : [...prev.quarterlyKpis, rec];
+      return {
+        ...prev,
+        quarterlyKpis: nextList.map((r) => {
+          const filtered = r.id === rec.id ? r.items.filter((it) => it.id !== kpiItem.id) : r.items;
+          return {
+            ...r,
+            items: filtered.map((it) => (it.parentKpiRef === kpiItem.id ? { ...it, parentKpiRef: null } : it)),
+          };
+        }),
+      };
+    });
+    showToast(`Removed OKR ${kpiItem.code}.`);
+  };
+
+  // Alignment Tree structure
+  const renderTree = () => {
+    interface Node {
+      ownerType: OrgLevel;
+      owner: BaseOrgUnit;
+      rec: QuarterlyKpiRecord;
+      k: QuarterlyKpiItem;
+      act: number | null;
+      st: { rag: 'green' | 'amber' | 'red'; label: string } | null;
+    }
+    const nodesById = new Map<string, Node>();
+    const childMap = new Map<string, Node[]>();
+    const roots: Node[] = [];
+    const orphans: Node[] = [];
+
+    allTargets.forEach(({ ownerType, owner }) => {
+      const rec = ensureKpiRecord(state, ownerType, owner.id, state.activeQuarter);
+      rec.items.forEach((k) => {
+        const act = isFutureQuarter ? null : getResultKpiActual(state, ownerType, owner.id, state.activeQuarter, k);
+        const st = !isFutureQuarter && act !== null ? evaluateKpiStatus(act, k) : null;
+        nodesById.set(k.id, { ownerType, owner, rec, k, act, st });
+      });
+    });
+
+    nodesById.forEach((node) => {
+      if (node.ownerType === 'portfolio') roots.push(node);
+      else if (node.k.parentKpiRef && nodesById.has(node.k.parentKpiRef)) {
+        if (!childMap.has(node.k.parentKpiRef)) childMap.set(node.k.parentKpiRef, []);
+        childMap.get(node.k.parentKpiRef)!.push(node);
+      } else {
+        orphans.push(node);
+      }
+    });
+
+    const renderBranch = (node: Node, depth: number): React.ReactNode => {
+      const kids = childMap.get(node.k.id) || [];
+      return (
+        <React.Fragment key={node.k.id}>
+          <div style={{ marginLeft: depth * 24, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 3, marginBottom: 6, background: depth === 0 ? 'var(--row-pf-bg)' : 'var(--surface)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                <LevelTag level={node.ownerType} />
+                <strong>{node.owner.name}</strong>
+                <span className="badge badge-standard">{node.k.code}</span>
+                <span>{node.k.name}</span>
+                <OkrDocLink docUrl={node.k.docUrl} />
+              </div>
+              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                {isFutureQuarter ? (
+                  <span className="badge badge-standard">Planned</span>
+                ) : node.st ? (
+                  <RagBadge rag={node.st.rag} label={`${formatKpiVal(node.act, node.k.unit)} · ${node.st.label}`} />
+                ) : (
+                  <span className="badge badge-standard">Unmeasured</span>
+                )}
+              </div>
+            </div>
+          </div>
+          {kids.map((c) => renderBranch(c, depth + 1))}
+        </React.Fragment>
+      );
+    };
+
+    return (
+      <div className="stack">
+        {orphans.length > 0 ? (
+          <div className="card" style={{ borderLeft: '4px solid var(--amber)', background: 'var(--amber-bg)' }}>
+            <h2 className="card-title">⚠️ Unmapped / Orphan OKRs ({orphans.length})</h2>
+            <div className="stack" style={{ gap: 6 }}>
+              {orphans.map((o) => {
+                const parentOpts = getParentKpiOptions(state, o.ownerType, o.owner.id, state.activeQuarter);
+                return (
+                  <div key={o.k.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 3 }}>
+                    <span><LevelTag level={o.ownerType} /> <strong>{o.owner.name}</strong> · {o.k.code} {o.k.name}</span>
+                    <select
+                      value=""
+                      onChange={(e) => updateKpiField(o.ownerType, o.owner.id, o.k.code, 'parentKpiRef', e.target.value || null)}
+                    >
+                      <option value="">— Map to Parent OKR —</option>
+                      {parentOpts.map((p) => (
+                        <option key={p.id} value={p.id}>↑ {p.ownerName}: {p.code}</option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="card" style={{ borderLeft: '4px solid var(--green)' }}>
+            <strong style={{ color: 'var(--green-text)' }}>✓ 100% Vertical Alignment</strong>
+          </div>
+        )}
+        {!state.kpiOnlyOrphans && (
+          <div className="card">
+            <h2 className="card-title">🌳 OKR Alignment Cascade — {state.activeQuarter}</h2>
+            {roots.map((r) => renderBranch(r, 0))}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">
+            Quarterly OKRs &amp; Alignment — {state.activeQuarter}{' '}
+            {isFutureQuarter && <span className="badge badge-custom">Future Planning</span>}
+          </h1>
+          <p className="page-desc">
+            Configure quarterly OKR targets across the current quarter and up to 5 quarters in advance with vertical parent OKR alignment.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <label htmlFor="planningQuarterSelect" style={{ fontSize: 11.5, fontWeight: 700 }}>Planning Quarter:</label>
+          <select
+            id="planningQuarterSelect"
+            aria-label="Planning Quarter"
+            value={state.activeQuarter}
+            onChange={(e) => updateState((p) => ({ ...p, activeQuarter: e.target.value }))}
+          >
+            {QUARTERS.map((q, idx) => (
+              <option key={q} value={q}>
+                {q}{idx === 0 ? ' (Current)' : ` (+${idx}Q)`}
+              </option>
+            ))}
+          </select>
+          {!isFutureQuarter && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => navigateTo('results_healthcheck')}>
+              📊 Capture Actuals →
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="seg">
+            <button type="button" className={state.kpiViewMode === 'table' ? 'active' : ''} onClick={() => updateState((p) => ({ ...p, kpiViewMode: 'table' }))}>
+              📋 Team Tables
+            </button>
+            <button type="button" className={state.kpiViewMode === 'tree' ? 'active' : ''} onClick={() => updateState((p) => ({ ...p, kpiViewMode: 'tree' }))}>
+              🌳 Alignment Tree
+            </button>
+          </div>
+          <button type="button" className={`btn ${state.kpiOnlyOrphans ? 'btn-primary' : 'btn-secondary'} btn-sm`} onClick={() => updateState((p) => ({ ...p, kpiOnlyOrphans: !p.kpiOnlyOrphans }))}>
+            ⚠️ Orphan OKRs ({orphanCount})
+          </button>
+        </div>
+      </div>
+
+      {state.kpiViewMode === 'tree' ? (
+        renderTree()
+      ) : (
+        <div className="stack">
+          {visibleTargets.map(({ ownerType, owner }) => {
+            const rec = ensureKpiRecord(state, ownerType, owner.id, state.activeQuarter);
+            const parentOpts = getParentKpiOptions(state, ownerType, owner.id, state.activeQuarter);
+            const items = state.kpiOnlyOrphans
+              ? rec.items.filter((k) => ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef)))
+              : rec.items;
+            if (state.kpiOnlyOrphans && !items.length) return null;
+
+            return (
+              <div key={`${ownerType}_${owner.id}`} className="card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <LevelTag level={ownerType} />
+                    <strong>{owner.name}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-xs"
+                    onClick={() => openDrawer({ type: 'add_okr', ownerType, ownerId: owner.id, quarter: state.activeQuarter })}
+                  >
+                    + Add OKR
+                  </button>
+                </div>
+
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>OKR / Key Result</th>
+                      <th>{ownerType !== 'portfolio' ? 'Maps to Parent OKR' : 'Child Alignment'}</th>
+                      <th>Goal</th>
+                      <th>Min Expected</th>
+                      <th>{isFutureQuarter ? 'Quarter Status' : 'Current Actual'}</th>
+                      <th>Status</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((k, idx) => {
+                      const isAuto = isAutoDerivedKpiCode(k.code);
+                      const act = isFutureQuarter ? null : getResultKpiActual(state, ownerType, owner.id, state.activeQuarter, k);
+                      const isOverride = !isFutureQuarter && isManualOverrideOnAutoKpi(state, ownerType, owner.id, state.activeQuarter, k);
+                      const st = !isFutureQuarter && act !== null ? evaluateKpiStatus(act, k) : null;
+                      const children = getAlignedChildrenForKpi(state, k.id, state.activeQuarter);
+                      const isOrphan = ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef));
+                      return (
+                        <tr key={k.id}>
+                          <td>
+                            <strong>{k.name}</strong>{' '}
+                            {isOrphan && <span className="badge rag-amber">Unmapped</span>}
+                            <div style={{ fontSize: 11, color: 'var(--text-soft)', display: 'flex', gap: 6, marginTop: 2 }}>
+                              <span>{k.code}</span>
+                              <OkrDocLink docUrl={k.docUrl} />
+                            </div>
+                          </td>
+                          <td>
+                            {ownerType !== 'portfolio' ? (
+                              <select
+                                value={k.parentKpiRef || ''}
+                                onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'parentKpiRef', e.target.value || null)}
+                              >
+                                <option value="">— Unmapped —</option>
+                                {parentOpts.map((p) => (
+                                  <option key={p.id} value={p.id}>↑ {p.ownerName}: {p.code}</option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span className="badge badge-custom">↓ {children.length} aligned child OKRs</span>
+                            )}
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              style={{ width: 72 }}
+                              value={k.goal}
+                              onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'goal', parseFloat(e.target.value) || 0)}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              style={{ width: 72 }}
+                              value={k.minExpected}
+                              onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'minExpected', parseFloat(e.target.value) || 0)}
+                            />
+                          </td>
+                          <td>
+                            {isFutureQuarter ? (
+                              '—'
+                            ) : act !== null ? (
+                              <>
+                                <strong>{formatKpiVal(act, k.unit)}</strong>{' '}
+                                {isAuto && (
+                                  <span className={`badge ${isOverride ? 'rag-amber' : 'badge-standard'}`}>
+                                    {isOverride ? '✎ Override' : '⚡ Live'}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td>
+                            {isFutureQuarter ? (
+                              <span className="badge badge-standard">Planned</span>
+                            ) : st ? (
+                              <RagBadge rag={st.rag} label={st.label} />
+                            ) : (
+                              <span className="badge badge-standard">Unmeasured</span>
+                            )}
+                          </td>
+                          <td style={{ whiteSpace: 'nowrap' }}>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-xs"
+                              title="Edit methodology documentation URL"
+                              onClick={() => openDrawer({ type: 'edit_okr_doc', recId: rec.id, idx })}
+                            >
+                              🔗✎
+                            </button>
+                            {!k.builtIn && (
+                              <button
+                                type="button"
+                                data-testid={`delete-okr-${k.code}`}
+                                className="btn btn-danger btn-xs"
+                                style={{ marginLeft: 4 }}
+                                title="Remove OKR"
+                                onClick={() => deleteOkrItem(ownerType, owner.id, k)}
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

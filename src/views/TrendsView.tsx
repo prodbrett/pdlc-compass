@@ -1,0 +1,166 @@
+import React from 'react';
+import { LEVEL_INFO, STAGES } from '@/data/framework';
+import { useApp } from '@/state/AppContext';
+import { resolveTrendsData } from '@/domain/trendEngine';
+import { computeRagDistFromCounts, evaluateKpiStatus, isImprovementActionOverdue } from '@/domain/qualityModel';
+import { getUnitsForLevel } from '@/domain/orgHelpers';
+import { LevelTag, RagBadge, RagDistLozenges } from '@/components/common/Badges';
+import { RagTrendChart } from '@/components/charts/RagTrendChart';
+
+export const TrendsView: React.FC = () => {
+  const { state, updateState, openDrawer, openDeliveryReviewForItem, toggleImprovementAction } = useApp();
+  const td = resolveTrendsData(state);
+  const { scopeLevel, scopeName, ragLevel, targetUnits, isAggregated, stageFilter, stageObj, scopedActions, series, versions, resolvedItems, kpi } = td;
+  const latestPt = series.length ? series[series.length - 1] : null;
+  const firstPt = series.length > 1 ? series[0] : null;
+  const dLatest = latestPt ? latestPt.dist : computeRagDistFromCounts(0, 0, 0);
+  const greenShift = firstPt ? dLatest.greenPct - firstPt.dist.greenPct : null;
+  const ragLevelLabel = LEVEL_INFO[ragLevel].label;
+  const stageTitleTag = stageObj ? ` · ${stageObj.code} Stage` : '';
+  const openCount = scopedActions.filter((a) => a.status !== 'done').length;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">
+            Ways of Working Improvement — {scopeName}{' '}
+            {scopeLevel !== 'all' ? <LevelTag level={scopeLevel} /> : <span className="badge badge-standard">Enterprise</span>}
+          </h1>
+          <p className="page-desc">
+            Tracks improvement in <strong>{ragLevelLabel}-level Ways of Working checks{stageTitleTag}</strong> over time with TTM/TTE flow overlays, clickable WoW Version markers, and Active Improvement Actions.
+          </p>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="kpi-card">
+          <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
+          <div style={{ margin: '8px 0 6px' }}><RagDistLozenges dist={dLatest} /></div>
+          <div className="kpi-meta">{dLatest.green}G · {dLatest.amber}A · {dLatest.red}R ({dLatest.total} checks)</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>
+          <div className="kpi-value">
+            {latestPt ? `${latestPt.ttmDays}d` : '—'}
+            {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag} label={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label} />}
+          </div>
+          <div className="kpi-meta">Goal ≤{kpi.ttm.goal}d · Min ≤{kpi.ttm.minExpected}d</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>
+          <div className="kpi-value">
+            {latestPt ? `${latestPt.tteDays}d` : '—'}
+            {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag} label={evaluateKpiStatus(latestPt.tteDays, kpi.tte).label} />}
+          </div>
+          <div className="kpi-meta">Goal ≤{kpi.tte.goal}d · Min ≤{kpi.tte.minExpected}d</div>
+        </div>
+        <div className="kpi-card">
+          <div className="kpi-label">Improvement (First → Latest)</div>
+          <div className="kpi-value">
+            {greenShift !== null ? (
+              <RagBadge rag={greenShift >= 0 ? 'green' : 'red'} label={`${greenShift >= 0 ? '+' : ''}${greenShift}% Green`} />
+            ) : (
+              `${dLatest.green} / ${dLatest.total}`
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+          <h2 className="card-title" style={{ margin: 0 }}>
+            {ragLevelLabel}-Level RAG % Improvement Over Time{stageTitleTag} + TTM / TTE &amp; Milestones
+          </h2>
+          <div style={{ display: 'flex', gap: 12, fontSize: 12, flexWrap: 'wrap' }}>
+            <label><input type="checkbox" checked={state.chartToggles.ttm} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, ttm: e.target.checked } }))} /> TTM &amp; Targets</label>
+            <label><input type="checkbox" checked={state.chartToggles.tte} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, tte: e.target.checked } }))} /> TTE &amp; Targets</label>
+            <label><input type="checkbox" checked={state.chartToggles.versions} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, versions: e.target.checked } }))} /> WoW Versions</label>
+            <label><input type="checkbox" checked={state.chartToggles.resolvedItems} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, resolvedItems: e.target.checked } }))} /> Resolved Items ({resolvedItems.length})</label>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 12, padding: '7px 10px', background: 'var(--bg-canvas)', border: '1px solid var(--border)', borderRadius: 3 }}>
+          <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-soft)' }}>Filter by PDLC Stage:</span>
+          <button type="button" className={`btn ${stageFilter === 'all' ? 'btn-primary' : 'btn-secondary'} btn-xs`} onClick={() => updateState((p) => ({ ...p, trendsStageFilter: 'all' }))}>All 7 Stages</button>
+          {STAGES.map((st) => (
+            <button key={st.id} type="button" className={`btn ${stageFilter === st.id ? 'btn-primary' : 'btn-secondary'} btn-xs`} onClick={() => updateState((p) => ({ ...p, trendsStageFilter: st.id }))}>
+              {st.code}
+            </button>
+          ))}
+        </div>
+
+        <RagTrendChart td={td} />
+
+        {versions.length > 0 && (
+          <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)' }}>WoW Versions:</span>
+            {versions.map((v) => (
+              <button key={v.id} type="button" className="btn btn-secondary btn-xs" onClick={() => openDrawer({ type: 'version', versionId: v.id })}>
+                🏷️ {v.name} ({v.effectiveDate}) ↗
+              </button>
+            ))}
+          </div>
+        )}
+
+        {state.chartToggles.resolvedItems && resolvedItems.length > 0 && (
+          <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)' }}>Resolved {LEVEL_INFO[ragLevel].jiraType}s:</span>
+            {resolvedItems.map((w) => (
+              <button key={w.id} type="button" className="btn btn-secondary btn-xs" onClick={() => openDeliveryReviewForItem(w.id)}>
+                📦 {w.key}: {w.title} ↗
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Active Improvement Actions */}
+      <div className="card" style={{ marginBottom: 16, borderLeft: '4px solid var(--violet)' }}>
+        <h3 className="card-title">🎯 Active Improvement Actions ({openCount} Open{stageObj ? ` · ${stageObj.code}` : ''})</h3>
+        {scopedActions.length ? (
+          <div className="stack" style={{ gap: 6 }}>
+            {scopedActions.map((a) => {
+              const u = getUnitsForLevel(state, a.level).find((x) => x.id === a.unitId);
+              const overdue = isImprovementActionOverdue(a);
+              return (
+                <label key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-canvas)' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>
+                    <input type="checkbox" checked={a.status === 'done'} onChange={(e) => toggleImprovementAction(a.id, e.target.checked)} />
+                    <span className="badge badge-standard">{a.stageId.toUpperCase().replace('_', ' ')}</span>
+                    {isAggregated && u && <strong>{u.name}:</strong>}
+                    <span>{a.text}</span>
+                  </span>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
+                    {a.owner} · {a.targetDate}{' '}
+                    {a.status === 'done' ? <RagBadge rag="green" label="Done" /> : overdue ? <RagBadge rag="red" label="Overdue" /> : <RagBadge rag="amber" label="Open" />}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        ) : (
+          <div style={{ fontSize: 12.5, color: 'var(--text-soft)' }}>No improvement actions logged for this selection yet.</div>
+        )}
+      </div>
+
+      <div className="card">
+        <h3 className="card-title">Recorded {ragLevelLabel} Healthchecks Over Time{stageTitleTag}</h3>
+        <table className="data-table">
+          <thead><tr><th>Period</th><th>Healthcheck</th><th>RAG Distribution</th><th>TTE</th><th>TTM</th></tr></thead>
+          <tbody>
+            {[...series].reverse().map((pt) => (
+              <tr key={`${pt.recordedAt}_${pt.label}`}>
+                <td style={{ fontFamily: 'var(--mono)' }}>{isAggregated ? pt.periodLabel : pt.recordedAt}</td>
+                <td><strong>{pt.label}</strong></td>
+                <td><RagDistLozenges dist={pt.dist} /></td>
+                <td>{pt.tteDays}d</td>
+                <td>{pt.ttmDays}d</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,85 @@
+import { z } from 'zod';
+import type { AppState } from '@/types/pdlc';
+
+export const STATE_STORAGE_KEY = 'pdlc-compass:state-v1';
+export const THEME_STORAGE_KEY = 'pdlc-compass:theme-pref';
+
+const PersistedSchema = z.object({
+  v: z.literal(1),
+  portfolios: z.array(z.any()),
+  journeyLabs: z.array(z.any()),
+  domains: z.array(z.any()),
+  squads: z.array(z.any()),
+  stageGoals: z.record(z.any()),
+  defaultStageProcedures: z.record(z.any()),
+  defaultWowVersionNames: z.record(z.string()),
+  quarterlyKpis: z.array(z.any()),
+  healthchecks: z.array(z.any()),
+  customChecks: z.array(z.any()),
+  approachVersions: z.array(z.any()),
+  workItems: z.array(z.any()),
+  improvementActions: z.array(z.any()),
+  resultsSnapshots: z.array(z.any()),
+});
+
+export function persistStateToStorage(state: AppState): void {
+  try {
+    const payload = {
+      v: 1 as const,
+      portfolios: state.portfolios,
+      journeyLabs: state.journeyLabs,
+      domains: state.domains,
+      squads: state.squads,
+      stageGoals: state.stageGoals,
+      defaultStageProcedures: state.defaultStageProcedures,
+      defaultWowVersionNames: state.defaultWowVersionNames,
+      quarterlyKpis: state.quarterlyKpis,
+      healthchecks: state.healthchecks,
+      customChecks: state.customChecks,
+      approachVersions: state.approachVersions,
+      workItems: state.workItems,
+      improvementActions: state.improvementActions,
+      resultsSnapshots: state.resultsSnapshots,
+    };
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function hydrateStateFromStorage(baseState: AppState): AppState {
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (!raw) return baseState;
+    const parsed = PersistedSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) return baseState;
+    const d = parsed.data;
+    return {
+      ...baseState,
+      portfolios: d.portfolios,
+      journeyLabs: d.journeyLabs,
+      domains: d.domains,
+      squads: d.squads,
+      stageGoals: d.stageGoals,
+      defaultStageProcedures: d.defaultStageProcedures,
+      defaultWowVersionNames: d.defaultWowVersionNames,
+      quarterlyKpis: d.quarterlyKpis,
+      healthchecks: d.healthchecks,
+      customChecks: d.customChecks,
+      approachVersions: d.approachVersions,
+      workItems: d.workItems,
+      improvementActions: d.improvementActions,
+      resultsSnapshots: d.resultsSnapshots,
+    };
+  } catch {
+    return baseState;
+  }
+}
+
+export function clearPersistedState(): void {
+  try {
+    localStorage.removeItem(STATE_STORAGE_KEY);
+  } catch {
+    // ignore
+  }
+}

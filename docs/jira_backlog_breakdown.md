@@ -283,6 +283,14 @@ flowchart TD
     - **Given** an in-flight deliverable whose `currentStage` is earlier than `released`
     - **When** inspecting the 7-stage pipeline in the detail panel
     - **Then** stages at or before `currentStage` render compact stacked RAG bars (`.rag-mini-bar`) and durations, while stages after `currentStage` display `🔒 Upcoming` and `—`.
+  - **AC-FEAT-08.4 (Work Item Create, Edit & Delete Lifecycle):**
+    - **Given** the user is on `Delivery Reviews`
+    - **When** clicking `+ New Deliverable` to create a work item, clicking `✎` to edit its title/tier/parent/dates/OKR, and clicking `🗑️` to delete it
+    - **Then** the work item is immediately created in `state.workItems`, updates propagate across the hierarchy table and detail panel, and deletion removes the item while cleanly detaching any child `parentWorkItemId` references.
+  - **AC-FEAT-08.5 (Jira CSV Import with Interactive Column Mapping):**
+    - **Given** the user clicks `📥 Import Jira CSV` on `Delivery Reviews` or `Delivery Healthcheck`
+    - **When** uploading a `.csv` file (or pasting CSV / loading sample Jira CSV), mapping CSV columns to PDLC Compass Work Item fields (`key`, `title`, `issueType`, `currentStage`, `parentKey`, `teamName`, `targetStart`, `targetEnd`, `dueDate`, `resolutionDate`, `outcome`, `lessons`), reviewing the live preview table, choosing `Upsert by Jira Key` or `Append New Only`, and clicking `Import N Work Items`
+    - **Then** RFC-4180 quoted fields are parsed accurately, Jira issue types and workflow statuses normalize to PDLC tiers and stages, in-batch and existing `parentKey` links resolve into 1-N `parentWorkItemId` relationships, and all valid items are created or upserted into `state.workItems`.
 
 ---
 
@@ -345,6 +353,10 @@ flowchart TD
     - **Given** the user edits ratings, outcome, lessons, and clicks `💾 Save Healthcheck, Dates & Lessons`
     - **When** save completes
     - **Then** a new timestamped entry is prepended to `item.checksHistory` with computed reached-stage RAG counts/percentages and the deliverable's updated fields persist to `Delivery Reviews`.
+  - **AC-FEAT-10.4 (Work Item Management & Jira CSV Import Access from Delivery Healthcheck):**
+    - **Given** the user is on `Delivery Healthcheck`
+    - **When** clicking `+ New Deliverable`, `📥 Import Jira CSV`, or row-level `✎` Edit / `🗑️` Delete controls
+    - **Then** the user can create, edit, delete, or bulk-import Jira CSV deliverables without leaving the Delivery Healthcheck workspace.
 
 ---
 
@@ -403,6 +415,10 @@ flowchart TD
     - **Given** the user clicks the `Healthcheck` button on a specific Squad card (e.g., `Checkout Squad`) in `org`
     - **When** `openTeamHealthcheck('squad', 'sq_checkout')` executes
     - **Then** the app opens `Ways of Working Healthcheck` with `Checkout Squad` directly selected (unlike sidebar entry which resets to blank-slate); clicking `Roster` opens `som` in `roster` mode scoped to that unit.
+  - **AC-FEAT-12.3 (Team Deletion with Cascading Child Cleanup & Last-Portfolio Guard):**
+    - **Given** the user clicks `Delete` on a Squad, Domain, Journey Lab, or Portfolio (when more than one Portfolio exists) in `org`
+    - **When** `deleteOrgUnit(level, unitId)` executes
+    - **Then** the target unit and all descendant org units, associated healthchecks, custom checks, OKRs, versions, improvement actions, and owned work items are cleanly removed, active scope filters pointing to removed units reset safely, and deleting the final remaining Portfolio is prevented.
 
 ---
 
@@ -441,6 +457,10 @@ flowchart TD
     - **Given** the user adds or edits a `docUrl` on an OKR via the Add/Edit OKR drawer
     - **When** saving a valid URL
     - **Then** a clickable `🔗 Methodology Docs` anchor (`target="_blank"`, `rel="noopener noreferrer"`) renders on that OKR in `kpis`, `results_healthcheck`, and `qbr`.
+  - **AC-FEAT-14.4 (OKR Deletion with Built-In Protection & Dangling-Reference Cleanup):**
+    - **Given** the user is on `Quarterly OKRs & Alignment`
+    - **When** clicking `✕` (`delete-okr-<CODE>`) on a non-built-in OKR
+    - **Then** the OKR is removed from its quarterly KPI record, any child OKRs referencing it via `parentKpiRef` have their parent link cleared cleanly, and required built-in flow OKRs (`TTM`, `TTE`) remain protected without a delete control.
 
 ---
 
