@@ -455,6 +455,30 @@
     /* Atlassian Flag Toast */
     .toast { position: fixed; bottom: 20px; right: 20px; z-index: 80; background: var(--tooltip-bg); color: var(--tooltip-text); padding: 12px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-overlay); display: none; align-items: center; gap: 8px; border-left: 4px solid var(--primary); }
     .toast.show { display: flex; }
+
+    /* Quick-Jump Command Palette (Ctrl/Cmd+K) */
+    .qj-backdrop {
+      position: fixed; inset: 0; z-index: 95; background: rgba(9, 30, 66, 0.54);
+      display: none; align-items: flex-start; justify-content: center; padding: 80px 16px 24px;
+    }
+    .qj-backdrop.open { display: flex; }
+    .qj-modal {
+      width: min(620px, 100%); background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-card); box-shadow: var(--shadow-overlay); overflow: hidden;
+      display: flex; flex-direction: column; max-height: 72vh;
+    }
+    .qj-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-canvas); }
+    .qj-head input { flex: 1; border: none; background: transparent; font-size: 14px; padding: 4px 2px; }
+    .qj-head input:focus { box-shadow: none; }
+    .qj-list { overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .qj-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: var(--radius); cursor: pointer; border: none;
+      background: transparent; color: var(--text); text-align: left; width: 100%; font-size: 13px;
+    }
+    .qj-item:hover, .qj-item.active { background: var(--primary-soft); color: var(--primary-text-soft); }
+    .qj-foot { padding: 7px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-soft); display: flex; justify-content: space-between; background: var(--bg-canvas); }
+    .kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 3px; background: var(--surface); color: var(--text-muted); }
   </style>
 </head>
 <body>
@@ -469,6 +493,11 @@
       </div>
       <button class="sidebar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse / expand navigation sidebar" aria-label="Toggle sidebar">«</button>
     </div>
+
+    <button class="nav-btn" style="border:1px solid var(--border);background:var(--surface);margin-bottom:6px;" onclick="openQuickJump()" title="Quick Jump to any screen, team, deliverable, or OKR (Ctrl/Cmd+K)">
+      <span class="left"><span class="nav-icon">🔍</span><span class="nav-label">Quick Jump...</span></span>
+      <span class="kbd nav-label">⌘K</span>
+    </button>
 
     <div class="nav-section">Review & Insights</div>
     <button class="nav-btn active" data-view="qbr" title="Quarterly Business Review"><span class="left"><span class="nav-icon">📑</span><span class="nav-label">Quarterly Business Review</span></span></button>
@@ -498,8 +527,11 @@
         <button class="theme-btn" data-theme-pref="light" onclick="setThemePreference('light')">☀ Light</button>
         <button class="theme-btn" data-theme-pref="dark" onclick="setThemePreference('dark')">🌙 Dark</button>
       </div>
-      <div class="mockup-badge">Atlassian Design Mockup</div>
-      <div>Hover any <strong>Portfolio / Journey Lab / Domain / Squad</strong> lozenge for Jira Issue Type & Operating Model context.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+        <div class="mockup-badge" style="margin-bottom:0;">Atlassian Design Mockup</div>
+        <button class="btn btn-ghost btn-xs" style="font-size:10.5px;padding:2px 6px;" onclick="resetDemoData()" title="Clear saved browser edits and restore default demo data">↺ Reset</button>
+      </div>
+      <div>Edits auto-save locally in your browser. Hover any <strong>Portfolio / Journey Lab / Domain / Squad</strong> lozenge for Jira context.</div>
     </div>
   </aside>
 
@@ -528,6 +560,22 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- QUICK-JUMP COMMAND PALETTE (Ctrl/Cmd+K) -->
+<div class="qj-backdrop" id="quickJumpBackdrop">
+  <div class="qj-modal" role="dialog" aria-label="Quick Jump">
+    <div class="qj-head">
+      <span>🔍</span>
+      <input type="text" id="quickJumpInput" placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or OKR..." oninput="renderQuickJumpResults()" />
+      <button class="btn btn-ghost btn-xs" onclick="closeQuickJump()">Esc</button>
+    </div>
+    <div class="qj-list" id="quickJumpList"></div>
+    <div class="qj-foot">
+      <span>Use <span class="kbd">↑</span> <span class="kbd">↓</span> to navigate · <span class="kbd">Enter</span> to jump</span>
+      <span><span class="kbd">⌘K</span> / <span class="kbd">Ctrl+K</span></span>
+    </div>
+  </div>
+</div>
 
 <script>
 // ==================== THEME ENGINE (SYSTEM DEFAULT + LIGHT / DARK) ====================
@@ -858,6 +906,9 @@ const state = {
   kpiOnlyOrphans: false,
   trendsStageFilter: 'all', // 'all' | stageId
   deliveryReviewFilter: 'all', // 'all' | 'in_flight' | 'at_risk' | 'missing_outcome'
+  somViewMode: 'roster', // 'roster' | 'queue'
+  somQueueFilter: 'action_needed', // 'action_needed' | 'all'
+  onboardingOnlyActiveStages: false,
   pendingLessonBanner: null,
   sidebarCollapsed: false,
   compareLevel: 'portfolio',
@@ -1770,6 +1821,7 @@ function deviationStatusBadge(status) {
 }
 function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 3600); }
 function navigateTo(view) {
+  if (!view) return;
   state.view = view;
   state.workItemCheckMode = false;
   if (view === 'healthcheck') {
@@ -1783,10 +1835,10 @@ function navigateTo(view) {
     // Write/config gate: force explicit single-target selection on Ways of Working & Goals
     state.configWowTeam = { level: '', unitId: '' };
   }
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   render();
 }
-document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => navigateTo(b.dataset.view)));
+document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.addEventListener('click', () => navigateTo(b.dataset.view)));
 
 function getSingleTeamStateKey(mode) {
   if (mode === 'config_wow') return 'configWowTeam';
@@ -2307,6 +2359,10 @@ function renderPortfolio() {
 
 
 // ==================== VIEW 2: ORG HIERARCHY CONFIGURATOR (DRIVEN BY UNIFIED SELECTED SCOPE!) ====================
+function openTeamHealthcheck(level, unitId) {
+  navigateTo('healthcheck');
+  selectSingleTeam('healthcheck', level, unitId);
+}
 function renderOrgConfigurator() {
   const s = state.scope;
   const visiblePortfolios = state.portfolios;
@@ -2344,8 +2400,8 @@ function renderOrgConfigurator() {
                 <div class="hier-item-title"><span>${pf.name}</span><span style="font-size:11px;color:var(--primary);">${sel ? 'Scoped ›' : ''}</span></div>
                 <div class="hier-item-meta">PMO: ${pf.blueprintAssignments?.pf_pmo || 'Unassigned'}</div>
                 <div class="hier-item-actions" onclick="event.stopPropagation()">
-                  <button class="btn btn-primary btn-xs" onclick="setScope('portfolio','${pf.id}','som')">Roster</button>
-                  <button class="btn btn-secondary btn-xs" onclick="setScope('portfolio','${pf.id}','healthcheck')">Healthcheck</button>
+                  <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('portfolio','${pf.id}','som')">Roster</button>
+                  <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('portfolio','${pf.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('portfolio','${pf.id}')">Edit</button>
                 </div>
               </div>
@@ -2372,8 +2428,8 @@ function renderOrgConfigurator() {
                 <div class="hier-item-title"><span>${lab.name}</span><span style="font-size:11px;color:var(--violet);">${sel ? 'Scoped ›' : ''}</span></div>
                 <div class="hier-item-meta">${!selPf && pf ? `In ${pf.name} · ` : ''}Lead: ${lab.blueprintAssignments?.lab_lead || '—'}</div>
                 <div class="hier-item-actions" onclick="event.stopPropagation()">
-                  <button class="btn btn-primary btn-xs" onclick="setScope('lab','${lab.id}','som')">Roster</button>
-                  <button class="btn btn-secondary btn-xs" onclick="setScope('lab','${lab.id}','healthcheck')">Healthcheck</button>
+                  <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('lab','${lab.id}','som')">Roster</button>
+                  <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('lab','${lab.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('lab','${lab.id}')">Edit</button>
                 </div>
               </div>
@@ -2400,8 +2456,8 @@ function renderOrgConfigurator() {
                 <div class="hier-item-title"><span>${dom.name}</span><span style="font-size:11px;color:var(--cyan);">${sel ? 'Scoped ›' : ''}</span></div>
                 <div class="hier-item-meta">${!selLab && lab ? `In ${lab.name} · ` : ''}Lead: ${dom.blueprintAssignments?.dom_lead || '—'}</div>
                 <div class="hier-item-actions" onclick="event.stopPropagation()">
-                  <button class="btn btn-primary btn-xs" onclick="setScope('domain','${dom.id}','som')">Roster</button>
-                  <button class="btn btn-secondary btn-xs" onclick="setScope('domain','${dom.id}','healthcheck')">Healthcheck</button>
+                  <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('domain','${dom.id}','som')">Roster</button>
+                  <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('domain','${dom.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('domain','${dom.id}')">Edit</button>
                 </div>
               </div>
@@ -2428,8 +2484,8 @@ function renderOrgConfigurator() {
                 <div class="hier-item-title"><span>${sq.name}</span><span style="font-size:11px;color:var(--green-text);">${sq.size} ppl</span></div>
                 <div class="hier-item-meta">${!selDom && dom ? `In ${dom.name} · ` : ''}PM: ${sq.blueprintAssignments?.sq_pm || '—'}</div>
                 <div class="hier-item-actions" onclick="event.stopPropagation()">
-                  <button class="btn btn-primary btn-xs" onclick="setScope('squad','${sq.id}','som')">Roster</button>
-                  <button class="btn btn-secondary btn-xs" onclick="setScope('squad','${sq.id}','healthcheck')">Healthcheck</button>
+                  <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('squad','${sq.id}','som')">Roster</button>
+                  <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('squad','${sq.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('squad','${sq.id}')">Edit</button>
                 </div>
               </div>
@@ -2442,23 +2498,109 @@ function renderOrgConfigurator() {
 }
 
 
-// ==================== VIEW 3: STANDARD OPERATING MODEL (ROLE BLUEPRINT, DEVIATIONS & STAGE GOALS) ====================
+// ==================== VIEW 3: STANDARD OPERATING MODEL (ROLE BLUEPRINT, DEVIATIONS & GOVERNANCE QUEUE) ====================
+function getScopedAllDeviations() {
+  const s = state.scope;
+  const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter(p => p.id === s.portfolioId);
+  const scopedLabs = s.labId !== 'all' ? state.journeyLabs.filter(l => l.id === s.labId) : getLabsForPortfolio(s.portfolioId);
+  const scopedDoms = s.domainId !== 'all' ? state.domains.filter(d => d.id === s.domainId) : getDomainsForScope(s.portfolioId, s.labId);
+  const scopedSqs = s.squadId !== 'all' ? state.squads.filter(sq => sq.id === s.squadId) : getSquadsForScope(s.portfolioId, s.labId, s.domainId);
+  const targets = [
+    ...scopedPfs.map(u => ({ level: 'portfolio', unit: u })),
+    ...scopedLabs.map(u => ({ level: 'lab', unit: u })),
+    ...scopedDoms.map(u => ({ level: 'domain', unit: u })),
+    ...scopedSqs.map(u => ({ level: 'squad', unit: u }))
+  ];
+  const rows = [];
+  targets.forEach(({ level, unit }) => {
+    (unit.nonBlueprintRoles || []).forEach(dev => {
+      rows.push({ level, unit, dev, pmoLabel: getParentPortfolioPmo(level, unit) });
+    });
+  });
+  const rank = { pending_pmo: 0, escalated_coo: 1, approved_coo: 2, rejected: 3 };
+  return rows.sort((a, b) => (rank[a.dev.status] ?? 9) - (rank[b.dev.status] ?? 9));
+}
+
+function advanceDeviationForUnit(level, unitId, devId, nextStatus) {
+  const unit = getUnitsForLevel(level).find(u => u.id === unitId);
+  if (!unit) return;
+  const d = (unit.nonBlueprintRoles || []).find(x => x.id === devId);
+  if (!d) return;
+  d.status = nextStatus;
+  if (nextStatus === 'escalated_coo') d.pmoNote = `${getParentPortfolioPmo(level, unit)} escalated to COO on 2026-11-19`;
+  if (nextStatus === 'approved_coo') d.cooDecisionDate = '2026-11-19';
+  render();
+  showToast(`Updated "${d.roleName}" (${unit.name}) governance status.`);
+}
+
 function renderSom() {
   const ctx = resolveFocusedContext();
   const { level, unit } = ctx;
   const bpRoles = BLUEPRINT_ROLES[level];
   const deviations = unit.nonBlueprintRoles || [];
   const pmoLabel = getParentPortfolioPmo(level, unit);
+  const allScopedDevs = getScopedAllDeviations();
+  const actionNeededDevs = allScopedDevs.filter(r => r.dev.status === 'pending_pmo' || r.dev.status === 'escalated_coo');
+  const queueRows = state.somQueueFilter === 'action_needed' ? actionNeededDevs : allScopedDevs;
 
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Role Blueprint & Roster — ${unit.name} ${levelTag(level)}</h1>
+        <h1 class="page-title">${state.somViewMode === 'queue' ? `Role Deviation Governance Queue — ${getScopeDisplayName()}` : `Role Blueprint & Roster — ${unit.name} ${levelTag(level)}`}</h1>
         <p class="page-desc">Configure who fills each <strong>Standard Operating Model Blueprint Role</strong> and govern <strong>Non-Blueprint Role Deviations</strong> (reviewed by Portfolio <strong>PMO</strong> → escalated to <strong>COO</strong>).</p>
       </div>
-      <button class="btn btn-primary btn-sm" onclick="openAddDeviationDrawer()">+ Request Non-Blueprint Role</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="seg">
+          <button class="${state.somViewMode==='roster'?'active':''}" onclick="state.somViewMode='roster'; render();">🏛️ Team Roster</button>
+          <button class="${state.somViewMode==='queue'?'active':''}" onclick="state.somViewMode='queue'; render();">⚖️ Deviation Queue (${actionNeededDevs.length} pending)</button>
+        </div>
+        ${state.somViewMode === 'roster' ? `<button class="btn btn-primary btn-sm" onclick="openAddDeviationDrawer()">+ Request Non-Blueprint Role</button>` : ''}
+      </div>
     </div>
 
+    ${state.somViewMode === 'queue' ? `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">Enterprise PMO → COO Role Deviation Queue</h2>
+            <p class="card-sub" style="margin:2px 0 0;">Review and approve non-blueprint role requests across all teams in <strong>${getScopeDisplayName()}</strong> without switching teams one by one.</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn ${state.somQueueFilter==='action_needed'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.somQueueFilter='action_needed'; render();">⏳ Action Needed (${actionNeededDevs.length})</button>
+            <button class="btn ${state.somQueueFilter==='all'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.somQueueFilter='all'; render();">All Deviations (${allScopedDevs.length})</button>
+          </div>
+        </div>
+        ${queueRows.length ? `
+          <table class="data-table">
+            <thead><tr><th>Team</th><th>Non-Blueprint Role & Holder</th><th>Justification & PMO Trail</th><th>Status</th><th>Governance Action</th></tr></thead>
+            <tbody>
+              ${queueRows.map(({ level: lv, unit: u, dev: d, pmoLabel: pLbl }) => `
+                <tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${levelTag(lv)} <strong>${u.name}</strong></div>
+                    <div style="font-size:11px;color:var(--text-soft);margin-top:2px;">PMO: ${pLbl}</div>
+                  </td>
+                  <td><strong>${d.roleName}</strong><div style="font-size:11.5px;color:var(--text-muted);">${d.holder || 'TBD'}</div></td>
+                  <td style="font-size:12px;color:var(--text-muted);max-width:320px;">
+                    <div>${d.justification}</div>
+                    <div style="font-size:11px;color:var(--violet);margin-top:3px;">🏛️ ${d.pmoNote || ''}${d.cooDecisionDate ? ' · Approved ' + d.cooDecisionDate : ''}</div>
+                  </td>
+                  <td>${deviationStatusBadge(d.status)}</td>
+                  <td style="white-space:nowrap;">
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      ${d.status === 'pending_pmo' ? `<button class="btn btn-primary btn-xs" onclick="advanceDeviationForUnit('${lv}','${u.id}','${d.id}','escalated_coo')">PMO: Escalate →</button>` : ''}
+                      ${d.status === 'escalated_coo' ? `<button class="btn btn-primary btn-xs" style="background:var(--green);" onclick="advanceDeviationForUnit('${lv}','${u.id}','${d.id}','approved_coo')">COO: Approve ✓</button>` : ''}
+                      ${d.status !== 'rejected' && d.status !== 'approved_coo' ? `<button class="btn btn-danger btn-xs" onclick="advanceDeviationForUnit('${lv}','${u.id}','${d.id}','rejected')">Reject</button>` : ''}
+                      <button class="btn btn-ghost btn-xs" onclick="state.somViewMode='roster'; setScope('${lv}','${u.id}','som')">Roster →</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : `<div style="padding:26px;text-align:center;color:var(--green-text);font-weight:600;border:1px dashed var(--border-strong);border-radius:var(--radius);">✓ No role blueprint deviations awaiting PMO or COO review in this scope.</div>`}
+      </div>
+    ` : `
     <div class="two-col">
       <div class="card">
         <h2 class="card-title">${LEVEL_INFO[level].label} Standard Role Blueprint</h2>
@@ -2495,6 +2637,7 @@ function renderSom() {
         : `<div style="padding:26px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:8px;">No deviations from the ${LEVEL_INFO[level].label} Standard Blueprint.</div>`}
       </div>
     </div>
+    `}
   `;
 }
 
@@ -3909,6 +4052,29 @@ function computeCopPeerInsights(level, peers) {
   };
 }
 
+function logCopInsightAction(kind, learnerLevel, learnerId, stageId, mentorName, procName) {
+  const st = STAGES.find(s => s.id === stageId);
+  const stCode = st ? st.code : stageId.toUpperCase();
+  const learner = getUnitsForLevel(learnerLevel).find(u => u.id === learnerId);
+  const text = kind === 'adopt'
+    ? `Evaluate & adopt ${mentorName}'s "${procName}" procedure for ${stCode}`
+    : `Pair with ${mentorName} to strengthen "${procName}" practices in ${stCode}`;
+  const dup = state.improvementActions.find(a => a.level === learnerLevel && a.unitId === learnerId && a.stageId === stageId && a.text === text);
+  if (dup) { showToast(`Already logged as an Improvement Action for ${learner?.name || learnerId}.`); return; }
+  state.improvementActions.unshift({
+    id: 'act_' + Date.now(),
+    level: learnerLevel,
+    unitId: learnerId,
+    stageId,
+    text,
+    owner: learner?.name ? `${learner.name} Lead` : 'Team Lead',
+    targetDate: '2026-12-18',
+    status: 'open'
+  });
+  render();
+  showToast(`Logged ${kind === 'adopt' ? 'adoption' : 'peer-coaching'} action for ${learner?.name || learnerId} (${stCode})!`);
+}
+
 function renderCompare() {
   const s = state.scope;
   let level = 'portfolio';
@@ -3957,10 +4123,15 @@ function renderCompare() {
           <h3 class="card-title" style="margin-bottom:8px;">Different Procedures Achieving Stronger RAG</h3>
           ${insights.adoptRecs.length ? `<div class="stack" style="gap:8px;">${insights.adoptRecs.map(r => {
             const sop = SOPS[r.procedure.sopId] || SOPS.sop_intake_pm;
+            const safeMentor = r.mentor.name.replace(/'/g, "\\'");
+            const safeProc = r.procedure.name.replace(/'/g, "\\'");
             return `<div style="padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);font-size:12.5px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <span><span class="badge badge-standard">${r.stage.code}</span> <strong>${r.learner.name}</strong> ${ragBadgeHtml(r.learnerDist.red > 0 ? 'red' : 'amber', r.learnerDist.greenPct + '% G')}</span>
-                <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Inspect SOP</a>
+                <span style="display:inline-flex;gap:5px;flex-wrap:wrap;">
+                  <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Inspect SOP</a>
+                  <button class="btn btn-secondary btn-xs" onclick="logCopInsightAction('adopt','${level}','${r.learner.id}','${r.stage.id}','${safeMentor}','${safeProc}')">🎯 Log Adoption Action</button>
+                </span>
               </div>
               <div style="color:var(--text-muted);line-height:1.45;">Consider <strong>${r.mentor.name}</strong>'s <strong>${r.procedure.name}</strong> (${ragBadgeHtml('green', r.mentorDist.greenPct + '% G')}).</div>
             </div>`;
@@ -3971,10 +4142,15 @@ function renderCompare() {
           <h3 class="card-title" style="margin-bottom:8px;">Same Procedure Applied More Successfully</h3>
           ${insights.pairRecs.length ? `<div class="stack" style="gap:8px;">${insights.pairRecs.map(r => {
             const sop = SOPS[r.procedure.sopId] || SOPS.sop_intake_pm;
+            const safeMentor = r.mentor.name.replace(/'/g, "\\'");
+            const safeProc = r.procedure.name.replace(/'/g, "\\'");
             return `<div style="padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);font-size:12.5px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <span><span class="badge badge-standard">${r.stage.code}</span> <strong>${r.learner.name}</strong> ${ragBadgeHtml(r.learnerDist.red > 0 ? 'red' : 'amber', r.learnerDist.greenPct + '% G')}</span>
-                <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Shared SOP</a>
+                <span style="display:inline-flex;gap:5px;flex-wrap:wrap;">
+                  <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Shared SOP</a>
+                  <button class="btn btn-secondary btn-xs" onclick="logCopInsightAction('pair','${level}','${r.learner.id}','${r.stage.id}','${safeMentor}','${safeProc}')">🎯 Log Coaching Action</button>
+                </span>
               </div>
               <div style="color:var(--text-muted);line-height:1.45;">Shares <strong>${r.procedure.name}</strong> with <strong>${r.mentor.name}</strong> (${ragBadgeHtml('green', r.mentorDist.greenPct + '% G')}) — pair to share practices.</div>
             </div>`;
@@ -3995,8 +4171,9 @@ function renderCompare() {
             const hc = getLatestHealthcheck(level, u.id);
             const smap = computeStageRagMap(level, hc.ratings)[st.id];
             const proc = getStageProcedure(level, u, st.id);
+            const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
             const isSel = u.id === selectedId;
-            return `<td style="${isSel ? 'background:var(--primary-soft);' : ''}">${ragStageCellHtml(smap, true)}<div style="font-size:12px;font-weight:600;margin-top:5px;">${proc.name}</div><div style="font-size:11px;">${proc.docUrl ? `<a href="${proc.docUrl}" target="_blank" style="color:var(--primary);">Documentation</a>` : ''}</div></td>`;
+            return `<td style="${isSel ? 'background:var(--primary-soft);' : ''}">${ragCompactBarCellHtml(smap)}<div style="font-size:12px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;"><span>${proc.name}</span> ${proc.isCustom ? '<span class="badge badge-custom" style="font-size:9px;">Custom</span>' : '<span class="badge badge-standard" style="font-size:9px;">Default</span>'}</div><div style="font-size:11px;margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;"><a href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${st.code}','${proc.docUrl||''}')" style="color:var(--violet);font-weight:600;text-decoration:none;">📄 SOP</a>${proc.docUrl ? `<a href="${proc.docUrl}" target="_blank" style="color:var(--primary);text-decoration:none;">🔗 Docs</a>` : ''}</div></td>`;
           }).join('')}</tr>`).join('')}</tbody>
         </table>
       ` : `<div style="padding:26px;text-align:center;color:var(--text-soft);">No ${LEVEL_INFO[level].label}s found ${scopeContextLabel}.</div>`}
@@ -4012,7 +4189,7 @@ function renderOnboarding() {
       <div class="page-header">
         <div>
           <h1 class="page-title">Playbooks</h1>
-          <p class="page-desc">Select a level's <strong>Default Ways of Working</strong> or a specific team and role to view a tailored walkthrough of procedures, stage goals, and RACI responsibilities across all 7 PDLC stages.</p>
+          <p class="page-desc">Select a level's <strong>Default Ways of Working</strong> or a specific team and role to view an actionable guide of procedures, SOP checklists, stage collaborators, quality criteria, and RACI responsibilities across all 7 PDLC stages.</p>
         </div>
       </div>
       ${buildSingleTeamPickerCardHtml('onboarding', 'Select Default Ways of Working or a Team', 'Choose Default Ways of Working for a level or pick a single team using the selector above or the options below:')}
@@ -4021,14 +4198,79 @@ function renderOnboarding() {
   const { level, unit, isDefault } = selected;
   const roles = getEffectiveRolesForUnit(level, unit);
   const role = roles.find(r => r.id === state.onboardingRoleId) || roles[0];
+  const assignedHolder = !isDefault ? (unit.blueprintAssignments?.[role.id] || '') : '';
+  const stageCards = STAGES.map((st, idx) => {
+    const proc = getStageProcedure(level, unit, st.id);
+    const code = proc.raci[role.id] || '—';
+    const isActive = code === 'A' || code === 'R';
+    return { st, idx, proc, code, isActive };
+  });
+  const activeCount = stageCards.filter(s => s.isActive).length;
+  const shownStages = state.onboardingOnlyActiveStages ? stageCards.filter(s => s.isActive) : stageCards;
+
   return `
     <div class="page-header">
       <div>
         <h1 class="page-title">Playbooks — ${unit.name} ${levelTag(level)} ${isDefault ? '<span class="badge badge-approved">Standard Default</span>' : ''}</h1>
-        <p class="page-desc">Role-filtered playbook for ${isDefault ? `<strong>${LEVEL_INFO[level].label} Default Ways of Working</strong>` : `<strong>${unit.name}</strong>`} covering procedures, stage goals, and RACI responsibilities across all 7 PDLC stages.</p>
+        <p class="page-desc">Actionable playbook for <strong>${role.name}</strong>${assignedHolder ? ` (<strong>${assignedHolder}</strong>)` : ''} in ${isDefault ? `<strong>${LEVEL_INFO[level].label} Default Ways of Working</strong>` : `<strong>${unit.name}</strong>`} — procedures, in-app SOP checklists, stage collaborators, and quality standards.</p>
+      </div>
+      <div class="seg">
+        <button class="${!state.onboardingOnlyActiveStages?'active':''}" onclick="state.onboardingOnlyActiveStages=false; render();">All 7 Stages</button>
+        <button class="${state.onboardingOnlyActiveStages?'active':''}" onclick="state.onboardingOnlyActiveStages=true; render();">Active Only · A/R (${activeCount})</button>
       </div>
     </div>
-    <div class="stack">${STAGES.map((st,i)=>{ const proc = getStageProcedure(level, unit, st.id); const code = proc.raci[role.id]||'—'; return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><div><div style="font-size:11px;font-weight:800;color:var(--primary);">STAGE ${i+1} · ${st.code}</div><h3 style="margin:3px 0;">${proc.name}</h3><div style="font-size:12px;color:var(--text-soft);margin-bottom:4px;"><strong>Stage Goal:</strong> ${state.stageGoals[level][st.id]}</div><div style="font-size:12.5px;">Your RACI: ${code!=='—'?`<span class="raci-pill raci-${code}" style="height:20px;font-size:11px;">${code}</span>`:'—'} ${proc.notes[role.id]||''}</div></div>${proc.docUrl?`<a class="btn btn-secondary btn-sm" href="${proc.docUrl}" target="_blank">🔗 Documentation</a>`:''}</div></div>`; }).join('')}</div>
+    <div class="stack">
+      ${shownStages.map(({ st, idx, proc, code, isActive }) => {
+        const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
+        const stdChecks = STANDARD_CHECKS.filter(m => m.level === level && m.stageId === st.id);
+        const collaborators = roles
+          .filter(r => r.id !== role.id && (proc.raci[r.id] === 'A' || proc.raci[r.id] === 'R'))
+          .map(r => {
+            const rCode = proc.raci[r.id];
+            const person = !isDefault ? (unit.blueprintAssignments?.[r.id] || '') : '';
+            return `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);font-size:11.5px;"><span class="raci-pill raci-${rCode}" style="height:17px;min-width:17px;font-size:10px;">${rCode}</span><strong>${r.name}</strong>${person ? ` <span style="color:var(--text-soft);">(${person})</span>` : ''}</span>`;
+          });
+        return `
+          <div class="card" style="${isActive ? 'border-left:4px solid var(--primary);' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span style="font-size:11px;font-weight:800;color:var(--primary);">STAGE ${idx + 1} · ${st.code}</span>
+                  ${proc.isCustom ? '<span class="badge badge-custom" style="font-size:9.5px;">Custom Procedure</span>' : '<span class="badge badge-standard" style="font-size:9.5px;">Default Baseline</span>'}
+                </div>
+                <h3 style="margin:3px 0 4px;">${proc.name}</h3>
+                <div style="font-size:12px;color:var(--text-soft);margin-bottom:6px;"><strong>Stage Goal:</strong> ${state.stageGoals[level][st.id]}</div>
+                <div style="font-size:12.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <strong>Your Role (${role.name}):</strong>
+                  ${code !== '—' ? `<span class="raci-pill raci-${code}" style="height:20px;font-size:11px;">${code}</span>` : '<span class="badge badge-standard">Not directly assigned</span>'}
+                  <span style="color:var(--text-muted);">${proc.notes[role.id] || ''}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-xs" onclick="openSopDrawer('${sop.id}','${st.code}','${proc.docUrl||''}')">📄 Open SOP Checklist</button>
+                ${proc.docUrl ? `<a class="btn btn-secondary btn-xs" href="${proc.docUrl}" target="_blank" rel="noopener noreferrer">🔗 Documentation</a>` : ''}
+              </div>
+            </div>
+
+            ${collaborators.length ? `
+              <div style="padding-top:9px;border-top:1px solid var(--border);margin-bottom:9px;">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-bottom:5px;">Key Stage Collaborators (Accountable & Responsible)</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">${collaborators.join('')}</div>
+              </div>
+            ` : ''}
+
+            ${stdChecks.length ? `
+              <div style="padding:8px 11px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius);">
+                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--green-text);margin-bottom:5px;">✓ What Good Looks Like (${LEVEL_INFO[level].label} Quality Criteria)</div>
+                <div class="stack" style="gap:4px;">
+                  ${stdChecks.map(m => `<div style="font-size:11.5px;line-height:1.45;"><strong>${m.name}:</strong> <span style="color:var(--green-text);">Green:</span> ${m.green} <span style="color:var(--text-soft);">·</span> <span style="color:var(--red-text);">Avoid:</span> ${m.red}</div>`).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') || `<div class="card" style="text-align:center;padding:24px;color:var(--text-soft);">This role is not Accountable or Responsible on any stage. Switch to <strong>All 7 Stages</strong> to see Consulted/Informed touchpoints.</div>`}
+    </div>
   `;
 }
 
@@ -5621,7 +5863,13 @@ function computeQbrData(selectedQ) {
   });
 
   const scopedActionUnitKeys = new Set(allTargets.map(t => `${t.ownerType}:${t.owner.id}`));
-  const openScopedActions = state.improvementActions.filter(a => a.status !== 'done' && scopedActionUnitKeys.has(`${a.level}:${a.unitId}`));
+  const openScopedActions = state.improvementActions
+    .filter(a => a.status !== 'done' && scopedActionUnitKeys.has(`${a.level}:${a.unitId}`))
+    .map(a => {
+      const u = getUnitsForLevel(a.level).find(x => x.id === a.unitId);
+      return { ...a, unitName: u?.name || a.unitId, levelLabel: LEVEL_INFO[a.level]?.label || a.level, overdue: isImprovementActionOverdue(a) };
+    })
+    .sort((a, b) => (a.targetDate || '9999').localeCompare(b.targetDate || '9999'));
   const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed);
   const wowOverall = {
     ...wowDist,
@@ -5654,7 +5902,7 @@ function computeQbrData(selectedQ) {
     trajectorySeries,
     completedBusEpics, deliveryGroups,
     dueUnresolvedBusEpics, dueUnresolvedGroups,
-    wowOverall, stageOverview, portfolioWowGroups, recentVersions
+    wowOverall, stageOverview, portfolioWowGroups, recentVersions, openScopedActions
   };
 }
 
@@ -6349,10 +6597,11 @@ function buildQbrPresentationHtml(qbr) {
     ${qbr.portfolioWowGroups.map(pfGrp => `
       <div style="border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:12px;background:var(--surface);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <div style="display:flex;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${loz('blue', 'Portfolio')}
             <strong style="font-size:14px;">${pfGrp.portfolio.name}</strong>
             <span style="font-size:11.5px;color:var(--soft);">(${pfGrp.labCount} Journey Lab${pfGrp.labCount===1?'':'s'} aggregated)</span>
+            ${pfGrp.openActionsCount > 0 ? loz('purp', '🎯 ' + pfGrp.openActionsCount + ' Open Action' + (pfGrp.openActionsCount===1?'':'s')) : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             ${ragDist(pfGrp.dist)}
@@ -6362,12 +6611,16 @@ function buildQbrPresentationHtml(qbr) {
           </div>
         </div>
         <div class="pipe" style="margin-bottom:0;gap:7px;">
-          ${pfGrp.stageOverview.map(st => `<div class="pipe-box" style="padding:8px 6px;background:var(--slide-bg);border-top:3px solid var(--${st.rag});">
-            <div style="font-size:10px;font-weight:700;margin-bottom:4px;">${st.stage.code}</div>
-            <div style="display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin-bottom:4px;">${loz('green', st.greenPct + '%')}${loz('amber', st.amberPct + '%')}${loz('red', st.redPct + '%')}</div>
-            <div style="display:flex;height:4px;border-radius:2px;overflow:hidden;margin-bottom:3px;background:var(--border);"><span style="width:${st.greenPct}%;background:var(--green);"></span><span style="width:${st.amberPct}%;background:var(--amber);"></span><span style="width:${st.redPct}%;background:var(--red);"></span></div>
-            <div style="font-size:9.5px;color:var(--soft);font-weight:600;">${st.green}G · ${st.amber}A · ${st.red}R</div>
-          </div>`).join('')}
+          ${pfGrp.stageOverview.map(st => {
+            const cap = st.red > 0 ? `${st.red} Red · ${st.greenPct}% G` : st.amber > 0 ? `${st.greenPct}% G · ${st.amberPct}% A` : '100% Green';
+            const capCol = st.red > 0 ? 'var(--red-txt)' : st.amber > 0 ? 'var(--amber-txt)' : 'var(--green-txt)';
+            return `<div class="pipe-box" style="padding:8px 6px;background:var(--slide-bg);border-top:3px solid var(--${st.rag});">
+            <div style="font-size:10px;font-weight:700;margin-bottom:5px;">${st.stage.code}</div>
+            <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-bottom:5px;background:var(--border);"><span style="width:${st.greenPct}%;background:var(--green);"></span><span style="width:${st.amberPct}%;background:var(--amber);"></span><span style="width:${st.redPct}%;background:var(--red);"></span></div>
+            <div style="font-size:10px;font-weight:700;color:${capCol};margin-bottom:2px;">${cap}</div>
+            <div style="font-size:9.5px;color:var(--soft);">${st.green}G · ${st.amber}A · ${st.red}R</div>
+          </div>`;
+          }).join('')}
         </div>
       </div>
     `).join('') || '<div class="panel">No Journey Lab healthchecks in current scope.</div>'}
@@ -6398,8 +6651,14 @@ function buildQbrPresentationHtml(qbr) {
         </ul>
       </div>
       <div class="panel">
-        <h3>Recommended Approach Updates for ${qbr.projQuarters[0]}</h3>
-        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;">
+        <h3>Active Improvement Actions for ${qbr.projQuarters[0]} (${(qbr.openScopedActions || []).length} Open)</h3>
+        <ul style="margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.6;">
+          ${(qbr.openScopedActions || []).length
+            ? qbr.openScopedActions.slice(0, 5).map(a => `<li>${loz(a.overdue ? 'red' : 'purp', a.stageId.toUpperCase().replace('_',' '))} <strong>${a.unitName}:</strong> ${a.text} <span style="color:var(--soft);">(${a.owner} · due ${a.targetDate})</span></li>`).join('')
+            : '<li>No open improvement actions logged in scope.</li>'}
+        </ul>
+        <h3>Recommended Approach Updates from Delivered Epics</h3>
+        <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">
           ${recUpdates.length ? recUpdates.map(r => `<li><strong>${r.key}</strong> (${r.title}): ${r.rec}</li>`).join('') : '<li>Continue scaling approved SOPs via Community of Practice peer benchmarking.</li>'}
         </ul>
       </div>
@@ -6522,11 +6781,172 @@ function openSopDrawer(sopId, stageCode, docUrl) {
 }
 function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); }
 document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+document.getElementById('quickJumpBackdrop').addEventListener('click', e => { if (e.target.id === 'quickJumpBackdrop') closeQuickJump(); });
+
+// ==================== QUICK-JUMP COMMAND PALETTE (Ctrl/Cmd+K) ====================
+const QUICK_JUMP_VIEWS = [
+  { id: 'qbr', icon: '📑', title: 'Quarterly Business Review', sub: 'Review & Insights · Executive QBR & Presentation Export' },
+  { id: 'portfolio', icon: '📊', title: 'Delivery Rollup', sub: 'Review & Insights · 4-Level Stage RAG & Flow Matrix' },
+  { id: 'trends', icon: '📈', title: 'Ways of Working Improvement', sub: 'Review & Insights · Stage & Level RAG Trends Over Time' },
+  { id: 'compare', icon: '🤝', title: 'Community of Practice', sub: 'Review & Insights · Peer Benchmarking & Learning Highlights' },
+  { id: 'grid', icon: '🧭', title: 'Ways of Working', sub: 'Review & Insights · Procedures, SOPs & RACI Matrix' },
+  { id: 'audit', icon: '📜', title: 'Ways of Working History', sub: 'Review & Insights · Named Version History & Impact' },
+  { id: 'onboarding', icon: '🎓', title: 'Playbooks', sub: 'Review & Insights · Role-Filtered Onboarding Playbooks' },
+  { id: 'workitems', icon: '📦', title: 'Delivery Reviews', sub: 'Review & Insights · Portfolio › Epic › Capability › Feature' },
+  { id: 'healthcheck', icon: '🩺', title: 'Ways of Working Healthcheck', sub: 'Inspect & Adapt · Single-Team Standard Checks & Actions' },
+  { id: 'run_review', icon: '✅', title: 'Delivery Healthcheck', sub: 'Inspect & Adapt · Stage-Gated Deliverable Assessment' },
+  { id: 'results_healthcheck', icon: '📊', title: 'Results Healthcheck', sub: 'Inspect & Adapt · Quarterly KPI Actuals & Snapshots' },
+  { id: 'org', icon: '🏢', title: 'Organization Structure', sub: 'Configure & Govern · Portfolios, Labs, Domains & Squads' },
+  { id: 'som', icon: '🏛️', title: 'Role Blueprint & Roster', sub: 'Configure & Govern · Roster & PMO→COO Deviation Queue' },
+  { id: 'kpis', icon: '🎯', title: 'Quarterly OKRs & Alignment', sub: 'Configure & Govern · Targets, Alignment Tree & Orphans' },
+  { id: 'config_wow', icon: '⚙️', title: 'Ways of Working & Goals', sub: 'Configure & Govern · Edit Procedures, RACI & Stage Goals' }
+];
+let quickJumpItems = [];
+let quickJumpActiveIdx = 0;
+
+function buildQuickJumpCatalog(query) {
+  const q = (query || '').trim().toLowerCase();
+  const out = [];
+  QUICK_JUMP_VIEWS.forEach(v => {
+    out.push({ kind: 'View', icon: v.icon, title: v.title, sub: v.sub, search: `${v.title} ${v.sub}`.toLowerCase(), run: () => navigateTo(v.id) });
+  });
+  [
+    ...state.portfolios.map(u => ({ level: 'portfolio', u })),
+    ...state.journeyLabs.map(u => ({ level: 'lab', u })),
+    ...state.domains.map(u => ({ level: 'domain', u })),
+    ...state.squads.map(u => ({ level: 'squad', u }))
+  ].forEach(({ level, u }) => {
+    const lbl = LEVEL_INFO[level].label;
+    out.push({
+      kind: lbl, icon: '🧭', title: u.name, sub: `${lbl} · Open in Ways of Working Improvement`,
+      search: `${u.name} ${lbl}`.toLowerCase(),
+      run: () => setScope(level, u.id, 'trends')
+    });
+  });
+  state.workItems.forEach(w => {
+    const jt = LEVEL_INFO[w.level]?.jiraType || 'Deliverable';
+    out.push({
+      kind: jt, icon: '📦', title: `${w.key} — ${w.title}`, sub: `${jt} · ${w.status} · Open Delivery Review`,
+      search: `${w.key} ${w.title} ${jt}`.toLowerCase(),
+      run: () => openDeliveryReviewForItem(w.id)
+    });
+  });
+  const seenOkr = new Set();
+  state.quarterlyKpis.filter(r => r.quarter === state.activeQuarter).forEach(rec => {
+    const u = getUnitsForLevel(rec.ownerType).find(x => x.id === rec.ownerId);
+    rec.items.forEach(k => {
+      const key = `${rec.ownerType}:${rec.ownerId}:${k.code}`;
+      if (seenOkr.has(key)) return;
+      seenOkr.add(key);
+      out.push({
+        kind: 'OKR', icon: '🎯', title: `${k.code} · ${k.name}`, sub: `${u?.name || rec.ownerId} (${LEVEL_INFO[rec.ownerType].label}) · Quarterly OKRs`,
+        search: `${k.code} ${k.name} ${u?.name || ''}`.toLowerCase(),
+        run: () => setScope(rec.ownerType, rec.ownerId, 'kpis')
+      });
+    });
+  });
+  if (!q) return out.slice(0, 14);
+  return out.filter(item => item.search.includes(q)).slice(0, 18);
+}
+
+function openQuickJump() {
+  const bd = document.getElementById('quickJumpBackdrop');
+  const inp = document.getElementById('quickJumpInput');
+  if (!bd) return;
+  bd.classList.add('open');
+  if (inp) { inp.value = ''; inp.focus(); }
+  quickJumpActiveIdx = 0;
+  renderQuickJumpResults();
+}
+function closeQuickJump() {
+  const bd = document.getElementById('quickJumpBackdrop');
+  if (bd) bd.classList.remove('open');
+}
+function runQuickJumpItem(index) {
+  const item = quickJumpItems[index];
+  if (!item) return;
+  closeQuickJump();
+  item.run();
+}
+function renderQuickJumpResults() {
+  const inp = document.getElementById('quickJumpInput');
+  const list = document.getElementById('quickJumpList');
+  if (!list) return;
+  quickJumpItems = buildQuickJumpCatalog(inp ? inp.value : '');
+  if (quickJumpActiveIdx >= quickJumpItems.length) quickJumpActiveIdx = 0;
+  list.innerHTML = quickJumpItems.length
+    ? quickJumpItems.map((it, idx) => `<button class="qj-item ${idx === quickJumpActiveIdx ? 'active' : ''}" onclick="runQuickJumpItem(${idx})" onmouseenter="quickJumpActiveIdx=${idx}">
+        <span style="display:flex;align-items:center;gap:9px;min-width:0;">
+          <span>${it.icon}</span>
+          <span style="min-width:0;">
+            <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.title}</strong>
+            <span style="font-size:11px;color:var(--text-soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.sub}</span>
+          </span>
+        </span>
+        <span class="badge badge-standard" style="flex-shrink:0;font-size:9.5px;">${it.kind}</span>
+      </button>`).join('')
+    : `<div style="padding:18px;text-align:center;color:var(--text-soft);font-size:12.5px;">No matching views, teams, deliverables, or OKRs.</div>`;
+}
+
 document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    const bd = document.getElementById('quickJumpBackdrop');
+    if (bd?.classList.contains('open')) closeQuickJump();
+    else openQuickJump();
+    return;
+  }
+  const qjOpen = document.getElementById('quickJumpBackdrop')?.classList.contains('open');
+  if (qjOpen) {
+    if (e.key === 'Escape') { closeQuickJump(); return; }
+    if (e.key === 'ArrowDown' && quickJumpItems.length) { e.preventDefault(); quickJumpActiveIdx = (quickJumpActiveIdx + 1) % quickJumpItems.length; renderQuickJumpResults(); return; }
+    if (e.key === 'ArrowUp' && quickJumpItems.length) { e.preventDefault(); quickJumpActiveIdx = (quickJumpActiveIdx - 1 + quickJumpItems.length) % quickJumpItems.length; renderQuickJumpResults(); return; }
+    if (e.key === 'Enter' && quickJumpItems.length) { e.preventDefault(); runQuickJumpItem(quickJumpActiveIdx); return; }
+  }
   if (e.key === 'Escape' && document.getElementById('drawerBackdrop')?.classList.contains('open')) {
     closeDrawer();
   }
 });
+
+// ==================== LOCAL STORAGE AUTO-PERSISTENCE & DEMO RESET ====================
+const STATE_STORAGE_KEY = 'pdlc-compass:state-v1';
+const PERSIST_KEYS = [
+  'portfolios', 'journeyLabs', 'domains', 'squads', 'stageGoals',
+  'defaultStageProcedures', 'defaultWowVersionNames', 'quarterlyKpis',
+  'healthchecks', 'customChecks', 'approachVersions', 'workItems',
+  'improvementActions', 'resultsSnapshots'
+];
+const DEFAULT_DEMO_SNAPSHOT = JSON.parse(JSON.stringify(
+  PERSIST_KEYS.reduce((acc, k) => { acc[k] = state[k]; return acc; }, {})
+));
+
+function persistAppState() {
+  try {
+    const payload = { v: 1 };
+    PERSIST_KEYS.forEach(k => { payload[k] = state[k]; });
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+function hydrateAppState() {
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.v !== 1) return;
+    PERSIST_KEYS.forEach(k => {
+      if (parsed[k] !== undefined) state[k] = parsed[k];
+    });
+  } catch (_) {}
+}
+function resetDemoData() {
+  if (typeof confirm === 'function' && !confirm('Reset all edits and restore default PDLC Compass demo data?')) return;
+  try { localStorage.removeItem(STATE_STORAGE_KEY); } catch (_) {}
+  const fresh = JSON.parse(JSON.stringify(DEFAULT_DEMO_SNAPSHOT));
+  PERSIST_KEYS.forEach(k => { state[k] = fresh[k]; });
+  state.pendingLessonBanner = null;
+  render();
+  showToast('Restored default PDLC Compass demo data.');
+}
 function toggleSidebar() {
   const sb = document.getElementById('appSidebar');
   const btn = document.getElementById('sidebarToggleBtn');
@@ -6572,6 +6992,7 @@ function render() {
   // - Team & WoW views use Portfolio > Journey Lab > Domain > Squad
   const pageHeader = root.querySelector('.page-header');
   if (pageHeader && !(DELIVERY_VIEWS.has(state.view) && state.workItemCheckMode)) {
+    root.querySelectorAll('#pageScopeBar').forEach(el => el.remove());
     const scopeBar = document.createElement('div');
     scopeBar.className = 'scope-bar';
     scopeBar.id = 'pageScopeBar';
@@ -6584,15 +7005,17 @@ function render() {
           : buildScopeBarInnerHtml();
     pageHeader.insertAdjacentElement('afterend', scopeBar);
 
-    if (SINGLE_UNIT_VIEWS.has(state.view)) {
+    if (SINGLE_UNIT_VIEWS.has(state.view) && !(state.view === 'som' && state.somViewMode === 'queue')) {
       const noticeHtml = allScopeNoticeHtml(resolveFocusedContext());
       if (noticeHtml) {
         scopeBar.insertAdjacentHTML('afterend', noticeHtml);
       }
     }
   }
+  persistAppState();
 }
 
+hydrateAppState();
 applyTheme(false);
 render();
 </script>
