@@ -445,7 +445,7 @@
     <button class="nav-btn" data-view="trends"><span class="left">📈 Ways of Working Improvement</span></button>
     <button class="nav-btn" data-view="compare"><span class="left">🤝 Community of Practice</span></button>
     <button class="nav-btn" data-view="grid"><span class="left">🧭 Ways of Working</span></button>
-    <button class="nav-btn" data-view="audit"><span class="left">📜 Ways of Work History</span></button>
+    <button class="nav-btn" data-view="audit"><span class="left">📜 Ways of Working History</span></button>
     <button class="nav-btn" data-view="onboarding"><span class="left">🎓 Playbooks</span></button>
     <button class="nav-btn" data-view="workitems"><span class="left">📦 Delivery Reviews</span></button>
 
@@ -819,16 +819,25 @@ const state = {
   activeQuarter: QUARTERS[0],
   resultsQuarter: RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1], // Defaults to Current Quarter
   qbrQuarter: QUARTERS[0],
+  qbrOkrScope: 'exec', // 'exec' (Portfolio & Journey Lab OKRs) | 'all' (All Org Levels)
   resultsLevelFilter: 'all',
   compareLevel: 'portfolio',
   trendsRagLevel: 'auto', // 'auto' | 'portfolio' | 'lab' | 'domain' | 'squad'
   hideScopeNotice: false,
 
-  // EXPLICIT SINGLE-TEAM SELECTION FOR WAYS OF WORKING SCREENS (NEVER DEFAULTS TO A TEAM)
+  // EXPLICIT SINGLE-TEAM SELECTION FOR WAYS OF WORKING SCREENS
+  // Write/assess screens reset on entry; read-only WoW screens (Ways of Working, History, Playbooks) share context cleanly
   wowHealthcheckTeam: { level: '', unitId: '' },
   configWowTeam: { level: '', unitId: '' },
-  wowGridTeam: { level: '', unitId: '' },
-  onboardingTeam: { level: '', unitId: '' },
+  wowReadTarget: { level: '', unitId: '' },
+  draftHealthcheckMeta: { date: '2026-11-19', label: 'Nov 2026 Check-in', facilitator: 'Agile Coach' },
+  draftCheckNotes: {},
+  draftHealthcheckActions: [],
+  improvementActions: [
+    { id: 'act_1', level: 'squad', unitId: 'sq_checkout', stageId: 'in_progress', text: 'Keep PR review turnaround under 4h with rotating reviewer rota', owner: 'Alex Rivera', targetDate: '2026-12-05', status: 'open' },
+    { id: 'act_2', level: 'lab', unitId: 'lab_acquire', stageId: 'ready', text: 'Adopt Three Amigos edge-case checklist before READY exit', owner: 'Nadia Okafor', targetDate: '2026-12-10', status: 'open' },
+    { id: 'act_3', level: 'portfolio', unitId: 'pf_consumer', stageId: 'ideate', text: 'Include Legal & Privacy sign-off in Lean Business Case kickoff', owner: 'Claire Bennett (PMO)', targetDate: '2026-12-12', status: 'open' }
+  ],
   // Editable per-level Default Ways of Working overrides & version names
   defaultStageProcedures: { portfolio: {}, lab: {}, domain: {}, squad: {} },
   defaultWowVersionNames: {
@@ -1601,6 +1610,28 @@ function ragStageCellHtml(dist, showCounts) {
     ${showCounts ? `<div class="rag-mini-counts">${dist.green}G · ${dist.amber}A · ${dist.red}R</div>` : ''}
   </div>`;
 }
+function ragCompactBarCellHtml(dist) {
+  const tip = `Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
+  let caption = '';
+  let colorStyle = 'color:var(--green-text);';
+  if (!dist || !dist.total) {
+    caption = 'No checks';
+    colorStyle = 'color:var(--text-soft);';
+  } else if (dist.red > 0) {
+    caption = `${dist.red} Red · ${dist.greenPct}% G`;
+    colorStyle = 'color:var(--red-text);font-weight:700;';
+  } else if (dist.amber > 0) {
+    caption = `${dist.greenPct}% G · ${dist.amberPct}% A`;
+    colorStyle = 'color:var(--amber-text);font-weight:600;';
+  } else {
+    caption = `100% Green`;
+    colorStyle = 'color:var(--green-text);font-weight:600;';
+  }
+  return `<div class="rag-mini-wrap" style="min-width:86px;gap:3px;" title="${tip}">
+    ${ragStackedBarHtml(dist)}
+    <div style="font-size:11px;white-space:nowrap;${colorStyle}">${caption}</div>
+  </div>`;
+}
 function okrAttainmentCountsHtml(pt) {
   return `<div style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;">
     ${ragBadgeHtml('green', `${pt.green} Goal${pt.green === 1 ? '' : 's'} Met/Exceeded`, `Goals Met or Exceeded: ${pt.green} of ${pt.total}`)}
@@ -1703,17 +1734,15 @@ function navigateTo(view) {
   state.view = view;
   state.workItemCheckMode = false;
   if (view === 'healthcheck') {
-    // Never default to a team on Ways of Working Healthcheck — force explicit single-team selection
+    // Write/assessment gate: never default to a team on Ways of Working Healthcheck
     state.wowHealthcheckTeam = { level: '', unitId: '' };
     state.draftRatings = null;
     state.draftCustomRatings = {};
+    state.draftCheckNotes = {};
+    state.draftHealthcheckActions = [];
   } else if (view === 'config_wow') {
+    // Write/config gate: force explicit single-target selection on Ways of Working & Goals
     state.configWowTeam = { level: '', unitId: '' };
-  } else if (view === 'grid') {
-    state.wowGridTeam = { level: '', unitId: '' };
-  } else if (view === 'onboarding') {
-    state.onboardingTeam = { level: '', unitId: '' };
-    state.onboardingRoleId = null;
   }
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
   render();
@@ -1722,12 +1751,11 @@ document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', (
 
 function getSingleTeamStateKey(mode) {
   if (mode === 'config_wow') return 'configWowTeam';
-  if (mode === 'grid') return 'wowGridTeam';
-  if (mode === 'onboarding') return 'onboardingTeam';
+  if (mode === 'grid' || mode === 'onboarding' || mode === 'audit') return 'wowReadTarget';
   return 'wowHealthcheckTeam';
 }
 function modeSupportsDefaultWow(mode) {
-  return mode === 'config_wow' || mode === 'grid' || mode === 'onboarding';
+  return mode === 'config_wow' || mode === 'grid' || mode === 'onboarding' || mode === 'audit';
 }
 function getSelectedSingleTeam(mode) {
   const t = state[getSingleTeamStateKey(mode)];
@@ -1742,18 +1770,19 @@ function getSelectedHealthcheckTeam() { return getSelectedSingleTeam('healthchec
 function getSelectedConfigWowTeam() { return getSelectedSingleTeam('config_wow'); }
 function getSelectedGridTeam() { return getSelectedSingleTeam('grid'); }
 function getSelectedOnboardingTeam() { return getSelectedSingleTeam('onboarding'); }
+function getSelectedAuditTeam() { return getSelectedSingleTeam('audit'); }
 
 function setSingleTeamLevel(mode, level) {
   state[getSingleTeamStateKey(mode)] = { level: level || '', unitId: '' };
-  if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; }
-  if (mode === 'onboarding') { state.onboardingRoleId = null; }
+  if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; state.draftCheckNotes = {}; state.draftHealthcheckActions = []; }
+  if (mode === 'onboarding' || mode === 'grid' || mode === 'audit') { state.onboardingRoleId = null; }
   render();
 }
 function selectSingleTeam(mode, level, unitId) {
   if (!level || !unitId) {
     state[getSingleTeamStateKey(mode)] = { level: level || '', unitId: '' };
-    if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; }
-    if (mode === 'onboarding') { state.onboardingRoleId = null; }
+    if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; state.draftCheckNotes = {}; state.draftHealthcheckActions = []; }
+    if (mode === 'onboarding' || mode === 'grid' || mode === 'audit') { state.onboardingRoleId = null; }
     render();
     return;
   }
@@ -1762,14 +1791,21 @@ function selectSingleTeam(mode, level, unitId) {
     const latest = getLatestHealthcheck(level, unitId);
     state.draftRatings = { ...latest.ratings };
     state.draftCustomRatings = {};
+    state.draftCheckNotes = { ...(latest.checkNotes || {}) };
+    state.draftHealthcheckActions = [];
+    state.draftHealthcheckMeta = {
+      date: '2026-11-19',
+      label: `Nov 2026 Check-in`,
+      facilitator: latest.facilitator || 'Agile Coach'
+    };
   }
-  if (mode === 'onboarding') { state.onboardingRoleId = null; }
+  if (mode === 'onboarding' || mode === 'grid' || mode === 'audit') { state.onboardingRoleId = null; }
   render();
 }
 function clearSingleTeam(mode) {
   state[getSingleTeamStateKey(mode)] = { level: '', unitId: '' };
-  if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; }
-  if (mode === 'onboarding') { state.onboardingRoleId = null; }
+  if (mode === 'healthcheck') { state.draftRatings = null; state.draftCustomRatings = {}; state.draftCheckNotes = {}; state.draftHealthcheckActions = []; }
+  if (mode === 'onboarding' || mode === 'grid' || mode === 'audit') { state.onboardingRoleId = null; }
   render();
 }
 function setHealthcheckTeamLevel(level) { setSingleTeamLevel('healthcheck', level); }
@@ -1791,10 +1827,12 @@ function buildSingleTeamSelectorBarHtml(mode) {
   const barTitle = mode === 'config_wow'
     ? 'Target to Configure:'
     : mode === 'grid'
-      ? 'Ways of Working View:'
-      : mode === 'onboarding'
-        ? 'Playbook:'
-        : 'Team to Assess (Single Team Only):';
+      ? 'Ways of Working:'
+      : mode === 'audit'
+        ? 'History Target:'
+        : mode === 'onboarding'
+          ? 'Playbook:'
+          : 'Team to Assess (Single Team Only):';
   const emptyPrompt = allowDefault
     ? 'Select Default Ways of Working or one specific team'
     : 'Select one team to start healthcheck';
@@ -2036,7 +2074,7 @@ function renderPortfolio() {
           ${levelTag(level)} <strong>${unit.name}</strong>
           <div style="font-size:11px;color:var(--text-soft);font-weight:500;margin-top:2px;">${parentTrail}</div>
         </td>
-        ${STAGES.map(st => `<td>${ragStageCellHtml(map[st.id], false)}</td>`).join('')}
+        ${STAGES.map(st => `<td>${ragCompactBarCellHtml(map[st.id])}</td>`).join('')}
         <td>${ragBadgeHtml(evaluateKpiStatus(hc.tteDays, kpi.tte).rag, hc.tteDays + 'd')}</td>
         <td>${ragBadgeHtml(evaluateKpiStatus(hc.ttmDays, kpi.ttm).rag, hc.ttmDays + 'd')}</td>
         <td><button class="btn btn-secondary btn-xs" onclick="setScope('${level}','${unit.id}','trends')">Focus →</button></td>
@@ -2057,7 +2095,7 @@ function renderPortfolio() {
             ${levelTag('portfolio')} <strong>${pf.name}</strong>
             <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${pfLabs.length} Labs)</span>
           </td>
-          ${STAGES.map(st => `<td>${ragStageCellHtml(pfMap[st.id], false)}</td>`).join('')}
+          ${STAGES.map(st => `<td>${ragCompactBarCellHtml(pfMap[st.id])}</td>`).join('')}
           <td>${ragBadgeHtml(evaluateKpiStatus(pfHc.tteDays, pfKpi.tte).rag, pfHc.tteDays + 'd')}</td>
           <td>${ragBadgeHtml(evaluateKpiStatus(pfHc.ttmDays, pfKpi.ttm).rag, pfHc.ttmDays + 'd')}</td>
           <td><button class="btn btn-secondary btn-xs" onclick="setScope('portfolio','${pf.id}','trends')">Focus →</button></td>
@@ -2079,7 +2117,7 @@ function renderPortfolio() {
               ${levelTag('lab')} <strong>${lab.name}</strong>
               <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${labDomains.length} Domains)</span>
             </td>
-            ${STAGES.map(st => `<td>${ragStageCellHtml(labMap[st.id], false)}</td>`).join('')}
+            ${STAGES.map(st => `<td>${ragCompactBarCellHtml(labMap[st.id])}</td>`).join('')}
             <td>${ragBadgeHtml(evaluateKpiStatus(labHc.tteDays, labKpi.tte).rag, labHc.tteDays + 'd')}</td>
             <td>${ragBadgeHtml(evaluateKpiStatus(labHc.ttmDays, labKpi.ttm).rag, labHc.ttmDays + 'd')}</td>
             <td><button class="btn btn-secondary btn-xs" onclick="setScope('lab','${lab.id}','trends')">Focus →</button></td>
@@ -2100,7 +2138,7 @@ function renderPortfolio() {
                 ${levelTag('domain')} <strong>${dom.name}</strong>
                 <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${domSquads.length} Squads)</span>
               </td>
-              ${STAGES.map(st => `<td>${ragStageCellHtml(domMap[st.id], false)}</td>`).join('')}
+              ${STAGES.map(st => `<td>${ragCompactBarCellHtml(domMap[st.id])}</td>`).join('')}
               <td>${ragBadgeHtml(evaluateKpiStatus(domHc.tteDays, labKpi.tte).rag, domHc.tteDays + 'd')}</td>
               <td>${ragBadgeHtml(evaluateKpiStatus(domHc.ttmDays, labKpi.ttm).rag, domHc.ttmDays + 'd')}</td>
               <td><button class="btn btn-secondary btn-xs" onclick="setScope('domain','${dom.id}','trends')">Focus →</button></td>
@@ -2114,7 +2152,7 @@ function renderPortfolio() {
             rowsHtml.push(`
               <tr class="row-squad">
                 <td class="indent-3">${levelTag('squad')} <strong>${sq.name}</strong></td>
-                ${STAGES.map(st => `<td>${ragStageCellHtml(sqMap[st.id], false)}</td>`).join('')}
+                ${STAGES.map(st => `<td>${ragCompactBarCellHtml(sqMap[st.id])}</td>`).join('')}
                 <td>${ragBadgeHtml(evaluateKpiStatus(sqHc.tteDays, labKpi.tte).rag, sqHc.tteDays + 'd')}</td>
                 <td>${ragBadgeHtml(evaluateKpiStatus(sqHc.ttmDays, labKpi.ttm).rag, sqHc.ttmDays + 'd')}</td>
                 <td><button class="btn btn-secondary btn-xs" onclick="setScope('squad','${sq.id}','trends')">Focus →</button></td>
@@ -2725,7 +2763,7 @@ function buildRaciGridHtml(level, unit, editable) {
           </tr>
           <tr>
             <th class="role-td" style="background:var(--bg-canvas);"><div style="font-size:11px;text-transform:uppercase;color:var(--text-soft);font-weight:700;">Stage & High-Level Goal</div></th>
-            ${STAGES.map(st => `<th class="stage-th"><div class="stage-code"><span>${st.code}</span></div><div style="margin-top:5px;">${isDefault ? '<span class="badge badge-approved" style="font-size:9.5px;">Standard Default</span>' : ragStageCellHtml(smap[st.id], false)}</div><div class="stage-goal-text" style="cursor:default;">${state.stageGoals[level][st.id]}</div></th>`).join('')}
+            ${STAGES.map(st => `<th class="stage-th"><div class="stage-code"><span>${st.code}</span></div><div style="margin-top:5px;">${isDefault ? '<span class="badge badge-approved" style="font-size:9.5px;">Standard Default</span>' : ragCompactBarCellHtml(smap[st.id])}</div><div class="stage-goal-text" style="cursor:default;">${state.stageGoals[level][st.id]}</div></th>`).join('')}
           </tr>
           <tr class="proc-row">
             <th class="role-td" style="background:var(--primary-soft);"><div style="font-size:11px;text-transform:uppercase;color:var(--primary);font-weight:700;">Procedure & Docs</div></th>
@@ -2870,6 +2908,7 @@ function saveProcedureDrawer() {
   if (isDefault) {
     state.defaultStageProcedures[level][draftProc.stageId] = updatedProc;
     state.defaultWowVersionNames[level] = vName;
+    state.approachVersions.push({ id: 'v_' + Date.now(), level, unitId: '__default__', name: vName, effectiveDate: draftProc.effectiveDate, author: 'Agile PMO', summary: `Updated ${LEVEL_INFO[level].label} Default ${draftProc.stageId.toUpperCase()} procedure & RACI.`, area: draftProc.stageId.toUpperCase() });
   } else {
     unit.stageProcedures[draftProc.stageId] = updatedProc;
     unit.activeVersionName = vName;
@@ -2879,6 +2918,27 @@ function saveProcedureDrawer() {
 }
 
 // ==================== QUALITY HEALTHCHECK, TRENDS & COMMUNITY OF PRACTICE ====================
+function addDraftHealthcheckAction() {
+  const txtEl = document.getElementById('newHcActText');
+  const txt = (txtEl?.value || '').trim();
+  if (!txt) { showToast('Enter an improvement action description first.'); return; }
+  const stageId = document.getElementById('newHcActStage')?.value || 'ideate';
+  const owner = (document.getElementById('newHcActOwner')?.value || '').trim() || 'Team Lead';
+  const targetDate = document.getElementById('newHcActDate')?.value || '2026-12-15';
+  state.draftHealthcheckActions.push({ id: 'dact_' + Date.now(), stageId, text: txt, owner, targetDate, status: 'open' });
+  render();
+  showToast('Added improvement action to this healthcheck.');
+}
+function removeDraftHealthcheckAction(idx) {
+  state.draftHealthcheckActions.splice(idx, 1);
+  render();
+}
+function toggleExistingImprovementAction(actId, done) {
+  const a = state.improvementActions.find(x => x.id === actId);
+  if (a) a.status = done ? 'done' : 'open';
+  render();
+}
+
 function renderHealthcheck() {
   const selected = getSelectedHealthcheckTeam();
 
@@ -2896,32 +2956,45 @@ function renderHealthcheck() {
 
   const { level, unit } = selected;
   const latest = getLatestHealthcheck(level, unit.id);
-  if (!state.draftRatings) { state.draftRatings = { ...latest.ratings }; }
+  const prevRatings = latest.ratings || {};
+  if (!state.draftRatings) { state.draftRatings = { ...prevRatings }; }
   const stdDist = computeStandardRagDist(level, state.draftRatings);
+  const prevDist = computeStandardRagDist(level, prevRatings);
   const stageMap = computeStageRagMap(level, state.draftRatings);
   const unitCustom = state.customChecks.filter(c => c.level === level && c.unitId === unit.id);
+  const carriedActions = state.improvementActions.filter(a => a.level === level && a.unitId === unit.id);
+  const meta = state.draftHealthcheckMeta || { date: '2026-11-19', label: 'Nov 2026 Check-in', facilitator: 'Agile Coach' };
+  const greenDelta = stdDist.greenPct - prevDist.greenPct;
 
   return `
     <div class="page-header">
-      <div><h1 class="page-title">Ways of Working Healthcheck — ${unit.name} ${levelTag(level)}</h1><p class="page-desc">Assessing <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks strictly for <strong>${unit.name}</strong> (child teams excluded). <strong>Standard Checks</strong> are counted as Green / Amber / Red percentages of total checks; <strong>Custom Self-Improvement Checks</strong> stay private to the team and are excluded from charts.</p></div>
-      <button class="btn btn-primary" onclick="saveDraftHealthcheck()">💾 Save Healthcheck</button>
+      <div><h1 class="page-title">Ways of Working Healthcheck — ${unit.name} ${levelTag(level)}</h1><p class="page-desc">Assessing <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks strictly for <strong>${unit.name}</strong> (child teams excluded). Capture RAG ratings, evidence notes on Amber/Red items, and concrete improvement actions to close the Inspect → Adapt loop.</p></div>
+      <button class="btn btn-primary" onclick="saveDraftHealthcheck()">💾 Save Healthcheck & Actions</button>
     </div>
+
     <div class="card" style="margin-bottom:16px;background:var(--primary-soft);border-color:var(--primary);">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:12px;">
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
           <div>
             <div style="font-size:10.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">📊 Standard Checks RAG Distribution (Charted)</div>
-            <div style="margin-top:4px;">${ragDistLozengesHtml(stdDist)}</div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${ragDistLozengesHtml(stdDist)}
+              ${greenDelta !== 0 ? ragBadgeHtml(greenDelta > 0 ? 'green' : 'red', `${greenDelta > 0 ? '+' : ''}${greenDelta}% vs prev`) : `<span style="font-size:11px;color:var(--text-soft);font-weight:600;">Matches ${latest.recordedAt}</span>`}
+            </div>
             <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${stdDist.green} Green · ${stdDist.amber} Amber · ${stdDist.red} Red (${stdDist.total} ${LEVEL_INFO[level].label}-level standard checks)</div>
           </div>
           <div style="border-left:1px solid var(--border-strong);padding-left:14px;"><div style="font-size:10.5px;font-weight:800;color:var(--violet);text-transform:uppercase;">🌱 Custom (Not Charted)</div><div style="font-size:13px;font-weight:700;margin-top:4px;">${unitCustom.length} team checks</div></div>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);">
-          <strong>${unit.name}</strong> · ${LEVEL_INFO[level].label} Checks Only
+          <div style="border-left:1px solid var(--border-strong);padding-left:14px;"><div style="font-size:10.5px;font-weight:800;color:var(--text-soft);text-transform:uppercase;">🎯 Improvement Actions</div><div style="font-size:13px;font-weight:700;margin-top:4px;">${carriedActions.filter(a => a.status === 'open').length + state.draftHealthcheckActions.length} open</div></div>
         </div>
       </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;padding-top:10px;border-top:1px solid var(--border-strong);">
+        <div class="form-field" style="margin:0;"><label>Check-in Date</label><input type="date" value="${meta.date}" onchange="state.draftHealthcheckMeta.date=this.value" /></div>
+        <div class="form-field" style="margin:0;"><label>Check-in Label</label><input type="text" value="${meta.label.replace(/"/g,'&quot;')}" oninput="state.draftHealthcheckMeta.label=this.value" placeholder="e.g., Nov 2026 Check-in" /></div>
+        <div class="form-field" style="margin:0;"><label>Facilitator</label><input type="text" value="${meta.facilitator.replace(/"/g,'&quot;')}" oninput="state.draftHealthcheckMeta.facilitator=this.value" placeholder="e.g., Agile Coach" /></div>
+      </div>
     </div>
-    <div class="stack">
+
+    <div class="stack" style="margin-bottom:16px;">
       ${STAGES.map((stage) => {
         const stdMs = STANDARD_CHECKS.filter(m => m.level === level && m.stageId === stage.id);
         const custMs = unitCustom.filter(c => c.stageId === stage.id);
@@ -2932,11 +3005,74 @@ function renderHealthcheck() {
             <button class="btn btn-secondary btn-xs" onclick="openAddCustomCheckDrawer('${stage.id}')">+ Add Custom Check</button>
           </div>
           <div class="stack" style="gap:8px;">
-            ${stdMs.map(m => { const cur = state.draftRatings[m.id]; return `<div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><div style="flex:1;min-width:250px;"><div style="font-weight:700;font-size:13px;">${m.name} <span class="badge badge-standard" style="font-size:9.5px;">Standard</span></div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${m.green} · <span style="color:var(--red-text);">R:</span> ${m.red}</div></div><div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftRatings['${m.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftRatings['${m.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftRatings['${m.id}']='green'; render();">Green</button></div></div>`; }).join('')}
+            ${stdMs.map(m => {
+              const cur = state.draftRatings[m.id];
+              const prev = prevRatings[m.id];
+              const changed = prev && cur && prev !== cur;
+              const noteVal = (state.draftCheckNotes && state.draftCheckNotes[m.id]) || '';
+              const showNoteBox = cur === 'red' || cur === 'amber' || !!noteVal;
+              return `<div style="padding:10px 12px;border:1px solid ${cur === 'red' ? 'var(--red)' : 'var(--border)'};border-radius:8px;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <div style="flex:1;min-width:250px;">
+                    <div style="font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span>${m.name}</span>
+                      <span class="badge badge-standard" style="font-size:9.5px;">Standard</span>
+                      ${prev ? `<span style="font-size:10.5px;font-weight:600;color:var(--text-soft);">Prev (${latest.recordedAt.slice(5)}): ${ragBadgeHtml(prev, prev.toUpperCase())}${changed ? ' →' : ''}</span>` : ''}
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${m.green} · <span style="color:var(--red-text);">R:</span> ${m.red}</div>
+                  </div>
+                  <div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftRatings['${m.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftRatings['${m.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftRatings['${m.id}']='green'; render();">Green</button></div>
+                </div>
+                ${showNoteBox ? `<input type="text" style="width:100%;font-size:12px;padding:5px 9px;background:var(--bg-canvas);" value="${noteVal.replace(/"/g,'&quot;')}" placeholder="Capture evidence or root cause for this ${cur === 'red' ? 'Red' : 'Amber'} check..." oninput="state.draftCheckNotes['${m.id}']=this.value" />` : ''}
+              </div>`;
+            }).join('')}
             ${custMs.map(c => { const cur = state.draftCustomRatings[c.id] || c.latestRag; return `<div class="custom-check-row"><div style="flex:1;min-width:250px;"><div style="font-weight:700;font-size:13px;color:var(--violet);">🌱 ${c.name} <span class="badge badge-custom" style="font-size:9.5px;">Custom · Excluded from Charts</span></div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${c.green} · <span style="color:var(--red-text);">R:</span> ${c.red}</div></div><div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftCustomRatings['${c.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftCustomRatings['${c.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftCustomRatings['${c.id}']='green'; render();">Green</button></div></div>`; }).join('')}
           </div>
         </div>`;
       }).join('')}
+    </div>
+
+    <!-- IMPROVEMENT ACTIONS (CLOSES INSPECT -> ADAPT LOOP) -->
+    <div class="card" style="border-left:4px solid var(--violet);">
+      <div style="margin-bottom:12px;">
+        <h2 class="card-title">🎯 Improvement Actions (Inspect → Adapt)</h2>
+        <p class="card-sub" style="margin:0;">Review carried-forward actions from previous check-ins and log concrete next steps for Amber/Red findings.</p>
+      </div>
+      ${carriedActions.length ? `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-bottom:6px;">Carried Forward from Previous Check-ins</div>
+          <div class="stack" style="gap:6px;">
+            ${carriedActions.map(a => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);cursor:pointer;flex-wrap:wrap;">
+              <span style="display:flex;align-items:center;gap:8px;${a.status==='done'?'text-decoration:line-through;opacity:0.65;':''}">
+                <input type="checkbox" ${a.status==='done'?'checked':''} onchange="toggleExistingImprovementAction('${a.id}', this.checked)" />
+                <span class="badge badge-standard">${a.stageId.toUpperCase().replace('_',' ')}</span>
+                <strong style="font-size:12.5px;">${a.text}</strong>
+              </span>
+              <span style="font-size:11.5px;color:var(--text-soft);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span> ${a.status==='done' ? ragBadgeHtml('green','Done') : ragBadgeHtml('amber','Open')}</span>
+            </label>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${state.draftHealthcheckActions.length ? `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--violet);margin-bottom:6px;">New Actions Logged in This Check-in (${state.draftHealthcheckActions.length})</div>
+          <div class="stack" style="gap:6px;">
+            ${state.draftHealthcheckActions.map((a, idx) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--violet-bold);border-radius:var(--radius);background:var(--violet-soft);flex-wrap:wrap;">
+              <span style="display:flex;align-items:center;gap:8px;"><span class="badge badge-custom">${a.stageId.toUpperCase().replace('_',' ')}</span><strong style="font-size:12.5px;">${a.text}</strong></span>
+              <span style="display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-muted);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span> <button class="btn btn-ghost btn-xs" onclick="removeDraftHealthcheckAction(${idx})">✕</button></span>
+            </div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div style="display:grid;grid-template-columns:2fr 130px 140px 135px auto;gap:8px;align-items:end;padding-top:10px;border-top:1px solid var(--border);">
+        <div class="form-field" style="margin:0;"><label>New Improvement Action</label><input type="text" id="newHcActText" placeholder="e.g., Introduce 3-Amigos slicing before READY exit..." /></div>
+        <div class="form-field" style="margin:0;"><label>Stage</label><select id="newHcActStage">${STAGES.map(s => `<option value="${s.id}">${s.code}</option>`).join('')}</select></div>
+        <div class="form-field" style="margin:0;"><label>Owner</label><input type="text" id="newHcActOwner" placeholder="Name..." /></div>
+        <div class="form-field" style="margin:0;"><label>Target Date</label><input type="date" id="newHcActDate" value="2026-12-15" /></div>
+        <button class="btn btn-secondary btn-sm" onclick="addDraftHealthcheckAction()">+ Add Action</button>
+      </div>
     </div>
   `;
 }
@@ -2965,10 +3101,25 @@ function saveDraftHealthcheck() {
   if (!selected) { showToast('Please select a team before saving.'); return; }
   const { level, unit } = selected;
   const latest = getLatestHealthcheck(level, unit.id);
+  const meta = state.draftHealthcheckMeta || { date: '2026-11-19', label: 'Nov 2026 Check-in', facilitator: 'Agile Coach' };
   Object.keys(state.draftCustomRatings).forEach(cid => { const c = state.customChecks.find(x => x.id === cid); if (c) c.latestRag = state.draftCustomRatings[cid]; });
-  state.healthchecks.push({ id: 'hc_' + Date.now(), level, unitId: unit.id, label: 'Nov 19 Live Check-in', recordedAt: '2026-11-19', tteDays: latest.tteDays, ttmDays: latest.ttmDays, ratings: { ...state.draftRatings } });
+  state.draftHealthcheckActions.forEach(a => {
+    state.improvementActions.push({ id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), level, unitId: unit.id, stageId: a.stageId, text: a.text, owner: a.owner, targetDate: a.targetDate, status: 'open' });
+  });
+  state.healthchecks.push({
+    id: 'hc_' + Date.now(), level, unitId: unit.id,
+    label: (meta.label || 'Check-in').trim(),
+    recordedAt: meta.date || '2026-11-19',
+    facilitator: (meta.facilitator || '').trim() || 'Agile Coach',
+    tteDays: latest.tteDays, ttmDays: latest.ttmDays,
+    ratings: { ...state.draftRatings },
+    checkNotes: { ...state.draftCheckNotes },
+    actionsLogged: state.draftHealthcheckActions.length
+  });
   state.draftRatings = null;
   state.draftCustomRatings = {};
+  state.draftCheckNotes = {};
+  state.draftHealthcheckActions = [];
   state.wowHealthcheckTeam = { level: '', unitId: '' };
   showToast(`Healthcheck recorded for ${unit.name}!`);
   setScope(level, unit.id, 'trends');
@@ -2977,8 +3128,8 @@ function saveDraftHealthcheck() {
 function openVersionDetailDrawer(versionId) {
   const v = state.approachVersions.find(x => x.id === versionId);
   if (!v) return;
-  const unit = getUnitsForLevel(v.level).find(u => u.id === v.unitId);
-  const hcs = getUnitHealthchecks(v.level, v.unitId);
+  const unit = v.unitId === '__default__' ? getDefaultWowUnit(v.level) : getUnitsForLevel(v.level).find(u => u.id === v.unitId);
+  const hcs = v.unitId === '__default__' ? [] : getUnitHealthchecks(v.level, v.unitId);
   const beforeHc = [...hcs].reverse().find(h => h.recordedAt <= v.effectiveDate) || null;
   const afterHc = hcs.find(h => h.recordedAt > v.effectiveDate) || null;
 
@@ -3030,7 +3181,7 @@ function openVersionDetailDrawer(versionId) {
     </div>
   `;
   document.getElementById('drawerFooter').innerHTML = `
-    <button class="btn btn-secondary" onclick="closeDrawer(); navigateTo('audit');">📜 Open Ways of Work History</button>
+    <button class="btn btn-secondary" onclick="closeDrawer(); selectSingleTeam('audit','${v.level}','${v.unitId}'); navigateTo('audit');">📜 Open Ways of Working History</button>
     <button class="btn btn-primary" onclick="closeDrawer()">Close</button>
   `;
   document.getElementById('drawerBackdrop').classList.add('open');
@@ -3408,6 +3559,57 @@ function renderTrends() {
 }
 
 
+function computeCopPeerInsights(level, peers) {
+  const adoptRecs = [];
+  const pairRecs = [];
+  if (peers.length < 2) return { adoptRecs, pairRecs };
+
+  const peerData = peers.map(u => {
+    const hc = getLatestHealthcheck(level, u.id);
+    const smap = computeStageRagMap(level, hc.ratings);
+    return { unit: u, smap };
+  });
+
+  STAGES.forEach(st => {
+    const strong = peerData.filter(p => p.smap[st.id].red === 0 && p.smap[st.id].greenPct >= 67);
+    const struggling = peerData.filter(p => p.smap[st.id].red > 0 || p.smap[st.id].greenPct < 67);
+    struggling.forEach(lo => {
+      const loProc = getStageProcedure(level, lo.unit, st.id);
+      const loDist = lo.smap[st.id];
+      // 1. Check for a strong peer using a DIFFERENT procedure (Approved Procedure to Adopt)
+      const diffBest = strong
+        .filter(hi => hi.unit.id !== lo.unit.id && getStageProcedure(level, hi.unit, st.id).name !== loProc.name)
+        .sort((a, b) => b.smap[st.id].greenPct - a.smap[st.id].greenPct)[0];
+      if (diffBest) {
+        const hiProc = getStageProcedure(level, diffBest.unit, st.id);
+        adoptRecs.push({
+          stage: st, learner: lo.unit, learnerDist: loDist,
+          mentor: diffBest.unit, mentorDist: diffBest.smap[st.id],
+          procedure: hiProc
+        });
+      }
+      // 2. Check for a strong peer using the SAME procedure (Apply Existing Procedure More Effectively)
+      const sameBest = strong
+        .filter(hi => hi.unit.id !== lo.unit.id && getStageProcedure(level, hi.unit, st.id).name === loProc.name && hi.smap[st.id].greenPct > loDist.greenPct)
+        .sort((a, b) => b.smap[st.id].greenPct - a.smap[st.id].greenPct)[0];
+      if (sameBest) {
+        pairRecs.push({
+          stage: st, learner: lo.unit, learnerDist: loDist,
+          mentor: sameBest.unit, mentorDist: sameBest.smap[st.id],
+          procedure: loProc
+        });
+      }
+    });
+  });
+
+  // Sort highest impact first (Red checks first, then largest greenPct gap)
+  const rank = (a, b) => (b.learnerDist.red - a.learnerDist.red) || ((b.mentorDist.greenPct - b.learnerDist.greenPct) - (a.mentorDist.greenPct - a.learnerDist.greenPct));
+  return {
+    adoptRecs: adoptRecs.sort(rank).slice(0, 4),
+    pairRecs: pairRecs.sort(rank).slice(0, 4)
+  };
+}
+
 function renderCompare() {
   const s = state.scope;
   let level = 'portfolio';
@@ -3439,6 +3641,8 @@ function renderCompare() {
     scopeContextLabel = pf ? `in ${pf.name}` : 'in selected Portfolio';
   }
 
+  const insights = computeCopPeerInsights(level, peers);
+
   return `
     <div class="page-header">
       <div>
@@ -3446,6 +3650,40 @@ function renderCompare() {
         <p class="page-desc">Comparing <strong>${peers.length} ${LEVEL_INFO[level].label}${peers.length === 1 ? '' : 's'}</strong> ${scopeContextLabel} (strictly <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks) to spot approved procedures worth adopting or peers applying the same procedure more effectively.</p>
       </div>
     </div>
+
+    ${peers.length >= 2 ? `
+      <div class="two-col" style="margin-bottom:16px;">
+        <div class="card" style="border-top:3px solid var(--primary);">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:4px;">💡 Approved Procedures to Adopt</div>
+          <h3 class="card-title" style="margin-bottom:8px;">Different Procedures Achieving Stronger RAG</h3>
+          ${insights.adoptRecs.length ? `<div class="stack" style="gap:8px;">${insights.adoptRecs.map(r => {
+            const sop = SOPS[r.procedure.sopId] || SOPS.sop_intake_pm;
+            return `<div style="padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);font-size:12.5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <span><span class="badge badge-standard">${r.stage.code}</span> <strong>${r.learner.name}</strong> ${ragBadgeHtml(r.learnerDist.red > 0 ? 'red' : 'amber', r.learnerDist.greenPct + '% G')}</span>
+                <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Inspect SOP</a>
+              </div>
+              <div style="color:var(--text-muted);line-height:1.45;">Consider <strong>${r.mentor.name}</strong>'s <strong>${r.procedure.name}</strong> (${ragBadgeHtml('green', r.mentorDist.greenPct + '% G')}).</div>
+            </div>`;
+          }).join('')}</div>` : `<div style="font-size:12.5px;color:var(--text-soft);padding:10px 0;">All peers in this group currently use aligned standard procedures across stages.</div>`}
+        </div>
+        <div class="card" style="border-top:3px solid var(--green);">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--green-text);margin-bottom:4px;">🤝 Peer Coaching Matches</div>
+          <h3 class="card-title" style="margin-bottom:8px;">Same Procedure Applied More Successfully</h3>
+          ${insights.pairRecs.length ? `<div class="stack" style="gap:8px;">${insights.pairRecs.map(r => {
+            const sop = SOPS[r.procedure.sopId] || SOPS.sop_intake_pm;
+            return `<div style="padding:9px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);font-size:12.5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <span><span class="badge badge-standard">${r.stage.code}</span> <strong>${r.learner.name}</strong> ${ragBadgeHtml(r.learnerDist.red > 0 ? 'red' : 'amber', r.learnerDist.greenPct + '% G')}</span>
+                <a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${r.stage.code}','${r.procedure.docUrl||''}')">📄 Shared SOP</a>
+              </div>
+              <div style="color:var(--text-muted);line-height:1.45;">Shares <strong>${r.procedure.name}</strong> with <strong>${r.mentor.name}</strong> (${ragBadgeHtml('green', r.mentorDist.greenPct + '% G')}) — pair to share practices.</div>
+            </div>`;
+          }).join('')}</div>` : `<div style="font-size:12.5px;color:var(--text-soft);padding:10px 0;">No large RAG gaps detected between peers using the same procedure.</div>`}
+        </div>
+      </div>
+    ` : ''}
+
     <div class="card" style="overflow-x:auto;">
       ${peers.length ? `
         <table class="data-table">
@@ -3496,12 +3734,23 @@ function renderOnboarding() {
 }
 
 function renderAudit() {
-  const ctx = resolveFocusedContext();
-  const { level, unit } = ctx;
+  const selected = getSelectedAuditTeam();
+  if (!selected) {
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Ways of Working History</h1>
+          <p class="page-desc">Select a level's <strong>Default Ways of Working</strong> or a specific team below to inspect its chronological history of named (never numbered) Ways of Working updates and Before vs. After impact.</p>
+        </div>
+      </div>
+      ${buildSingleTeamPickerCardHtml('audit', 'Select Default Ways of Working or a Team', 'Choose Default Ways of Working for a level or pick a single team using the selector above or the options below:')}
+    `;
+  }
+  const { level, unit, isDefault } = selected;
   const versions = state.approachVersions.filter(v => v.level === level && v.unitId === unit.id).sort((a,b)=>b.effectiveDate.localeCompare(a.effectiveDate));
   return `
-    <div class="page-header"><div><h1 class="page-title">Ways of Work History — ${unit.name} ${levelTag(level)}</h1><p class="page-desc">Read-only chronological history of named (never numbered) Ways of Working updates. Click any version to view Before vs. After impact.</p></div></div>
-    <div class="card"><table class="data-table"><thead><tr><th>Named Version</th><th>Date</th><th>Author</th><th>Stage</th><th>Summary</th></tr></thead><tbody>${versions.map(v=>`<tr><td><button class="btn btn-ghost btn-xs" style="background:var(--violet-soft);color:var(--violet);font-weight:700;" onclick="openVersionDetailDrawer('${v.id}')">🏷️ ${v.name} ↗</button></td><td style="font-family:var(--mono);">${v.effectiveDate}</td><td>${v.author}</td><td>${v.area}</td><td>${v.summary}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-soft);">No versions logged yet.</td></tr>'}</tbody></table></div>
+    <div class="page-header"><div><h1 class="page-title">Ways of Working History — ${unit.name} ${levelTag(level)} ${isDefault ? '<span class="badge badge-approved">Standard Default</span>' : ''}</h1><p class="page-desc">Read-only chronological history of named (never numbered) Ways of Working updates for <strong>${unit.name}</strong>. Click any version to view Before vs. After impact.</p></div></div>
+    <div class="card"><table class="data-table"><thead><tr><th>Named Version</th><th>Date</th><th>Author</th><th>Stage</th><th>Summary</th></tr></thead><tbody>${versions.map(v=>`<tr><td><button class="btn btn-ghost btn-xs" style="background:var(--violet-soft);color:var(--violet);font-weight:700;" onclick="openVersionDetailDrawer('${v.id}')">🏷️ ${v.name} ↗</button></td><td style="font-family:var(--mono);">${v.effectiveDate}</td><td>${v.author}</td><td>${v.area}</td><td>${v.summary}</td></tr>`).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text-soft);">No versions logged yet for this selection.</td></tr>'}</tbody></table></div>
   `;
 }
 
@@ -4801,11 +5050,18 @@ function computeQbrData(selectedQ) {
     });
   });
 
-  // Aggregate 6-quarter OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum)
+  // Reconcile OKR scope so Headline Strip, 6-Quarter Stacked Chart, Scorecard Table, and Slides all count the exact same OKR set
+  const canToggleExecOkrs = (s.domainId === 'all' && s.squadId === 'all');
+  const execOkrRows = okrRows.filter(r => r.ownerType === 'portfolio' || r.ownerType === 'lab');
+  const okrScopeMode = canToggleExecOkrs ? (state.qbrOkrScope === 'all' ? 'all' : 'exec') : 'all';
+  const activeOkrRows = (canToggleExecOkrs && okrScopeMode === 'exec') ? execOkrRows : okrRows;
+  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab OKRs' : 'All Scoped Org Levels';
+
+  // Aggregate 6-quarter OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum) from activeOkrRows
   const trajectorySeries = all6Quarters.map((qLabel, idx) => {
     const isProjected = idx >= 4;
     let g = 0, a = 0, r = 0, total = 0;
-    okrRows.forEach(row => {
+    activeOkrRows.forEach(row => {
       const pt = isProjected ? row.projVals[idx - 4] : row.histVals[idx];
       if (pt && pt.rag) {
         total++;
@@ -4952,7 +5208,9 @@ function computeQbrData(selectedQ) {
     quarter: selectedQ,
     scopeName: getScopeDisplayName(),
     histQuarters, projQuarters, all6Quarters,
-    okrRows, trajectorySeries,
+    okrRows: activeOkrRows, allOkrCount: okrRows.length, execOkrCount: execOkrRows.length,
+    canToggleExecOkrs, okrScopeMode, okrScopeLabel,
+    trajectorySeries,
     completedBusEpics, deliveryGroups,
     dueUnresolvedBusEpics, dueUnresolvedGroups,
     wowOverall, stageOverview, portfolioWowGroups, recentVersions
@@ -5053,11 +5311,6 @@ function renderQbr() {
   const qoqGoalDelta = curPt.green - prevPt.green;
   const projGoalDelta = proj2Pt.green - curPt.green;
 
-  // Executive scorecard focuses on Portfolio & Journey Lab OKRs first (or all scoped OKRs if narrowed to Domain/Squad)
-  const focusOkrRows = (state.scope.domainId === 'all' && state.scope.squadId === 'all')
-    ? qbr.okrRows.filter(r => r.ownerType === 'portfolio' || r.ownerType === 'lab')
-    : qbr.okrRows;
-
   return `
     <div class="page-header">
       <div>
@@ -5084,7 +5337,7 @@ function renderQbr() {
       <div class="kpi-card" style="border-top:3px solid var(--primary);">
         <div class="kpi-label">OKR Attainment (${qbr.quarter})</div>
         <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml(curPt)}</div>
-        <div class="kpi-meta">${curPt.total} measured OKRs · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
+        <div class="kpi-meta">${curPt.total} measured OKRs (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
       </div>
       <div class="kpi-card" style="border-top:3px solid var(--violet);">
         <div class="kpi-label">2-Quarter OKR Projection (${qbr.projQuarters[1]})</div>
@@ -5112,9 +5365,15 @@ function renderQbr() {
         <div>
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);">Section 01 · Strategic Results</div>
           <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">OKR Attainment Counts — 3-Quarter History, Current Quarter & 2-Quarter Projection</h2>
-          <p class="card-sub" style="margin:0;">Counts of OKRs achieving <strong>Goals Met / Exceeded</strong>, <strong>Minimums Met</strong>, and <strong>Below Minimum</strong> across the 6-quarter horizon.</p>
+          <p class="card-sub" style="margin:0;">Headline cards, 6-quarter stacked chart, and scorecard table below all reconcile to the exact same <strong>${qbr.okrRows.length} OKRs</strong> (<strong>${qbr.okrScopeLabel}</strong>).</p>
         </div>
         <div style="display:flex;gap:8px;font-size:11.5px;color:var(--text-muted);flex-wrap:wrap;align-items:center;">
+          ${qbr.canToggleExecOkrs ? `
+            <div class="seg" style="margin-right:4px;" title="Choose whether QBR OKR totals, chart, and scorecard reflect Portfolio & Journey Lab OKRs or all org levels">
+              <button class="${qbr.okrScopeMode==='exec'?'active':''}" onclick="state.qbrOkrScope='exec'; render();">Portfolio &amp; Lab OKRs (${qbr.execOkrCount})</button>
+              <button class="${qbr.okrScopeMode==='all'?'active':''}" onclick="state.qbrOkrScope='all'; render();">All Org Levels (${qbr.allOkrCount})</button>
+            </div>
+          ` : ''}
           ${ragBadgeHtml('green', 'Goals Met / Exceeded')}
           ${ragBadgeHtml('amber', 'Minimums Met')}
           ${ragBadgeHtml('red', 'Below Minimum')}
@@ -5127,7 +5386,7 @@ function renderQbr() {
         <table class="data-table">
           <thead>
             <tr>
-              <th style="min-width:220px;">Team & OKR</th>
+              <th style="min-width:220px;">Team & OKR (${qbr.okrRows.length})</th>
               <th>Target (Goal / Min)</th>
               ${qbr.histQuarters.slice(0, 3).map(qh => `<th style="text-align:center;">${qh}</th>`).join('')}
               <th style="text-align:center;background:var(--primary-soft);color:var(--primary-text-soft);">${qbr.quarter} (Current)</th>
@@ -5135,7 +5394,7 @@ function renderQbr() {
             </tr>
           </thead>
           <tbody>
-            ${focusOkrRows.map(row => `
+            ${qbr.okrRows.map(row => `
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${levelTag(row.ownerType)} <strong>${row.ownerName}</strong></div>
@@ -5394,9 +5653,8 @@ function buildQbrPresentationHtml(qbr) {
   const prevPt = qbr.trajectorySeries[2];
   const proj2Pt = qbr.trajectorySeries[5];
   const qoqGoalDelta = curPt.green - prevPt.green;
-  const focusOkrRows = (state.scope.domainId === 'all' && state.scope.squadId === 'all')
-    ? qbr.okrRows.filter(r => r.ownerType === 'portfolio' || r.ownerType === 'lab')
-    : qbr.okrRows;
+  const slideOkrRows = qbr.okrRows.slice(0, 12);
+  const extraOkrCount = Math.max(0, qbr.okrRows.length - slideOkrRows.length);
   const sortedByFocus = [...qbr.stageOverview].sort((a, b) => (b.redPct - a.redPct) || (a.greenPct - b.greenPct));
   const focusStages = sortedByFocus.slice(0, 2);
   const strongStages = [...qbr.stageOverview].sort((a, b) => (b.greenPct - a.greenPct) || (a.redPct - b.redPct)).slice(0, 2);
@@ -5504,7 +5762,7 @@ function buildQbrPresentationHtml(qbr) {
         <div class="kpi-box" style="border-top:4px solid var(--blue);">
           <div class="kpi-lbl">OKR Attainment (${qbr.quarter})</div>
           ${okrCounts(curPt)}
-          <div class="kpi-meta">${curPt.total} measured OKRs · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
+          <div class="kpi-meta">${curPt.total} measured OKRs (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--purp);">
           <div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div>
@@ -5558,7 +5816,7 @@ function buildQbrPresentationHtml(qbr) {
   <section class="slide">
     <div class="slide-kicker">01 · Quarterly OKR Scorecard</div>
     <h2 class="slide-title">OKR Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
-    <p class="slide-sub">Actual KPI values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections.</p>
+    <p class="slide-sub">Actual KPI values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} OKRs reconciled with Slides 1–2).</p>
     <table>
       <thead>
         <tr>
@@ -5570,7 +5828,7 @@ function buildQbrPresentationHtml(qbr) {
         </tr>
       </thead>
       <tbody>
-        ${focusOkrRows.slice(0, 10).map(row => `<tr>
+        ${slideOkrRows.map(row => `<tr>
           <td><strong>${row.ownerName}</strong> · ${row.code} <span style="color:var(--soft);">(${row.name})</span></td>
           <td style="font-family:var(--mono);font-size:11.5px;">${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.goal, row.unit)} / ${formatKpiVal(row.minExpected, row.unit)}</td>
           ${row.histVals.slice(0,3).map(hv => `<td style="text-align:center;font-family:var(--mono);">${formatKpiVal(hv.val, row.unit)}</td>`).join('')}
@@ -5579,6 +5837,7 @@ function buildQbrPresentationHtml(qbr) {
         </tr>`).join('')}
       </tbody>
     </table>
+    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} OKRs in ${qbr.okrScopeLabel} (+${extraOkrCount} additional Domain/Squad OKRs included in Slides 1–2 totals).</div>` : ''}
     <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 3 / 6</span></div>
   </section>
 
@@ -5822,8 +6081,8 @@ function closeDrawer() { document.getElementById('drawerBackdrop').classList.rem
 document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
 
 // ==================== ROOT RENDER ====================
-const SINGLE_UNIT_VIEWS = new Set(['som', 'audit']);
-const EXPLICIT_SINGLE_TEAM_VIEWS = new Set(['healthcheck', 'config_wow', 'grid', 'onboarding']);
+const SINGLE_UNIT_VIEWS = new Set(['som']);
+const EXPLICIT_SINGLE_TEAM_VIEWS = new Set(['healthcheck', 'config_wow', 'grid', 'audit', 'onboarding']);
 const DELIVERY_VIEWS = new Set(['workitems', 'run_review']);
 
 function render() {

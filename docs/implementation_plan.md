@@ -75,7 +75,7 @@ The application organizes delivery around **two complementary hierarchies**—a 
 ```mermaid
 flowchart TB
     subgraph Workspaces["Core Workspaces (Review & Insights · Inspect & Adapt · Configure & Govern)"]
-        Review["Review & Insights (Delivery Rollup, Executive QBR, Ways of Working Improvement, Community of Practice, RACI, Onboarding, Delivery Reviews, Ways of Work History)"]
+        Review["Review & Insights (Delivery Rollup, Executive QBR, Ways of Working Improvement, Community of Practice, RACI, Onboarding, Delivery Reviews, Ways of Working History)"]
         Inspect["Inspect & Adapt (Ways of Working Healthcheck, Delivery Healthcheck, Results Healthcheck)"]
         Config["Configure & Govern (Organization Structure, Role Blueprint & Roster, Quarterly OKRs & Alignment, Ways of Working & Goals, Data Import/Export)"]
     end
@@ -418,7 +418,7 @@ Custom responsive dual-axis interactive SVG chart styled with ADS palette tokens
 - **Optional Resolved Items Overlay (Current Level → Direct Link to Delivery Review)**:
   - Toggleable checkbox (`Resolved Items (N)`) plots every resolved item at the currently focused `(Level, Unit)` by its **Resolution Date** directly along the chart timeline (green dot = resolved on/before Due Date, red dot = resolved past Due Date) and as clickable chips beneath the chart; clicking any marker or chip navigates **directly to that item's Delivery Review** (auto-expanding its parent chain in the Delivery Reviews tree and scrolling to its review details).
 - **Clickable Named WoW Version Markers (Vertical Dashed Lines + Interactive Pills)**:
-  - Positioned accurately along the time axis for every **Named Ways of Working Version** change (e.g., `📍 Discovery Trio Rollout`). Clicking any chart marker (or milestone pill below the chart) opens a **Version Details Drawer** showing effective date, author, changed stage, change summary, **Before vs. After RAG / TTM / TTE impact** across surrounding healthchecks, and a direct link to **Ways of Work History**.
+  - Positioned accurately along the time axis for every **Named Ways of Working Version** change (e.g., `📍 Discovery Trio Rollout`). Clicking any chart marker (or milestone pill below the chart) opens a **Version Details Drawer** showing effective date, author, changed stage, change summary, **Before vs. After RAG / TTM / TTE impact** across surrounding healthchecks, and a direct link to **Ways of Working History**.
 - **Chart Key / Legend & Consistent ADS RAG Lozenges**:
   - Dedicated **Chart Key** block inside the chart card explaining the RAG bands, Blue TTM + Goal/Min, Teal TTE + Goal/Min, Purple WoW Version markers, and Resolved Item pins.
   - Strictly uniform **Atlassian Design System (ADS) Lozenges** across every screen and inside the Trends chart (3px border-radius, subtle semantic fills + bold uppercase text, no extra dot, and no `R`/`A`/`G` single-letter prefixes—just crisp percentages like `86%`, `10%`, `4%` with accessible tooltips).
@@ -434,7 +434,7 @@ Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#F
   - Ways of Working Improvement (`/trends`) — Team/WoW hierarchy with Portfolio/Journey Lab scope + Journey Lab vs. Domain RAG level selector
   - Community of Practice — Peer Benchmarking (`/community`) — Cascading peer comparison across levels
   - Ways of Working (`/ways-of-working`) — Single-target selector (`Level › Default/Team`), read-only review grid with Documentation & SOP links
-  - Ways of Work History (`/audit`) — Team/WoW hierarchy
+  - Ways of Working History (`/audit`) — Team/WoW hierarchy
   - Playbooks (`/onboarding`) — Single-target selector (`Level › Default/Team › Role`)
   - Delivery Reviews (`/reviews`) — Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with deliverable stage status, schedule dates, owning-team Primary & Secondary OKRs, outcomes & lessons
 - **Inspect & Adapt** *(running periodic healthchecks)*
@@ -503,7 +503,7 @@ Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#F
 
 ### Manual Verification
 1. Run `npm run dev` and inspect all workspaces (**Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**) in both Light and Dark themes.
-2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in Ways of Work History, Playbooks, and as a clickable milestone marker on Ways of Working Improvement.
+2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in Ways of Working History, Playbooks, and as a clickable milestone marker on Ways of Working Improvement.
 3. **Healthchecks & Trends**: Run a **Ways of Working Healthcheck** and a **Results Healthcheck** (across current and previous 3 quarters), verify the **Ways of Working Improvement** chart and **Quarterly Business Review** update cleanly, and export the standalone 6-slide HTML presentation deck.
 4. **Delivery Reviews & Healthcheck**: Create and run a stage-gated **Delivery Healthcheck** on an in-flight deliverable, verify future stages remain visible but locked, owning-team OKR restriction holds, and resolved items plot on Ways of Working Improvement and group under **Portfolio › Portfolio Epic › Business Epic** in QBR.
 5. Verify full persistence across page reload and round-trip JSON Export → Clear → JSON Import.
