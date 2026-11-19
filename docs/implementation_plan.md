@@ -22,7 +22,7 @@ The application organizes delivery around **two complementary hierarchies**—a 
      - Portfolios & Journey Labs always include required **TTM** and **TTE** OKRs, and **every level** (`Portfolio`, `Journey Lab`, `Domain`, `Squad`) defines its own quarterly OKRs—each with a **Quarterly Goal (aspirational target)**, **Minimum Expected Value**, direction, unit, and actual value.
      - Child-level OKRs can be **mapped back to Parent Level OKRs** (both when creating an OKR and inline in the table), with parent OKRs displaying live **aligned child OKR counts** for top-down/bottom-up strategic traceability.
      - Deliverables owned by a team in the org structure select their Primary & Secondary OKRs **strictly from the OKRs defined on that owning team**.
-     - Active quarterly TTM/TTE thresholds drive 3-tier attainment badges (*Goal Met* / *Min Met* / *Below Min*) and Trend Chart reference lines across the application.
+     - Active quarterly TTM/TTE thresholds drive 3-tier attainment badges (*Goal Met / Exceeded* / *Minimum Met* / *Below Minimum*) and Trend Chart reference lines across the application, with executive and Results Healthcheck summaries reporting exact counts across those three buckets.
    - **Hierarchical Rollup Dashboard (Collapsed by Default)**: Starts collapsed at the top **Portfolio** level (never auto-expanded to Squads) so users expand down level-by-level on demand (`▶` per row, plus `Expand All` / `Collapse All`).
 
 1. **Ways of Working (Document, Onboard & Audit)**
@@ -75,7 +75,7 @@ The application organizes delivery around **two complementary hierarchies**—a 
 ```mermaid
 flowchart TB
     subgraph Workspaces["Core Workspaces (Review & Insights · Inspect & Adapt · Configure & Govern)"]
-        Review["Review & Insights (Delivery Rollup, Executive QBR, Flow & RAG Trends, Community of Practice, RACI, Onboarding, Delivery Reviews, Audit Log)"]
+        Review["Review & Insights (Delivery Rollup, Executive QBR, Ways of Working Improvement, Community of Practice, RACI, Onboarding, Delivery Reviews, Ways of Work History)"]
         Inspect["Inspect & Adapt (Ways of Working Healthcheck, Delivery Healthcheck, Results Healthcheck)"]
         Config["Configure & Govern (Organization Structure, Role Blueprint & Roster, Quarterly OKRs & Alignment, Ways of Working & Goals, Data Import/Export)"]
     end
@@ -158,6 +158,7 @@ export interface QuarterlyKpiItem {
   direction: 'lower_is_better' | 'higher_is_better';
   goal: number;         // Quarterly aspirational target
   minExpected: number;  // Minimum expected threshold
+  docUrl?: string;      // Optional link to measurement methodology & OKR documentation
   isBuiltIn?: boolean;
 }
 
@@ -295,7 +296,7 @@ export interface WorkItemAssessment {
   targetStart?: string;    // ISO YYYY-MM-DD
   targetEnd?: string;      // ISO YYYY-MM-DD
   dueDate?: string;        // ISO YYYY-MM-DD
-  resolutionDate?: string; // ISO YYYY-MM-DD (plotted on Flow & RAG Trends when set)
+  resolutionDate?: string; // ISO YYYY-MM-DD (plotted on Ways of Working Improvement when set)
   primaryKpiId: string | null;
   secondaryKpiIds: string[];
   /** Actual stage durations (days) — IDEATE = TTE; IDEATE+READY+IN_PROGRESS = TTM */
@@ -383,12 +384,9 @@ Rich 1-click **Sample Portfolio (3 Teams)** (*Checkout Squad*, *Growth & Onboard
 ### 3. Pure Analytics, RAG Trend, Downstream Impact & Compare Engines
 
 #### [NEW] src/lib/qualityModel.ts
-- **RAG Distribution Aggregator**:
-  - `computeRagDistribution(ratings)`: returns counts & percentages (`greenPct`, `amberPct`, `redPct`, total rated) overall and per stage.
-  - Converts RAG to a weighted Stage Quality Score (`Green = 100%`, `Amber = 55%`, `Red = 15%`, weighted by measure weight `1–3`) to drive the downstream model.
-- **Downstream Success Propagation Model**:
-  - `computeDownstreamSuccessChain(stageQualities)`: calculates how each stage's quality impacts proceeding stages (`INTAKE` → `RELEASED`), quantifying **Upstream Readiness**, **Predicted Stage Success %**, and **Upstream Drag** (highlighting exactly which upstream Red/Amber stage is pulling down downstream success).
-  - `simulateStageQualityOverrides(...)`: powers the interactive **What-If Quality Simulator**.
+- **Direct RAG Distribution Aggregator (No Weighted Scoring)**:
+  - `computeRagDistFromCounts(green, amber, red)`: counts Green, Amber, and Red statuses directly and returns exact percentages of total (`greenPct + amberPct + redPct = 100%` via largest-remainder rounding).
+  - `computeStandardRagDist(level, ratings)` & `computeStageRagMap(level, ratings)`: calculates overall and per-stage Green / Amber / Red counts and percentages strictly from standard checks (excluding private team custom checks).
 
 #### [NEW] src/lib/trendEngine.ts
 - `buildTeamTrendSeries(healthchecks, approachVersions)`:
@@ -420,7 +418,7 @@ Custom responsive dual-axis interactive SVG chart styled with ADS palette tokens
 - **Optional Resolved Items Overlay (Current Level → Direct Link to Delivery Review)**:
   - Toggleable checkbox (`Resolved Items (N)`) plots every resolved item at the currently focused `(Level, Unit)` by its **Resolution Date** directly along the chart timeline (green dot = resolved on/before Due Date, red dot = resolved past Due Date) and as clickable chips beneath the chart; clicking any marker or chip navigates **directly to that item's Delivery Review** (auto-expanding its parent chain in the Delivery Reviews tree and scrolling to its review details).
 - **Clickable Named WoW Version Markers (Vertical Dashed Lines + Interactive Pills)**:
-  - Positioned accurately along the time axis for every **Named Ways of Working Version** change (e.g., `📍 Discovery Trio Rollout`). Clicking any chart marker (or milestone pill below the chart) opens a **Version Details Drawer** showing effective date, author, changed stage, change summary, **Before vs. After RAG / TTM / TTE impact** across surrounding healthchecks, and a direct link to the **Version Audit Log**.
+  - Positioned accurately along the time axis for every **Named Ways of Working Version** change (e.g., `📍 Discovery Trio Rollout`). Clicking any chart marker (or milestone pill below the chart) opens a **Version Details Drawer** showing effective date, author, changed stage, change summary, **Before vs. After RAG / TTM / TTE impact** across surrounding healthchecks, and a direct link to **Ways of Work History**.
 - **Chart Key / Legend & Consistent ADS RAG Lozenges**:
   - Dedicated **Chart Key** block inside the chart card explaining the RAG bands, Blue TTM + Goal/Min, Teal TTE + Goal/Min, Purple WoW Version markers, and Resolved Item pins.
   - Strictly uniform **Atlassian Design System (ADS) Lozenges** across every screen and inside the Trends chart (3px border-radius, subtle semantic fills + bold uppercase text, no extra dot, and no `R`/`A`/`G` single-letter prefixes—just crisp percentages like `86%`, `10%`, `4%` with accessible tooltips).
@@ -430,15 +428,15 @@ Horizontal 7-stage pipeline (`INTAKE` → `RELEASED`) showing each stage's RAG b
 
 #### [NEW] src/components/layout/AppShell.tsx
 Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#FFFFFF`/`#F7F8F9`/`#172B4D`/`#0C66E4` in Light mode; `#1D2125`/`#161A1D`/`#22272B`/`#B6C2CF`/`#579DFF` in Dark mode), with a **`System` | `Light` | `Dark`** theme switcher in the sidebar footer that **defaults to browser/OS `prefers-color-scheme`** (listening for live OS theme changes and persisting overrides in `localStorage`). Directly underneath each page's Title and Description sits the contextual **`Selected Scope`** bar—automatically displaying **`Portfolio › Journey Lab › Domain › Squad`** on Team & Ways of Working screens and **`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`** on Delivery screens—paired with a left sidebar cleanly split between **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**:
-- **Review & Insights** *(read-first visibility & governance review)*
+- **Review & Insights** *(read-first visibility & governance review — ordered broadest to narrowest)*
+  - Quarterly Business Review (`/qbr`) — Executive QBR combining (1) OKR attainment counts (**Goals Met / Exceeded**, **Minimums Met**, **Below Minimum**) with 3-quarter historical trends, current quarter & 2-quarter forward projections, (2) Business Epics completed in the quarter (Resolution Date in quarter) alongside Business Epics due in the quarter with no Resolution Date set—both grouped by Portfolio › Portfolio Epic, (3) current quarter Ways of Working Healthcheck overview broken down by **Portfolio** aggregating **Journey Lab** level standard checks as direct Green / Amber / Red counts & percentages, plus one-click **Full-Screen Presentation HTML Export** (standalone 6-slide 16:9 PowerPoint-style deck with keyboard nav, Fullscreen, Light/Dark toggle & Print/PDF)
   - Delivery Rollup (`/`) — Team/WoW hierarchy, collapsed by default at Portfolio level
-  - Quarterly Business Review (`/qbr`) — Executive QBR combining (1) OKR delivery with 3-quarter historical trends, current quarter & 2-quarter forward projections, (2) Business Epics completed in the quarter by Resolution Date grouped by Portfolio › Portfolio Epic, (3) current quarter Ways of Working Healthcheck & Operating Model overview, plus one-click **Full-Screen Presentation HTML Export** (standalone 6-slide 16:9 PowerPoint-style deck with keyboard nav, Fullscreen, Light/Dark toggle & Print/PDF)
-  - Flow & RAG Trends (`/trends`) — Team/WoW hierarchy
-  - Community of Practice — Peer Benchmarking (`/community`) — Team/WoW hierarchy
-  - Ways of Working (RACI) (`/ways-of-working`) — Team/WoW hierarchy, read-only review grid with Documentation & SOP links
-  - Team Onboarding Playbook (`/onboarding`) — Team/WoW hierarchy
+  - Ways of Working Improvement (`/trends`) — Team/WoW hierarchy with Portfolio/Journey Lab scope + Journey Lab vs. Domain RAG level selector
+  - Community of Practice — Peer Benchmarking (`/community`) — Cascading peer comparison across levels
+  - Ways of Working (`/ways-of-working`) — Single-target selector (`Level › Default/Team`), read-only review grid with Documentation & SOP links
+  - Ways of Work History (`/audit`) — Team/WoW hierarchy
+  - Playbooks (`/onboarding`) — Single-target selector (`Level › Default/Team › Role`)
   - Delivery Reviews (`/reviews`) — Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with deliverable stage status, schedule dates, owning-team Primary & Secondary OKRs, outcomes & lessons
-  - Version Audit Log (`/audit`) — Team/WoW hierarchy
 - **Inspect & Adapt** *(running periodic healthchecks)*
   - Ways of Working Healthcheck (`/inspect/wow-healthcheck`) — Team/WoW hierarchy (`Portfolio › Journey Lab › Domain › Squad`)
   - Delivery Healthcheck (`/inspect/delivery-healthcheck`) — Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with stage-gated checks
@@ -505,7 +503,7 @@ Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#F
 
 ### Manual Verification
 1. Run `npm run dev` and inspect all workspaces (**Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**) in both Light and Dark themes.
-2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in the Version Audit Log, Onboarding Playbook, and as a clickable milestone marker on Flow & RAG Trends.
-3. **Healthchecks & Trends**: Run a **Ways of Working Healthcheck** and a **Results Healthcheck** (across current and previous 3 quarters), verify the **Flow & RAG Trends** chart and **Quarterly Business Review** update cleanly, and export the standalone 6-slide HTML presentation deck.
-4. **Delivery Reviews & Healthcheck**: Create and run a stage-gated **Delivery Healthcheck** on an in-flight deliverable, verify future stages remain visible but locked, owning-team OKR restriction holds, and resolved items plot on Flow & RAG Trends and group under **Portfolio › Portfolio Epic › Business Epic** in QBR.
+2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in Ways of Work History, Playbooks, and as a clickable milestone marker on Ways of Working Improvement.
+3. **Healthchecks & Trends**: Run a **Ways of Working Healthcheck** and a **Results Healthcheck** (across current and previous 3 quarters), verify the **Ways of Working Improvement** chart and **Quarterly Business Review** update cleanly, and export the standalone 6-slide HTML presentation deck.
+4. **Delivery Reviews & Healthcheck**: Create and run a stage-gated **Delivery Healthcheck** on an in-flight deliverable, verify future stages remain visible but locked, owning-team OKR restriction holds, and resolved items plot on Ways of Working Improvement and group under **Portfolio › Portfolio Epic › Business Epic** in QBR.
 5. Verify full persistence across page reload and round-trip JSON Export → Clear → JSON Import.

@@ -25,7 +25,7 @@ PDLC Compass deliberately separates **Team & Operating Model governance** from *
 
 | Context | Hierarchy Construct | Used Across |
 | :--- | :--- | :--- |
-| **Team & Ways of Working** | `Portfolio › Journey Lab › Domain › Squad` | Delivery Rollup, Quarterly Business Review, Flow & RAG Trends, Community of Practice, Ways of Working (RACI), Onboarding Playbook, Version Audit Log, Ways of Working Healthcheck, Results Healthcheck, Org & Role Blueprint, Quarterly OKRs |
+| **Team & Ways of Working** | `Portfolio › Journey Lab › Domain › Squad` | Quarterly Business Review, Delivery Rollup, Ways of Working Improvement, Community of Practice, Ways of Working, Ways of Work History, Playbooks, Ways of Working Healthcheck, Results Healthcheck, Org & Role Blueprint, Quarterly OKRs |
 | **Delivery Ownership** | `Portfolio › Portfolio Epic › Business Epic › Capability › Feature` | Delivery Reviews, Delivery Healthcheck |
 
 > Hovering any level lozenge reveals its mapped Jira Issue Type (`Portfolio Epic`, `Business Epic`, `Capability`, `Feature`), guiding focus, OKR role, and Standard Operating Model governance context.
@@ -34,24 +34,25 @@ PDLC Compass deliberately separates **Team & Operating Model governance** from *
 
 ## Key Capabilities
 
-### Review & Insights *(Read-First Visibility & Executive Reporting)*
-- **Delivery Rollup**: Expandable 4-level guiding team matrix (collapsed by default at the Portfolio level) showing stage RAG scores, TTE, and TTM against active quarterly OKR targets.
-- **Quarterly Business Review (QBR)**: Executive view combining (1) OKR delivery with 3-quarter historical trends, current quarter attainment, and 2-quarter forward projections, (2) Business Epics completed in the quarter by Resolution Date grouped by `Portfolio › Portfolio Epic`, and (3) current quarter Ways of Working Healthcheck overview—with one-click **Full-Screen PowerPoint-Style HTML Presentation Export** (6 standalone 16:9 slides with keyboard nav, fullscreen mode, Light/Dark toggle, and Print/PDF).
-- **Flow & RAG Trends**: 100% stacked standard healthcheck RAG distribution over time with color-matched TTM (Blue) and TTE (Teal) flow & target lines, clickable **Named Ways of Working Version** markers (showing Before vs. After impact), optional **Resolved Items** plotted at the current level (linking directly to their Delivery Review), and a built-in Chart Key.
-- **Community of Practice (Peer Benchmarking)**: Compares sibling teams within the selected scope to surface approved procedures worth adopting or peers achieving stronger outcomes with the same procedure.
-- **Ways of Working (RACI) & Onboarding Playbook**: Decluttered `Role × Stage` RACI matrix with single-Accountable (`A`) enforcement, Documentation links, in-app SOP checklists, and role-filtered onboarding guides.
+### Review & Insights *(Read-First Visibility & Executive Reporting — Broadest to Narrowest)*
+- **Quarterly Business Review (QBR)**: Executive view combining (1) OKR attainment counts (**Goals Met / Exceeded**, **Minimums Met**, and **Below Minimum**) across 3 historical quarters, the current quarter, and 2 projected quarters, (2) Business Epics completed in the quarter (Resolution Date in quarter) alongside Business Epics due in the quarter with no Resolution Date set—both grouped by `Portfolio › Portfolio Epic`, and (3) current quarter Ways of Working Healthcheck overview broken down by **Portfolio** (aggregating Journey Lab level standard checks as direct Green / Amber / Red counts and percentages)—with one-click **Full-Screen PowerPoint-Style HTML Presentation Export** (6 standalone 16:9 slides with keyboard nav, fullscreen mode, Light/Dark toggle, and Print/PDF).
+- **Delivery Rollup**: Expandable 4-level guiding team matrix (collapsed by default at the Portfolio level) showing direct stage Green / Amber / Red % splits, TTE, and TTM against active quarterly OKR targets.
+- **Ways of Working Improvement**: 100% stacked standard healthcheck RAG distribution over time with a **Show RAGs For** level selector (e.g., select a Portfolio or Journey Lab and view either **Journey Lab Level** or **Domain Level** RAG trends—plus Portfolio Level when viewing a Portfolio), color-matched TTM (Blue) and TTE (Teal) flow & target lines, clickable **Named Ways of Working Version** markers (showing Before vs. After impact), optional **Resolved Items** plotted at the active RAG level (linking directly to their Delivery Review), and a built-in Chart Key.
+- **Community of Practice (Peer Benchmarking)**: Compares sibling teams within the selected scope (`All Portfolios` → Portfolios; single `Portfolio` → Journey Labs; single `Journey Lab` → Domains; single `Domain` → Squads) to surface approved procedures worth adopting or peers achieving stronger outcomes with the same procedure.
+- **Ways of Working**: Decluttered `Role × Stage` RACI matrix with single-Accountable (`A`) enforcement, Documentation links, and in-app SOP checklists (supporting both Default Ways of Working and individual teams).
+- **Ways of Work History**: Chronological history of descriptively named (never numbered) Ways of Working updates.
+- **Playbooks**: Role-filtered walkthroughs of procedures, stage goals, and RACI responsibilities across all 7 PDLC stages (supporting both Default Ways of Working and individual teams).
 - **Delivery Reviews**: Collapsible 1-N parent-child delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) tracking Stage Status, Target Start/End, Due Date, Resolution Date, owning-team Primary & Secondary OKRs, stage RAG quality, outcomes, and lessons learnt.
-- **Version Audit Log**: Chronological audit trail of descriptively named (never numbered) Ways of Working updates.
 
 ### Inspect & Adapt *(Periodic Healthchecks)*
-- **Ways of Working Healthcheck**: 3–4 level-specific standard checks per stage (charted & rolled up) plus private team **Custom Self-Improvement Checks** (explicitly excluded from charts and rollups).
+- **Ways of Working Healthcheck**: Enforces explicit **single-team selection** (no default team selected and no multi-team/`All` selection) and assesses strictly that team's level-specific standard checks (charted) plus private team **Custom Self-Improvement Checks** (excluded from charts), without exposing or editing TTM/TTE goals.
 - **Delivery Healthcheck**: Stage-gated deliverable assessment accounting for in-flight work—setting the deliverable's stage status makes checks up to that stage editable while future stages remain visible in read-only locked preview. OKR selection is restricted strictly to the owning team's OKRs.
 - **Results Healthcheck**: Captures current KPI values and commentary against team OKRs with live RAG attainment and 4-quarter trajectory, editable across the **current quarter and previous 3 quarters**.
 
 ### Configure & Govern *(Setup & Administration)*
 - **Organization Structure**: 4-column cascading configurator (`Portfolios › Journey Labs › Domains › Squads`).
 - **Role Blueprint & Roster**: Standard Operating Model role blueprints per level (using Agile/SAFe role names) plus **Non-Blueprint Role Deviations** governed via `Portfolio Agile PMO → COO` approval workflow.
-- **Quarterly OKRs & Alignment**: Set OKRs across every level of the org structure for the **current quarter and up to 5 quarters in advance**, with Quarterly Goals, Minimum Expected values, and upward parent OKR mapping.
+- **Quarterly OKRs & Alignment**: Set OKRs across every level of the org structure for the **current quarter and up to 5 quarters in advance**, with Quarterly Goals, Minimum Expected values, upward parent OKR mapping, and optional **Measurement Methodology & Documentation URLs** surfaced across OKR management, Results Healthcheck, and QBR.
 - **Ways of Working & Stage Goals**: Configure procedures, Documentation links, Single-Accountable RACI, Named Approach Versions, and editable per-level Stage Goals.
 
 ---
