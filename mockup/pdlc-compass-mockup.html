@@ -129,6 +129,36 @@
       border-right: 1px solid var(--border);
       display: flex; flex-direction: column; padding: 14px 10px;
       position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      transition: width 0.18s ease, padding 0.18s ease;
+    }
+    .sidebar.collapsed { width: 56px; padding: 14px 6px; }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-section,
+    .sidebar.collapsed .sidebar-footer,
+    .sidebar.collapsed .nav-label { display: none; }
+    .sidebar.collapsed .brand { justify-content: center; padding: 6px 0 12px; }
+    .sidebar.collapsed .brand-icon { display: none; }
+    .sidebar.collapsed .nav-btn { justify-content: center; padding: 8px 0; }
+    .sidebar-toggle {
+      margin-left: auto; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); border-radius: var(--radius); width: 26px; height: 26px;
+      display: grid; place-items: center; cursor: pointer; font-size: 13px; flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { background: var(--sidebar-hover); color: var(--text); }
+    .sidebar.collapsed .sidebar-toggle { margin-left: 0; }
+    .nav-btn .left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-icon { flex-shrink: 0; font-size: 14px; }
+    .nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 1180px) {
+      .sidebar:not(.force-open) { width: 56px; padding: 14px 6px; }
+      .sidebar:not(.force-open) .brand-text,
+      .sidebar:not(.force-open) .nav-section,
+      .sidebar:not(.force-open) .sidebar-footer,
+      .sidebar:not(.force-open) .nav-label { display: none; }
+      .sidebar:not(.force-open) .brand { justify-content: center; padding: 6px 0 12px; }
+      .sidebar:not(.force-open) .brand-icon { display: none; }
+      .sidebar:not(.force-open) .nav-btn { justify-content: center; padding: 8px 0; }
+      .sidebar:not(.force-open) .sidebar-toggle { margin-left: 0; }
     }
     .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
     .brand-icon {
@@ -430,35 +460,36 @@
 <body>
 <div class="app-shell">
   <!-- SIDEBAR -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="appSidebar">
     <div class="brand">
       <div class="brand-icon">PC</div>
-      <div>
+      <div class="brand-text">
         <div class="brand-title">PDLC Compass</div>
         <div class="brand-sub">Standard Operating Model</div>
       </div>
+      <button class="sidebar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse / expand navigation sidebar" aria-label="Toggle sidebar">«</button>
     </div>
 
     <div class="nav-section">Review & Insights</div>
-    <button class="nav-btn active" data-view="qbr"><span class="left">📑 Quarterly Business Review</span></button>
-    <button class="nav-btn" data-view="portfolio"><span class="left">📊 Delivery Rollup</span></button>
-    <button class="nav-btn" data-view="trends"><span class="left">📈 Ways of Working Improvement</span></button>
-    <button class="nav-btn" data-view="compare"><span class="left">🤝 Community of Practice</span></button>
-    <button class="nav-btn" data-view="grid"><span class="left">🧭 Ways of Working</span></button>
-    <button class="nav-btn" data-view="audit"><span class="left">📜 Ways of Working History</span></button>
-    <button class="nav-btn" data-view="onboarding"><span class="left">🎓 Playbooks</span></button>
-    <button class="nav-btn" data-view="workitems"><span class="left">📦 Delivery Reviews</span></button>
+    <button class="nav-btn active" data-view="qbr" title="Quarterly Business Review"><span class="left"><span class="nav-icon">📑</span><span class="nav-label">Quarterly Business Review</span></span></button>
+    <button class="nav-btn" data-view="portfolio" title="Delivery Rollup"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Delivery Rollup</span></span></button>
+    <button class="nav-btn" data-view="trends" title="Ways of Working Improvement"><span class="left"><span class="nav-icon">📈</span><span class="nav-label">Ways of Working Improvement</span></span></button>
+    <button class="nav-btn" data-view="compare" title="Community of Practice"><span class="left"><span class="nav-icon">🤝</span><span class="nav-label">Community of Practice</span></span></button>
+    <button class="nav-btn" data-view="grid" title="Ways of Working"><span class="left"><span class="nav-icon">🧭</span><span class="nav-label">Ways of Working</span></span></button>
+    <button class="nav-btn" data-view="audit" title="Ways of Working History"><span class="left"><span class="nav-icon">📜</span><span class="nav-label">Ways of Working History</span></span></button>
+    <button class="nav-btn" data-view="onboarding" title="Playbooks"><span class="left"><span class="nav-icon">🎓</span><span class="nav-label">Playbooks</span></span></button>
+    <button class="nav-btn" data-view="workitems" title="Delivery Reviews"><span class="left"><span class="nav-icon">📦</span><span class="nav-label">Delivery Reviews</span></span></button>
 
     <div class="nav-section">Inspect & Adapt</div>
-    <button class="nav-btn" data-view="healthcheck"><span class="left">🩺 Ways of Working Healthcheck</span></button>
-    <button class="nav-btn" data-view="run_review"><span class="left">✅ Delivery Healthcheck</span></button>
-    <button class="nav-btn" data-view="results_healthcheck"><span class="left">📊 Results Healthcheck</span></button>
+    <button class="nav-btn" data-view="healthcheck" title="Ways of Working Healthcheck"><span class="left"><span class="nav-icon">🩺</span><span class="nav-label">Ways of Working Healthcheck</span></span></button>
+    <button class="nav-btn" data-view="run_review" title="Delivery Healthcheck"><span class="left"><span class="nav-icon">✅</span><span class="nav-label">Delivery Healthcheck</span></span></button>
+    <button class="nav-btn" data-view="results_healthcheck" title="Results Healthcheck"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Results Healthcheck</span></span></button>
 
     <div class="nav-section">Configure & Govern</div>
-    <button class="nav-btn" data-view="org"><span class="left">🏢 Organization Structure</span></button>
-    <button class="nav-btn" data-view="som"><span class="left">🏛️ Role Blueprint & Roster</span></button>
-    <button class="nav-btn" data-view="kpis"><span class="left">🎯 Quarterly OKRs & Alignment</span></button>
-    <button class="nav-btn" data-view="config_wow"><span class="left">⚙️ Ways of Working & Goals</span></button>
+    <button class="nav-btn" data-view="org" title="Organization Structure"><span class="left"><span class="nav-icon">🏢</span><span class="nav-label">Organization Structure</span></span></button>
+    <button class="nav-btn" data-view="som" title="Role Blueprint & Roster"><span class="left"><span class="nav-icon">🏛️</span><span class="nav-label">Role Blueprint & Roster</span></span></button>
+    <button class="nav-btn" data-view="kpis" title="Quarterly OKRs & Alignment"><span class="left"><span class="nav-icon">🎯</span><span class="nav-label">Quarterly OKRs & Alignment</span></span></button>
+    <button class="nav-btn" data-view="config_wow" title="Ways of Working & Goals"><span class="left"><span class="nav-icon">⚙️</span><span class="nav-label">Ways of Working & Goals</span></span></button>
 
     <div class="sidebar-footer">
       <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-soft);margin-bottom:5px;">Appearance</div>
@@ -821,6 +852,14 @@ const state = {
   qbrQuarter: QUARTERS[0],
   qbrOkrScope: 'exec', // 'exec' (Portfolio & Journey Lab OKRs) | 'all' (All Org Levels)
   resultsLevelFilter: 'all',
+  resultsCollapsedCards: {},
+  resultsSnapshots: [],
+  kpiViewMode: 'table', // 'table' | 'tree'
+  kpiOnlyOrphans: false,
+  trendsStageFilter: 'all', // 'all' | stageId
+  deliveryReviewFilter: 'all', // 'all' | 'in_flight' | 'at_risk' | 'missing_outcome'
+  pendingLessonBanner: null,
+  sidebarCollapsed: false,
   compareLevel: 'portfolio',
   trendsRagLevel: 'auto', // 'auto' | 'portfolio' | 'lab' | 'domain' | 'squad'
   hideScopeNotice: false,
@@ -2047,6 +2086,76 @@ function expandAllNodes() {
 }
 function collapseAllNodes() { state.expandedNodes = {}; render(); }
 
+function getOpenImprovementActionsForUnit(level, unitId) {
+  return state.improvementActions.filter(a => a.level === level && a.unitId === unitId && a.status !== 'done');
+}
+function isImprovementActionOverdue(a) {
+  return a && a.status !== 'done' && a.targetDate && a.targetDate < '2026-11-19';
+}
+function openActionsChipHtml(level, unitId) {
+  const open = getOpenImprovementActionsForUnit(level, unitId);
+  if (!open.length) return '';
+  const hasOverdue = open.some(isImprovementActionOverdue);
+  return ` <button class="btn btn-ghost btn-xs" style="padding:1px 6px;font-size:10.5px;font-weight:700;background:${hasOverdue ? 'var(--red-bg)' : 'var(--violet-soft)'};color:${hasOverdue ? 'var(--red-text)' : 'var(--violet)'};" onclick="event.stopPropagation(); openTeamActionsDrawer('${level}','${unitId}')" title="View ${open.length} open Improvement Action${open.length===1?'':'s'}">🎯 ${open.length} open</button>`;
+}
+function openTeamActionsDrawer(level, unitId) {
+  const unit = getUnitsForLevel(level).find(u => u.id === unitId);
+  const actions = state.improvementActions.filter(a => a.level === level && a.unitId === unitId);
+  document.getElementById('drawerKicker').textContent = `IMPROVEMENT ACTIONS · ${LEVEL_INFO[level].label.toUpperCase()}`;
+  document.getElementById('drawerTitle').textContent = `🎯 ${unit?.name || unitId} — Improvement Actions`;
+  document.getElementById('drawerBody').innerHTML = actions.length ? `
+    <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;">Track open and completed Ways of Working improvement actions for <strong>${unit?.name || ''}</strong>.</p>
+    <div class="stack" style="gap:8px;">
+      ${actions.map(a => {
+        const overdue = isImprovementActionOverdue(a);
+        return `<label style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid ${overdue ? 'var(--red)' : 'var(--border)'};border-radius:var(--radius);background:var(--bg-canvas);cursor:pointer;">
+          <span style="display:flex;align-items:flex-start;gap:8px;${a.status==='done'?'text-decoration:line-through;opacity:0.65;':''}">
+            <input type="checkbox" style="margin-top:3px;" ${a.status==='done'?'checked':''} onchange="toggleExistingImprovementAction('${a.id}', this.checked); openTeamActionsDrawer('${level}','${unitId}');" />
+            <span>
+              <span class="badge badge-standard" style="font-size:9.5px;">${a.stageId.toUpperCase().replace('_',' ')}</span>
+              <strong style="font-size:12.5px;display:block;margin-top:3px;">${a.text}</strong>
+              <span style="font-size:11px;color:var(--text-soft);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span>${a.sourceWorkItemKey ? ` · From <code>${a.sourceWorkItemKey}</code>` : ''}</span>
+            </span>
+          </span>
+          ${a.status==='done' ? ragBadgeHtml('green','Done') : overdue ? ragBadgeHtml('red','Overdue') : ragBadgeHtml('amber','Open')}
+        </label>`;
+      }).join('')}
+    </div>
+  ` : `<div style="padding:18px;text-align:center;color:var(--text-soft);">No improvement actions logged for ${unit?.name || ''} yet.</div>`;
+  document.getElementById('drawerFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeDrawer(); navigateTo('healthcheck'); selectSingleTeam('healthcheck','${level}','${unitId}');">🩺 Open in Healthcheck →</button>
+    <button class="btn btn-primary" onclick="closeDrawer()">Done</button>
+  `;
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+function promoteLessonToAction(itemId) {
+  const item = state.workItems.find(w => w.id === itemId);
+  if (!item || !item.recommendedApproachChange) return;
+  const dup = state.improvementActions.find(a => a.sourceWorkItemKey === item.key && a.text === item.recommendedApproachChange);
+  if (dup) { showToast(`Already logged as an Improvement Action for ${item.key}.`); return; }
+  const unit = getUnitsForLevel(item.level).find(u => u.id === item.unitId);
+  state.improvementActions.unshift({
+    id: 'act_' + Date.now(),
+    level: item.level,
+    unitId: item.unitId,
+    stageId: item.currentStage === 'released' ? 'ready' : (item.currentStage || 'ready'),
+    text: item.recommendedApproachChange,
+    owner: unit?.name ? `${unit.name} Lead` : 'Team Lead',
+    targetDate: '2026-12-18',
+    status: 'open',
+    sourceWorkItemKey: item.key
+  });
+  render();
+  showToast(`Promoted ${item.key} lesson to an active Improvement Action on ${unit?.name || 'owning team'}!`);
+}
+function openLessonInConfigWow(itemId) {
+  const item = state.workItems.find(w => w.id === itemId);
+  if (!item) return;
+  state.pendingLessonBanner = { key: item.key, title: item.title, recommendation: item.recommendedApproachChange || item.lessons || '' };
+  navigateTo('config_wow');
+  selectSingleTeam('config_wow', item.level, item.unitId);
+}
+
 function renderPortfolio() {
   const s = state.scope;
   const isDisplayAll = s.portfolioId === 'all' && s.labId === 'all' && s.domainId === 'all' && s.squadId === 'all';
@@ -2071,7 +2180,7 @@ function renderPortfolio() {
     rowsHtml.push(`
       <tr class="${rowCls}">
         <td>
-          ${levelTag(level)} <strong>${unit.name}</strong>
+          ${levelTag(level)} <strong>${unit.name}</strong>${openActionsChipHtml(level, unit.id)}
           <div style="font-size:11px;color:var(--text-soft);font-weight:500;margin-top:2px;">${parentTrail}</div>
         </td>
         ${STAGES.map(st => `<td>${ragCompactBarCellHtml(map[st.id])}</td>`).join('')}
@@ -2092,7 +2201,7 @@ function renderPortfolio() {
         <tr class="row-portfolio">
           <td>
             <button class="toggle-caret" onclick="toggleExpand('${pf.id}')" title="${pfOpen ? 'Collapse' : 'Expand Journey Labs'}">${pfOpen ? '▼' : '▶'}</button>
-            ${levelTag('portfolio')} <strong>${pf.name}</strong>
+            ${levelTag('portfolio')} <strong>${pf.name}</strong>${openActionsChipHtml('portfolio', pf.id)}
             <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${pfLabs.length} Labs)</span>
           </td>
           ${STAGES.map(st => `<td>${ragCompactBarCellHtml(pfMap[st.id])}</td>`).join('')}
@@ -2114,7 +2223,7 @@ function renderPortfolio() {
           <tr class="row-lab">
             <td class="indent-1">
               <button class="toggle-caret" onclick="toggleExpand('${lab.id}')" title="${labOpen ? 'Collapse' : 'Expand Domains'}">${labOpen ? '▼' : '▶'}</button>
-              ${levelTag('lab')} <strong>${lab.name}</strong>
+              ${levelTag('lab')} <strong>${lab.name}</strong>${openActionsChipHtml('lab', lab.id)}
               <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${labDomains.length} Domains)</span>
             </td>
             ${STAGES.map(st => `<td>${ragCompactBarCellHtml(labMap[st.id])}</td>`).join('')}
@@ -2135,7 +2244,7 @@ function renderPortfolio() {
             <tr class="row-domain">
               <td class="indent-2">
                 <button class="toggle-caret" onclick="toggleExpand('${dom.id}')" title="${domOpen ? 'Collapse' : 'Expand Squads'}">${domOpen ? '▼' : '▶'}</button>
-                ${levelTag('domain')} <strong>${dom.name}</strong>
+                ${levelTag('domain')} <strong>${dom.name}</strong>${openActionsChipHtml('domain', dom.id)}
                 <span style="font-size:11px;color:var(--text-soft);font-weight:500;margin-left:6px;">(${domSquads.length} Squads)</span>
               </td>
               ${STAGES.map(st => `<td>${ragCompactBarCellHtml(domMap[st.id])}</td>`).join('')}
@@ -2151,7 +2260,7 @@ function renderPortfolio() {
             const sqMap = computeStageRagMap('squad', sqHc.ratings);
             rowsHtml.push(`
               <tr class="row-squad">
-                <td class="indent-3">${levelTag('squad')} <strong>${sq.name}</strong></td>
+                <td class="indent-3">${levelTag('squad')} <strong>${sq.name}</strong>${openActionsChipHtml('squad', sq.id)}</td>
                 ${STAGES.map(st => `<td>${ragCompactBarCellHtml(sqMap[st.id])}</td>`).join('')}
                 <td>${ragBadgeHtml(evaluateKpiStatus(sqHc.tteDays, labKpi.tte).rag, sqHc.tteDays + 'd')}</td>
                 <td>${ragBadgeHtml(evaluateKpiStatus(sqHc.ttmDays, labKpi.ttm).rag, sqHc.ttmDays + 'd')}</td>
@@ -2490,6 +2599,105 @@ function okrDocLinkHtml(docUrl) {
   return `<a class="doc-link" href="${safeHref}" target="_blank" rel="noopener noreferrer" title="Open measurement methodology & OKR documentation: ${safeHref}">🔗 Methodology Docs</a>`;
 }
 
+function buildKpiAlignmentTreeHtml(allTargets, quarter, isFutureQuarter) {
+  // Collect all KPI nodes for this quarter & scope
+  const nodesById = new Map();
+  const childMap = new Map();
+  const portfolioRoots = [];
+  const orphans = [];
+
+  allTargets.forEach(({ ownerType, owner }) => {
+    const rec = ensureKpiRecord(ownerType, owner.id, quarter);
+    const parentInfo = getParentKpiOptions(ownerType, owner.id, quarter);
+    rec.items.forEach((k, idx) => {
+      const act = isFutureQuarter ? null : getResultKpiActual(ownerType, owner.id, quarter, k);
+      const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateKpiStatus(act, k) : null;
+      const node = { ownerType, owner, rec, idx, k, parentInfo, act, st };
+      nodesById.set(k.id, node);
+    });
+  });
+
+  nodesById.forEach(node => {
+    if (node.ownerType === 'portfolio') {
+      portfolioRoots.push(node);
+    } else if (node.k.parentKpiRef && nodesById.has(node.k.parentKpiRef)) {
+      if (!childMap.has(node.k.parentKpiRef)) childMap.set(node.k.parentKpiRef, []);
+      childMap.get(node.k.parentKpiRef).push(node);
+    } else {
+      orphans.push(node);
+    }
+  });
+
+  function renderTreeBranch(node, depth) {
+    const kids = childMap.get(node.k.id) || [];
+    const indentPx = depth * 26;
+    const statusBadge = isFutureQuarter
+      ? `<span class="badge badge-standard">Planned</span>`
+      : (node.st ? ragBadgeHtml(node.st.rag, `${formatKpiVal(node.act, node.k.unit)} · ${node.st.label}`) : `<span class="badge badge-standard">Unmeasured</span>`);
+    return `
+      <div style="margin-left:${indentPx}px;padding:9px 12px;border:1px solid var(--border);border-left:3px solid ${depth===0?'var(--primary)':depth===1?'var(--violet)':depth===2?'var(--cyan)':'var(--green)'};border-radius:var(--radius);background:${depth===0?'var(--row-pf-bg)':'var(--surface)'};margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            ${depth > 0 ? '<span style="color:var(--text-soft);font-family:var(--mono);font-size:12px;">↳</span>' : ''}
+            ${levelTag(node.ownerType)}
+            <strong>${node.owner.name}</strong>
+            <span class="badge badge-standard" style="font-family:var(--mono);">${node.k.code}</span>
+            <span style="font-size:13px;font-weight:600;">${node.k.name}</span>
+            ${okrDocLinkHtml(node.k.docUrl)}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;">
+            <span style="color:var(--green-text);font-weight:700;">Goal ${node.k.direction==='lower'?'≤':'≥'}${formatKpiVal(node.k.goal, node.k.unit)}</span>
+            <span style="color:var(--amber-text);font-weight:600;">Min ${node.k.direction==='lower'?'≤':'≥'}${formatKpiVal(node.k.minExpected, node.k.unit)}</span>
+            ${statusBadge}
+            ${kids.length ? `<span class="badge badge-custom">↓ ${kids.length} child</span>` : ''}
+          </div>
+        </div>
+      </div>
+      ${kids.map(c => renderTreeBranch(c, depth + 1)).join('')}
+    `;
+  }
+
+  return `
+    ${orphans.length ? `
+      <div class="card" style="margin-bottom:16px;border-left:4px solid var(--amber);background:var(--amber-bg);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <h2 class="card-title" style="margin:0;color:var(--amber-text);">⚠️ Unmapped / Orphan OKRs (${orphans.length})</h2>
+            <p class="card-sub" style="margin:2px 0 0;color:var(--text-muted);">These Journey Lab, Domain, or Squad OKRs have no parent OKR mapping for <strong>${quarter}</strong>. Map them below to complete vertical alignment.</p>
+          </div>
+        </div>
+        <div class="stack" style="gap:7px;">
+          ${orphans.map(o => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                ${levelTag(o.ownerType)} <strong>${o.owner.name}</strong>
+                <span class="badge badge-standard" style="font-family:var(--mono);">${o.k.code}</span>
+                <span style="font-size:12.5px;font-weight:600;">${o.k.name}</span>
+              </div>
+              <select style="font-size:11.5px;padding:4px 7px;max-width:280px;" onchange="updateKpiParentMap('${o.rec.id}', ${o.idx}, this.value)">
+                <option value="">— Map to Parent OKR —</option>
+                ${o.parentInfo.items.map(p => `<option value="${p.id}">↑ ${p.ownerName}: ${p.code} — ${p.name.slice(0, 28)}</option>`).join('')}
+              </select>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--green);"><strong style="color:var(--green-text);">✓ 100% Vertical Alignment:</strong> Every Journey Lab, Domain, and Squad OKR in scope maps cleanly to a parent OKR for ${quarter}.</div>`}
+
+    ${!state.kpiOnlyOrphans ? `
+      <div class="card">
+        <div style="margin-bottom:12px;">
+          <h2 class="card-title" style="margin:0;">🌳 OKR Alignment Cascade — ${quarter}</h2>
+          <p class="card-sub" style="margin:2px 0 0;">Visualizing how Portfolio OKRs cascade down to Journey Labs, Domains, and Squads.</p>
+        </div>
+        ${portfolioRoots.length
+          ? portfolioRoots.map(r => renderTreeBranch(r, 0)).join('')
+          : `<div style="padding:18px;text-align:center;color:var(--text-soft);">No Portfolio-level root OKRs in current scope.</div>`}
+      </div>
+    ` : ''}
+  `;
+}
+
 function renderKpis() {
   const s = state.scope;
   const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter(p => p.id === s.portfolioId);
@@ -2504,37 +2712,69 @@ function renderKpis() {
     ...scopedSqs.map(o => ({ ownerType: 'squad', owner: o }))
   ];
   const visibleTargets = state.kpiLevelFilter === 'all' ? allTargets : allTargets.filter(t => t.ownerType === state.kpiLevelFilter);
+  const isFutureQuarter = QUARTERS.indexOf(state.activeQuarter) > 0;
+
+  // Count orphan (unmapped) non-portfolio OKRs in current scope & quarter
+  const scopedKpiIds = new Set();
+  allTargets.forEach(({ ownerType, owner }) => {
+    ensureKpiRecord(ownerType, owner.id, state.activeQuarter).items.forEach(k => scopedKpiIds.add(k.id));
+  });
+  let orphanCount = 0;
+  allTargets.forEach(({ ownerType, owner }) => {
+    if (ownerType === 'portfolio') return;
+    ensureKpiRecord(ownerType, owner.id, state.activeQuarter).items.forEach(k => {
+      if (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef)) orphanCount++;
+    });
+  });
 
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Quarterly OKRs & Alignment — ${state.activeQuarter}</h1>
-        <p class="page-desc">Set and manage quarterly OKRs for the <strong>current quarter and up to 5 quarters in advance</strong> against every level of the org structure (with <strong>Quarterly Goal</strong> and <strong>Minimum Expected Value</strong>) and map child OKRs back to their <strong>parent level's OKRs</strong>.</p>
+        <h1 class="page-title">Quarterly OKRs & Alignment — ${state.activeQuarter} ${isFutureQuarter ? '<span class="badge badge-custom" style="font-size:11px;vertical-align:middle;">Future Planning</span>' : ''}</h1>
+        <p class="page-desc">Configure quarterly OKR targets and vertical parent alignment for the <strong>current quarter and up to 5 quarters in advance</strong>. To capture KPI actuals and commentary, use <strong>Inspect & Adapt › Results Healthcheck</strong>.</p>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;">
-        <span style="font-size:11.5px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Planning Quarter:</span>
-        <select style="font-weight:700;" onchange="state.activeQuarter=this.value; render();">
-          ${QUARTERS.map((q, idx) => `<option value="${q}" ${q === state.activeQuarter ? 'selected' : ''}>${q}${idx === 0 ? ' (Current)' : ` (+${idx}Q)`}</option>`).join('')}
-        </select>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Planning Quarter:</span>
+          <select style="font-weight:700;" onchange="state.activeQuarter=this.value; render();">
+            ${QUARTERS.map((q, idx) => `<option value="${q}" ${q === state.activeQuarter ? 'selected' : ''}>${q}${idx === 0 ? ' (Current)' : ` (+${idx}Q)`}</option>`).join('')}
+          </select>
+        </div>
+        ${!isFutureQuarter ? `<button class="btn btn-secondary btn-sm" onclick="navigateTo('results_healthcheck')">📊 Capture Actuals →</button>` : ''}
       </div>
     </div>
 
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-      <button class="btn ${state.kpiLevelFilter==='all'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiLevelFilter='all'; render();">All Levels (${allTargets.length})</button>
-      <button class="btn ${state.kpiLevelFilter==='portfolio'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiLevelFilter='portfolio'; render();">${levelTag('portfolio')} (${scopedPfs.length})</button>
-      <button class="btn ${state.kpiLevelFilter==='lab'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiLevelFilter='lab'; render();">${levelTag('lab')} (${scopedLabs.length})</button>
-      <button class="btn ${state.kpiLevelFilter==='domain'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiLevelFilter='domain'; render();">${levelTag('domain')} (${scopedDoms.length})</button>
-      <button class="btn ${state.kpiLevelFilter==='squad'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiLevelFilter='squad'; render();">${levelTag('squad')} (${scopedSqs.length})</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="seg">
+          <button class="${state.kpiViewMode==='table'?'active':''}" onclick="state.kpiViewMode='table'; render();">📋 Team Tables</button>
+          <button class="${state.kpiViewMode==='tree'?'active':''}" onclick="state.kpiViewMode='tree'; render();">🌳 Alignment Tree</button>
+        </div>
+        <button class="btn ${state.kpiOnlyOrphans?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiOnlyOrphans=!state.kpiOnlyOrphans; render();" style="${orphanCount > 0 && !state.kpiOnlyOrphans ? 'border-color:var(--amber);color:var(--amber-text);' : ''}">⚠️ Orphan OKRs (${orphanCount})</button>
+      </div>
+      ${state.kpiViewMode === 'table' ? `
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button class="btn ${state.kpiLevelFilter==='all'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.kpiLevelFilter='all'; render();">All (${allTargets.length})</button>
+          <button class="btn ${state.kpiLevelFilter==='portfolio'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.kpiLevelFilter='portfolio'; render();">${levelTag('portfolio')} (${scopedPfs.length})</button>
+          <button class="btn ${state.kpiLevelFilter==='lab'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.kpiLevelFilter='lab'; render();">${levelTag('lab')} (${scopedLabs.length})</button>
+          <button class="btn ${state.kpiLevelFilter==='domain'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.kpiLevelFilter='domain'; render();">${levelTag('domain')} (${scopedDoms.length})</button>
+          <button class="btn ${state.kpiLevelFilter==='squad'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.kpiLevelFilter='squad'; render();">${levelTag('squad')} (${scopedSqs.length})</button>
+        </div>
+      ` : ''}
     </div>
 
-    <div class="stack">
+    ${state.kpiViewMode === 'tree'
+      ? buildKpiAlignmentTreeHtml(allTargets, state.activeQuarter, isFutureQuarter)
+      : `<div class="stack">
       ${visibleTargets.map(({ ownerType, owner }) => {
         const rec = ensureKpiRecord(ownerType, owner.id, state.activeQuarter);
         const parentInfo = getParentKpiOptions(ownerType, owner.id, state.activeQuarter);
-        const hc = getLatestHealthcheck(ownerType, owner.id);
-        const greenPct = computeStandardRagDist(ownerType, hc.ratings).greenPct;
         const lin = getLineageFor(ownerType, owner);
         const parentTrail = ownerType === 'lab' ? `in ${lin.portfolio?.name}` : ownerType === 'domain' ? `in ${lin.lab?.name}` : ownerType === 'squad' ? `in ${lin.domain?.name}` : 'Top-Level Portfolio';
+        const displayItems = state.kpiOnlyOrphans
+          ? rec.items.map((k, idx) => ({ k, idx })).filter(({ k }) => ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef)))
+          : rec.items.map((k, idx) => ({ k, idx }));
+        if (state.kpiOnlyOrphans && !displayItems.length) return '';
 
         return `
           <div class="card">
@@ -2548,7 +2788,7 @@ function renderKpis() {
               <button class="btn btn-primary btn-xs" onclick="openAddKpiDrawer('${ownerType}','${owner.id}')">+ Add OKR to ${owner.name}</button>
             </div>
 
-            ${rec.items.length ? `
+            ${displayItems.length ? `
               <table class="data-table">
                 <thead>
                   <tr>
@@ -2556,21 +2796,23 @@ function renderKpis() {
                     ${ownerType !== 'portfolio' ? '<th>Maps to Parent OKR</th>' : '<th>Child Alignment</th>'}
                     <th>Goal (Aspirational)</th>
                     <th>Min Expected</th>
-                    <th>Actual</th>
+                    <th>${isFutureQuarter ? 'Quarter Status' : 'Current Actual'}</th>
                     <th>Status</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${rec.items.map((k, idx) => {
-                    const isAuto = k.code === 'TTM' || k.code === 'TTE' || k.code === 'Q-GREEN';
-                    const act = k.code === 'TTM' ? hc.ttmDays : k.code === 'TTE' ? hc.tteDays : k.code === 'Q-GREEN' ? greenPct : (k.actual ?? null);
-                    const st = act !== null && act !== '' ? evaluateKpiStatus(act, k) : null;
+                  ${displayItems.map(({ k, idx }) => {
+                    const isAuto = isAutoDerivedKpiCode(k.code);
+                    const act = isFutureQuarter ? null : getResultKpiActual(ownerType, owner.id, state.activeQuarter, k);
+                    const isOverride = !isFutureQuarter && isManualOverrideOnAutoKpi(ownerType, owner.id, state.activeQuarter, k);
+                    const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateKpiStatus(act, k) : null;
                     const alignedChildren = getAlignedChildrenForKpi(k.id, state.activeQuarter);
+                    const isOrphan = ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef));
                     return `
                       <tr>
                         <td>
-                          <div style="font-weight:700;">${k.name} ${k.builtIn ? '<span class="badge badge-approved" style="font-size:9.5px;margin-left:4px;">Required</span>' : ''}</div>
+                          <div style="font-weight:700;">${k.name} ${k.builtIn ? '<span class="badge badge-approved" style="font-size:9.5px;margin-left:4px;">Required</span>' : ''} ${isOrphan ? '<span class="badge rag-amber" style="font-size:9.5px;margin-left:4px;">Unmapped</span>' : ''}</div>
                           <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;">
                             <span>${k.code} · ${k.direction === 'lower' ? '↓ Lower is better' : '↑ Higher is better'}</span>
                             ${alignedChildren.length && ownerType !== 'portfolio' ? `<span>· <span style="color:var(--primary);font-weight:700;">↓ ${alignedChildren.length} child OKR${alignedChildren.length===1?'':'s'} mapped</span></span>` : ''}
@@ -2579,7 +2821,7 @@ function renderKpis() {
                         </td>
                         <td>
                           ${ownerType !== 'portfolio' ? `
-                            <select style="font-size:11.5px;padding:4px 7px;max-width:240px;" onchange="updateKpiParentMap('${rec.id}', ${idx}, this.value)">
+                            <select style="font-size:11.5px;padding:4px 7px;max-width:240px;${isOrphan ? 'border-color:var(--amber);' : ''}" onchange="updateKpiParentMap('${rec.id}', ${idx}, this.value)">
                               <option value="">— Unmapped —</option>
                               ${parentInfo.items.map(p => `<option value="${p.id}" ${k.parentKpiRef === p.id ? 'selected' : ''}>↑ ${p.ownerName}: ${p.code} — ${p.name.slice(0, 26)}</option>`).join('')}
                             </select>
@@ -2589,12 +2831,14 @@ function renderKpis() {
                         </td>
                         <td><input type="number" step="0.5" style="width:76px;font-weight:700;color:var(--green-text);" value="${k.goal}" onchange="updateKpiValue('${rec.id}',${idx},'goal',this.value)" /> <span style="font-size:11.5px;color:var(--text-soft);">${k.unit}</span></td>
                         <td><input type="number" step="0.5" style="width:76px;font-weight:700;color:var(--amber-text);" value="${k.minExpected}" onchange="updateKpiValue('${rec.id}',${idx},'minExpected',this.value)" /> <span style="font-size:11.5px;color:var(--text-soft);">${k.unit}</span></td>
-                        <td>
-                          ${isAuto
-                            ? `<strong>${act}${k.unit==='days'?'d':k.unit}</strong>`
-                            : `<input type="number" step="0.1" style="width:74px;font-weight:700;" value="${act ?? ''}" placeholder="—" onchange="updateKpiValue('${rec.id}',${idx},'actual',this.value)" /> <span style="font-size:11.5px;color:var(--text-soft);">${k.unit}</span>`}
+                        <td style="white-space:nowrap;">
+                          ${isFutureQuarter
+                            ? `<span style="color:var(--text-soft);font-size:12px;">—</span>`
+                            : (act !== null && act !== ''
+                                ? `<strong>${formatKpiVal(act, k.unit)}</strong> ${isAuto ? (isOverride ? '<span class="badge rag-amber" style="font-size:9px;margin-left:3px;" title="Manually overridden in Results Healthcheck">✎ Override</span>' : '<span class="badge badge-standard" style="font-size:9px;margin-left:3px;" title="Auto-derived from live telemetry">⚡ Live</span>') : ''}`
+                                : `<span style="color:var(--text-soft);font-size:12px;">—</span>`)}
                         </td>
-                        <td>${st ? ragBadgeHtml(st.rag, st.label) : '<span class="badge badge-standard">Unmeasured</span>'}</td>
+                        <td>${isFutureQuarter ? '<span class="badge badge-standard">Planned</span>' : (st ? ragBadgeHtml(st.rag, st.label) : '<span class="badge badge-standard">Unmeasured</span>')}</td>
                         <td style="white-space:nowrap;">
                           <button class="btn btn-ghost btn-xs" title="${k.docUrl ? 'Edit methodology documentation link' : 'Add methodology documentation link'}" onclick="openEditKpiDocDrawer('${rec.id}', ${idx})">${k.docUrl ? '🔗✎' : '+ 🔗'}</button>
                           ${!k.builtIn ? `<button class="btn btn-ghost btn-xs" title="Remove OKR" onclick="deleteKpiItem('${rec.id}',${idx})">✕</button>` : ''}
@@ -2607,8 +2851,8 @@ function renderKpis() {
             ` : `<div style="padding:16px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:8px;font-size:12.5px;">No additional ${LEVEL_INFO[ownerType].label} OKRs added for ${state.activeQuarter} yet (inherits parent TTM/TTE targets). Click <strong>+ Add OKR</strong> to add one and map it to a parent OKR.</div>`}
           </div>
         `;
-      }).join('')}
-    </div>
+      }).join('') || `<div class="card" style="text-align:center;padding:24px;color:var(--green-text);font-weight:600;">✓ All non-Portfolio OKRs in scope are mapped to a parent OKR for ${state.activeQuarter}!</div>`}
+    </div>`}
   `;
 }
 
@@ -2846,6 +3090,16 @@ function renderConfigWaysOfWorking() {
       </div>
       <span class="version-chip">🏷️ Active: ${unit.activeVersionName || 'Baseline'}</span>
     </div>
+    ${state.pendingLessonBanner ? `
+      <div class="card" style="margin-bottom:14px;border-left:4px solid var(--violet);background:var(--violet-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="font-size:12.5px;">
+          <strong style="color:var(--violet);">💡 Delivery Lesson Context (${state.pendingLessonBanner.key}):</strong>
+          <span>${state.pendingLessonBanner.recommendation}</span>
+          <span style="color:var(--text-muted);"> — click any stage's <strong>Edit Procedure</strong> button below to publish a Named Ways of Working Version.</span>
+        </div>
+        <button class="btn btn-ghost btn-xs" onclick="state.pendingLessonBanner=null; render();">✕ Dismiss</button>
+      </div>
+    ` : ''}
     <div style="margin-bottom:18px;">${buildRaciGridHtml(level, unit, true)}</div>
     <div class="card">
       <h2 class="card-title">High-Level Stage Goals — ${LEVEL_INFO[level].label} Level</h2>
@@ -3217,6 +3471,11 @@ function resolveTrendsData() {
 
   const targetIds = new Set(targetUnits.map(u => u.id));
   const isAggregated = targetUnits.length > 1;
+  const stageFilter = state.trendsStageFilter || 'all';
+  const stageObj = stageFilter === 'all' ? null : STAGES.find(st => st.id === stageFilter);
+  const distForRatings = (ratings) => stageObj
+    ? computeStageRagMap(ragLevel, ratings)[stageObj.id]
+    : computeStandardRagDist(ragLevel, ratings);
   let series = [];
 
   if (!isAggregated && targetUnits.length === 1) {
@@ -3226,7 +3485,7 @@ function resolveTrendsData() {
       recordedAt: h.recordedAt,
       periodLabel: h.recordedAt.slice(0, 7),
       label: h.label,
-      dist: computeStandardRagDist(ragLevel, h.ratings),
+      dist: distForRatings(h.ratings),
       tteDays: h.tteDays,
       ttmDays: h.ttmDays,
       teamCount: 1,
@@ -3250,7 +3509,7 @@ function resolveTrendsData() {
         // Use latest healthcheck on or before this month so multi-team denominator stays consistent
         const match = [...hcs].reverse().find(h => h.recordedAt.slice(0, 7) <= ym);
         if (match) {
-          const d = computeStandardRagDist(ragLevel, match.ratings);
+          const d = distForRatings(match.ratings);
           g += d.green; a += d.amber; r += d.red;
           tteSum += match.tteDays || 0; ttmSum += match.ttmDays || 0;
           cnt++;
@@ -3277,6 +3536,8 @@ function resolveTrendsData() {
   const resolvedItems = state.workItems
     .filter(w => w.level === ragLevel && targetIds.has(w.unitId) && w.resolutionDate)
     .sort((a, b) => a.resolutionDate.localeCompare(b.resolutionDate));
+  const scopedActions = state.improvementActions
+    .filter(a => a.level === ragLevel && targetIds.has(a.unitId) && (!stageObj || a.stageId === stageObj.id));
 
   const kpiAnchorLevel = scopeUnit ? scopeLevel : ragLevel;
   const kpiAnchorUnitId = scopeUnit ? scopeUnit.id : (targetUnits[0]?.id || state.portfolios[0].id);
@@ -3286,6 +3547,7 @@ function resolveTrendsData() {
   return {
     scopeLevel, scopeUnit, scopeName,
     ragLevel, allowedRagLevels, targetUnits, isAggregated,
+    stageFilter, stageObj, scopedActions,
     series, versions, resolvedItems, kpi
   };
 }
@@ -3449,7 +3711,7 @@ function buildTrendsScopeBarInnerHtml() {
 
 function renderTrends() {
   const td = resolveTrendsData();
-  const { scopeLevel, scopeName, ragLevel, targetUnits, isAggregated, series, versions, resolvedItems, kpi } = td;
+  const { scopeLevel, scopeName, ragLevel, targetUnits, isAggregated, stageFilter, stageObj, scopedActions, series, versions, resolvedItems, kpi } = td;
   const latestPt = series.length ? series[series.length - 1] : null;
   const firstPt = series.length > 1 ? series[0] : null;
   const dLatest = latestPt ? latestPt.dist : computeRagDistFromCounts(0, 0, 0);
@@ -3457,20 +3719,22 @@ function renderTrends() {
   const greenShift = dFirst ? (dLatest.greenPct - dFirst.greenPct) : null;
   const redShift = dFirst ? (dLatest.red - dFirst.red) : null;
   const ragLevelLabel = LEVEL_INFO[ragLevel].label;
+  const stageTitleTag = stageObj ? ` · ${stageObj.code} Stage` : '';
+  const openActionsCount = scopedActions.filter(a => a.status !== 'done').length;
 
   return `
     <div class="page-header">
       <div>
         <h1 class="page-title">Ways of Working Improvement — ${scopeName} ${scopeLevel !== 'all' ? levelTag(scopeLevel) : '<span class="badge badge-standard">Enterprise</span>'}</h1>
-        <p class="page-desc">Tracks improvement in <strong>${ragLevelLabel}-level Ways of Working checks</strong> over time ${isAggregated ? `(aggregating <strong>${targetUnits.length} ${ragLevelLabel}s</strong> inside ${scopeName})` : `for <strong>${targetUnits[0]?.name || scopeName}</strong>`} — select a <strong>Portfolio</strong> or <strong>Journey Lab</strong> in the scope bar below, then choose whether to view <strong>Journey Lab Level</strong> or <strong>Domain Level</strong> RAGs.</p>
+        <p class="page-desc">Tracks improvement in <strong>${ragLevelLabel}-level Ways of Working checks${stageTitleTag}</strong> over time ${isAggregated ? `(aggregating <strong>${targetUnits.length} ${ragLevelLabel}s</strong> inside ${scopeName})` : `for <strong>${targetUnits[0]?.name || scopeName}</strong>`} — select a <strong>Portfolio</strong> or <strong>Journey Lab</strong> in the scope bar below, choose <strong>Journey Lab Level</strong> or <strong>Domain Level</strong> RAGs, and optionally filter by PDLC Stage.</p>
       </div>
     </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Latest ${ragLevelLabel} RAG (${isAggregated ? targetUnits.length + ' ' + ragLevelLabel + 's' : targetUnits[0]?.name || '—'})</div>
+        <div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div>
         <div style="margin:8px 0 6px;">${ragDistLozengesHtml(dLatest)}</div>
-        <div class="kpi-meta">${dLatest.green} Green · ${dLatest.amber} Amber · ${dLatest.red} Red (${dLatest.total} checks)</div>
+        <div class="kpi-meta">${dLatest.green} Green · ${dLatest.amber} Amber · ${dLatest.red} Red (${dLatest.total} checks${isAggregated ? ' across ' + targetUnits.length + ' ' + ragLevelLabel + 's' : ''})</div>
       </div>
       <div class="kpi-card"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div><div class="kpi-value">${latestPt ? latestPt.ttmDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</div><div class="kpi-meta">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</div></div>
       <div class="kpi-card"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div><div class="kpi-value">${latestPt ? latestPt.tteDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</div><div class="kpi-meta">Goal ≤${kpi.tte.goal}d · Min ≤${kpi.tte.minExpected}d</div></div>
@@ -3483,13 +3747,19 @@ function renderTrends() {
 
     <div class="card" style="margin-bottom:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-        <h2 class="card-title" style="margin:0;">${ragLevelLabel}-Level RAG % Improvement Over Time + TTM / TTE & Milestones</h2>
+        <h2 class="card-title" style="margin:0;">${ragLevelLabel}-Level RAG % Improvement Over Time${stageTitleTag} + TTM / TTE & Milestones</h2>
         <div style="display:flex;gap:14px;font-size:12px;font-weight:600;flex-wrap:wrap;">
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.ttm?'checked':''} onchange="state.chartToggles.ttm=this.checked; render();"> <span style="color:var(--primary);font-weight:700;">TTM & Targets</span></label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.tte?'checked':''} onchange="state.chartToggles.tte=this.checked; render();"> <span style="color:var(--cyan);font-weight:700;">TTE & Targets</span></label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.versions?'checked':''} onchange="state.chartToggles.versions=this.checked; render();"> <span style="color:var(--violet);font-weight:700;">WoW Versions</span></label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.resolvedItems?'checked':''} onchange="state.chartToggles.resolvedItems=this.checked; render();"> <span>Resolved ${LEVEL_INFO[ragLevel].jiraType}s (${resolvedItems.length})</span></label>
         </div>
+      </div>
+      <!-- STAGE DRILLDOWN FILTER -->
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding:7px 10px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius);">
+        <span style="font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-right:2px;">Filter by PDLC Stage:</span>
+        <button class="btn ${stageFilter==='all'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.trendsStageFilter='all'; render();">All 7 Stages</button>
+        ${STAGES.map(st => `<button class="btn ${stageFilter===st.id?'btn-primary':'btn-secondary'} btn-xs" onclick="state.trendsStageFilter='${st.id}'; render();">${st.code}</button>`).join('')}
       </div>
       <div class="chart-wrap">${buildTrendChartSvg(td)}</div>
 
@@ -3532,8 +3802,37 @@ function renderTrends() {
       ` : ''}
     </div>
 
+    <!-- ACTIVE IMPROVEMENT ACTIONS (CLOSES INSPECT -> ADAPT VISIBILITY) -->
+    <div class="card" style="margin-bottom:16px;border-left:4px solid var(--violet);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <h3 class="card-title" style="margin:0;">🎯 Active Improvement Actions (${openActionsCount} Open${stageObj ? ' · ' + stageObj.code : ''})</h3>
+          <p class="card-sub" style="margin:2px 0 0;">Actions captured during Ways of Working Healthchecks or promoted from Delivery Lessons for the scoped <strong>${ragLevelLabel}</strong> unit${targetUnits.length === 1 ? '' : 's'}.</p>
+        </div>
+        <span class="badge badge-custom">${scopedActions.length} total logged</span>
+      </div>
+      ${scopedActions.length ? `
+        <div class="stack" style="gap:6px;">
+          ${scopedActions.map(a => {
+            const u = getUnitsForLevel(a.level).find(x => x.id === a.unitId);
+            const overdue = isImprovementActionOverdue(a);
+            return `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid ${overdue ? 'var(--red)' : 'var(--border)'};border-radius:var(--radius);background:var(--bg-canvas);cursor:pointer;flex-wrap:wrap;">
+              <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;${a.status==='done'?'text-decoration:line-through;opacity:0.65;':''}">
+                <input type="checkbox" ${a.status==='done'?'checked':''} onchange="toggleExistingImprovementAction('${a.id}', this.checked)" />
+                <span class="badge badge-standard">${a.stageId.toUpperCase().replace('_',' ')}</span>
+                ${isAggregated && u ? `<strong style="font-size:12px;color:var(--primary);">${u.name}:</strong>` : ''}
+                <strong style="font-size:12.5px;">${a.text}</strong>
+                ${a.sourceWorkItemKey ? `<span class="badge badge-custom" style="font-size:9.5px;">From ${a.sourceWorkItemKey}</span>` : ''}
+              </span>
+              <span style="font-size:11.5px;color:var(--text-soft);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span> ${a.status==='done' ? ragBadgeHtml('green','Done') : overdue ? ragBadgeHtml('red','Overdue') : ragBadgeHtml('amber','Open')}</span>
+            </label>`;
+          }).join('')}
+        </div>
+      ` : `<div style="font-size:12.5px;color:var(--text-soft);padding:6px 0;">No improvement actions logged for this ${ragLevelLabel}${stageObj ? ' in ' + stageObj.code : ''} yet. Log actions during a <strong>Ways of Working Healthcheck</strong> or promote a Delivery Lesson.</div>`}
+    </div>
+
     <div class="card">
-      <h3 class="card-title">Recorded ${ragLevelLabel} Healthchecks Over Time</h3>
+      <h3 class="card-title">Recorded ${ragLevelLabel} Healthchecks Over Time${stageTitleTag}</h3>
       <p class="card-sub">${isAggregated ? `Monthly aggregated ${ragLevelLabel}-level standard check counts & percentages across <strong>${targetUnits.map(u => u.name).join(', ')}</strong>.` : `Standard check RAG counts & percentages, flow timings, and active Ways of Working version at each check-in.`}</p>
       <table class="data-table">
         <thead><tr><th>${isAggregated ? 'Period' : 'Date'}</th><th>${isAggregated ? 'Aggregated Check-ins' : 'Healthcheck'}</th><th>RAG Distribution</th><th>${isAggregated ? 'Avg TTE' : 'TTE'}</th><th>${isAggregated ? 'Avg TTM' : 'TTM'}</th><th>${isAggregated ? 'Teams Included' : 'Active WoW Version'}</th></tr></thead>
@@ -3895,11 +4194,39 @@ function childLevelPlural(level) {
   return '';
 }
 
+function matchesDeliveryReviewFilter(w, filter) {
+  if (!filter || filter === 'all') return true;
+  if (filter === 'in_flight') return !w.resolutionDate;
+  if (filter === 'at_risk') {
+    const isOverdue = !w.resolutionDate && w.dueDate && w.dueDate < '2026-11-19';
+    const isLate = w.resolutionDate && w.dueDate && w.resolutionDate > w.dueDate;
+    return isOverdue || isLate || w.outcomeRating === 'missed' || w.outcomeRating === 'partial';
+  }
+  if (filter === 'missing_outcome') return !w.outcome || !w.outcome.trim();
+  return true;
+}
+
 function buildDeliveryHierarchyRows(mode) {
   // Exact Delivery Hierarchy: Portfolio -> Portfolio Epics -> Business Epics -> Capabilities -> Features
   const ds = state.deliveryScope;
   const scopedSet = getScopedDeliveryWorkItemSet();
-  const visibleItems = state.workItems.filter(w => scopedSet.has(w.id));
+  const rawScopedItems = state.workItems.filter(w => scopedSet.has(w.id));
+  const activeFilter = mode === 'review' ? (state.deliveryReviewFilter || 'all') : 'all';
+  let visibleItems = rawScopedItems;
+  if (activeFilter !== 'all') {
+    const rawById = new Map(rawScopedItems.map(w => [w.id, w]));
+    const keepIds = new Set();
+    rawScopedItems.forEach(w => {
+      if (matchesDeliveryReviewFilter(w, activeFilter)) {
+        let cur = w;
+        while (cur) {
+          keepIds.add(cur.id);
+          cur = cur.parentWorkItemId ? rawById.get(cur.parentWorkItemId) : null;
+        }
+      }
+    });
+    visibleItems = rawScopedItems.filter(w => keepIds.has(w.id));
+  }
   const byId = new Map(visibleItems.map(w => [w.id, w]));
   const childrenMap = new Map();
   visibleItems.forEach(w => {
@@ -3909,8 +4236,8 @@ function buildDeliveryHierarchyRows(mode) {
     }
   });
 
-  // Auto-expand depth when user narrows Delivery Scope (collapsed at Portfolio root in Display All!)
-  const autoExpandDepth = ds.featureId !== 'all' ? 4 : ds.capabilityId !== 'all' ? 4 : ds.businessEpicId !== 'all' ? 3 : ds.portfolioEpicId !== 'all' ? 2 : ds.portfolioId !== 'all' ? 1 : 0;
+  // Auto-expand depth when user narrows Delivery Scope or applies a quick status filter
+  const autoExpandDepth = activeFilter !== 'all' ? 4 : ds.featureId !== 'all' ? 4 : ds.capabilityId !== 'all' ? 4 : ds.businessEpicId !== 'all' ? 3 : ds.portfolioEpicId !== 'all' ? 2 : ds.portfolioId !== 'all' ? 1 : 0;
   const visiblePortfolios = ds.portfolioId === 'all' ? state.portfolios : state.portfolios.filter(p => p.id === ds.portfolioId);
   const rowsHtml = [];
 
@@ -4421,7 +4748,7 @@ function renderWorkItemCheckRunner(item) {
           </select>
         </div>
         <div class="form-field" style="margin:0;"><label>Primary OKR (${unit?.name || 'Owning Team'})</label>
-          <select onchange="state.draftWiCheck.primaryKpiId=this.value">
+          <select onchange="state.draftWiCheck.primaryKpiId=this.value; state.draftWiCheck.secondaryKpiIds=(state.draftWiCheck.secondaryKpiIds||[]).filter(id=>id!==this.value); render();">
             <option value="">— Select Team Primary OKR —</option>
             ${teamOkrs.map(k => `<option value="${k.id}" ${d.primaryKpiId===k.id?'selected':''}>${k.code} · ${k.name}</option>`).join('')}
           </select>
@@ -4451,7 +4778,10 @@ function renderWorkItemCheckRunner(item) {
       <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Only OKRs defined against <strong>${unit?.name}</strong> (${LEVEL_INFO[item.level].label}) are eligible for this deliverable.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${teamOkrs.length
-          ? teamOkrs.map(k => `<label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;cursor:pointer;background:var(--bg-canvas);"><input type="checkbox" ${(d.secondaryKpiIds||[]).includes(k.id)?'checked':''} onchange="toggleDraftSecondaryKpi('${k.id}', this.checked)" /><strong>${k.code}</strong> <span style="color:var(--text-soft);">${k.name}</span></label>`).join('')
+          ? teamOkrs.map(k => {
+              const isPrim = d.primaryKpiId === k.id;
+              return `<label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;cursor:${isPrim?'not-allowed':'pointer'};background:var(--bg-canvas);${isPrim?'opacity:0.5;':''}" title="${isPrim ? 'Already selected as Primary OKR' : ''}"><input type="checkbox" ${!isPrim && (d.secondaryKpiIds||[]).includes(k.id)?'checked':''} ${isPrim?'disabled':''} onchange="toggleDraftSecondaryKpi('${k.id}', this.checked)" /><strong>${k.code}</strong> <span style="color:var(--text-soft);">${k.name}${isPrim?' (Primary)':''}</span></label>`;
+            }).join('')
           : `<span style="font-size:12px;color:var(--text-soft);">No OKRs configured for ${unit?.name} yet — add them under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</span>`}
       </div>
     </div>
@@ -4547,8 +4877,24 @@ function renderWorkItems() {
     </div>
   `;
 
+  const scopedSet = getScopedDeliveryWorkItemSet();
+  const rawScopedItems = state.workItems.filter(w => scopedSet.has(w.id));
+  const inFlightCnt = rawScopedItems.filter(w => matchesDeliveryReviewFilter(w, 'in_flight')).length;
+  const atRiskCnt = rawScopedItems.filter(w => matchesDeliveryReviewFilter(w, 'at_risk')).length;
+  const missingOutCnt = rawScopedItems.filter(w => matchesDeliveryReviewFilter(w, 'missing_outcome')).length;
+  const f = state.deliveryReviewFilter || 'all';
+  const filterBarHtml = `
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+      <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-right:2px;">Quick Filter:</span>
+      <button class="btn ${f==='all'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.deliveryReviewFilter='all'; render();">All (${rawScopedItems.length})</button>
+      <button class="btn ${f==='in_flight'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.deliveryReviewFilter='in_flight'; render();">⏳ In Flight (${inFlightCnt})</button>
+      <button class="btn ${f==='at_risk'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.deliveryReviewFilter='at_risk'; render();" style="${atRiskCnt > 0 && f !== 'at_risk' ? 'border-color:var(--amber);color:var(--amber-text);' : ''}">⚠️ At Risk / Late (${atRiskCnt})</button>
+      <button class="btn ${f==='missing_outcome'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.deliveryReviewFilter='missing_outcome'; render();">📝 Missing Outcome (${missingOutCnt})</button>
+    </div>
+  `;
+
   if (!item) {
-    return `${headerHtml}<div class="card" style="text-align:center;padding:34px;color:var(--text-soft);">No delivered items match the current scope.</div>`;
+    return `${headerHtml}${filterBarHtml}<div class="card" style="text-align:center;padding:34px;color:var(--text-soft);">No delivered items match the current scope and filter.</div>`;
   }
 
   const unit = getUnitsForLevel(item.level).find(u => u.id === item.unitId);
@@ -4562,6 +4908,7 @@ function renderWorkItems() {
 
   return `
     ${headerHtml}
+    ${filterBarHtml}
 
     <!-- HIERARCHICAL DELIVERY TREE (MATCHES DELIVERY ROLLUP!) -->
     <div class="card" style="overflow-x:auto;margin-bottom:18px;">
@@ -4647,7 +4994,7 @@ function renderWorkItems() {
               const sInfo = wiSmap[st.id];
               return `<div class="pipe-stage" style="border-top:3px solid ${reached ? (st.id==='ideate'?'var(--cyan)':inTtm?'var(--primary)':'var(--border-strong)') : 'var(--border)'};${reached ? '' : 'opacity:0.55;border-style:dashed;'}">
                 <div style="font-size:11px;font-weight:800;">${st.code}</div>
-                <div style="margin:6px 0;">${reached ? ragStageCellHtml(sInfo, true) : '<span class="badge badge-standard">🔒 Upcoming</span>'}</div>
+                <div style="margin:6px 0;">${reached ? ragCompactBarCellHtml(sInfo) : '<span class="badge badge-standard">🔒 Upcoming</span>'}</div>
                 <div style="font-size:12px;font-weight:700;">${reached ? (item.durations[st.id] + 'd') : '—'}</div>
               </div>`;
             }).join('');
@@ -4662,7 +5009,15 @@ function renderWorkItems() {
           <div class="sop-box" style="background:var(--violet-soft);border-color:var(--violet-bold);">
             <h4 style="color:var(--violet);">Lessons Learnt</h4>
             <p style="margin:0;font-size:13px;line-height:1.5;">${item.lessons || '<em>No lessons captured yet.</em>'}</p>
-            ${item.recommendedApproachChange ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--violet-bold);font-size:12px;color:var(--violet);"><strong>Recommended Approach Update:</strong> ${item.recommendedApproachChange}</div>` : ''}
+            ${item.recommendedApproachChange ? `
+              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--violet-bold);font-size:12px;color:var(--violet);">
+                <div><strong>Recommended Approach Update:</strong> ${item.recommendedApproachChange}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+                  <button class="btn btn-secondary btn-xs" onclick="promoteLessonToAction('${item.id}')">🎯 Create Improvement Action</button>
+                  <button class="btn btn-secondary btn-xs" onclick="openLessonInConfigWow('${item.id}')">🛠️ Update Ways of Working ↗</button>
+                </div>
+              </div>
+            ` : ''}
           </div>
         </div>
 
@@ -4742,17 +5097,41 @@ function renderRunDeliveryReview() {
 
 
 // ==================== INSPECT & ADAPT: RESULTS HEALTHCHECK (CURRENT + LAST 3 QUARTERS) ====================
+function isAutoDerivedKpiCode(code) {
+  return code === 'TTM' || code === 'TTE' || code === 'Q-GREEN';
+}
+function getLiveAutoMetricValue(ownerType, ownerId, quarter, kItem) {
+  const isCurrentQ = quarter === RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1];
+  if (!isCurrentQ || !isAutoDerivedKpiCode(kItem.code)) return null;
+  const hc = getLatestHealthcheck(ownerType, ownerId);
+  if (kItem.code === 'TTM') return hc.ttmDays;
+  if (kItem.code === 'TTE') return hc.tteDays;
+  if (kItem.code === 'Q-GREEN') return computeStandardRagDist(ownerType, hc.ratings).greenPct;
+  return null;
+}
+function isManualOverrideOnAutoKpi(ownerType, ownerId, quarter, kItem) {
+  const liveVal = getLiveAutoMetricValue(ownerType, ownerId, quarter, kItem);
+  if (liveVal === null) return false;
+  return kItem.actual !== undefined && kItem.actual !== null && kItem.actual !== '' && Number(kItem.actual) !== Number(liveVal);
+}
 function getResultKpiActual(ownerType, ownerId, quarter, kItem) {
   if (kItem.actual !== undefined && kItem.actual !== null && kItem.actual !== '') return kItem.actual;
-  // For current quarter built-ins (TTM/TTE/Q-GREEN), default to live healthcheck metric unless overridden
-  const isCurrentQ = quarter === RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1];
-  if (isCurrentQ && (kItem.code === 'TTM' || kItem.code === 'TTE' || kItem.code === 'Q-GREEN')) {
-    const hc = getLatestHealthcheck(ownerType, ownerId);
-    if (kItem.code === 'TTM') return hc.ttmDays;
-    if (kItem.code === 'TTE') return hc.tteDays;
-    if (kItem.code === 'Q-GREEN') return computeStandardRagDist(ownerType, hc.ratings).greenPct;
-  }
-  return null;
+  return getLiveAutoMetricValue(ownerType, ownerId, quarter, kItem);
+}
+function resetResultKpiToLive(recId, idx) {
+  const rec = state.quarterlyKpis.find(k => k.id === recId);
+  if (!rec || !rec.items[idx]) return;
+  rec.items[idx].actual = null;
+  render();
+  showToast(`Restored ${rec.items[idx].code} to live auto-derived metric.`);
+}
+function toggleResultsCardCollapse(key) {
+  state.resultsCollapsedCards[key] = !state.resultsCollapsedCards[key];
+  render();
+}
+function setAllResultsCardsCollapsed(collapsed, keys) {
+  keys.forEach(k => { state.resultsCollapsedCards[k] = collapsed; });
+  render();
 }
 
 function getQuarterAttainmentStats(targets, quarter) {
@@ -4792,7 +5171,24 @@ function updateResultKpiNote(recId, idx, val) {
 }
 
 function saveResultsSnapshot() {
-  showToast(`Saved Results Healthcheck KPI actuals for ${state.resultsQuarter}!`);
+  const q = state.resultsQuarter;
+  const s = state.scope;
+  const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter(p => p.id === s.portfolioId);
+  const scopedLabs = s.labId !== 'all' ? state.journeyLabs.filter(l => l.id === s.labId) : getLabsForPortfolio(s.portfolioId);
+  const scopedDoms = s.domainId !== 'all' ? state.domains.filter(d => d.id === s.domainId) : getDomainsForScope(s.portfolioId, s.labId);
+  const scopedSqs = s.squadId !== 'all' ? state.squads.filter(sq => sq.id === s.squadId) : getSquadsForScope(s.portfolioId, s.labId, s.domainId);
+  const targets = [
+    ...scopedPfs.map(o => ({ ownerType: 'portfolio', owner: o })),
+    ...scopedLabs.map(o => ({ ownerType: 'lab', owner: o })),
+    ...scopedDoms.map(o => ({ ownerType: 'domain', owner: o })),
+    ...scopedSqs.map(o => ({ ownerType: 'squad', owner: o }))
+  ];
+  const st = getQuarterAttainmentStats(targets, q);
+  const now = new Date();
+  const stamp = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 5)}`;
+  state.resultsSnapshots.unshift({ id: 'snap_' + Date.now(), quarter: q, savedAt: stamp, green: st.green, amber: st.amber, red: st.red, measured: st.measured, total: st.total });
+  render();
+  showToast(`Saved ${q} Results Snapshot (${st.green} Goals Met · ${st.amber} Min Met · ${st.red} Below Min).`);
 }
 
 function renderResultsHealthcheck() {
@@ -4818,16 +5214,28 @@ function renderResultsHealthcheck() {
   const prevStats = prevQ ? getQuarterAttainmentStats(visibleTargets, prevQ) : null;
   const deltaGoals = prevStats ? (stats.green - prevStats.green) : null;
   const deltaBelowMin = prevStats ? (stats.red - prevStats.red) : null;
+  let autoLiveCount = 0, overrideCount = 0;
+  visibleTargets.forEach(({ ownerType, owner }) => {
+    const rec = ensureKpiRecord(ownerType, owner.id, q);
+    rec.items.forEach(k => {
+      if (getLiveAutoMetricValue(ownerType, owner.id, q, k) !== null) {
+        if (isManualOverrideOnAutoKpi(ownerType, owner.id, q, k)) overrideCount++;
+        else autoLiveCount++;
+      }
+    });
+  });
+  const latestSnap = state.resultsSnapshots.find(sn => sn.quarter === q) || null;
+  const visibleCardKeys = visibleTargets.map(t => `${t.ownerType}:${t.owner.id}`);
 
   return `
     <div class="page-header">
       <div>
         <h1 class="page-title">Results Healthcheck — ${q}</h1>
-        <p class="page-desc">Capture and review current <strong>KPI values against team OKRs</strong> to track counts of <strong>Goals Met / Exceeded</strong>, <strong>Minimums Met</strong>, and <strong>Below Minimum</strong> across the org structure. You can inspect and edit results for the <strong>current quarter and the last 3 quarters</strong>.</p>
+        <p class="page-desc">Capture and review <strong>KPI actuals against team OKRs</strong> across the <strong>current quarter and previous 3 quarters</strong>. System-derived flow metrics (<code>TTM</code>, <code>TTE</code>, <code>Q-GREEN</code>) show <strong>⚡ Live</strong> unless explicitly overridden.</p>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;">
-          <span style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Results Quarter:</span>
+          <span style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Quarter:</span>
           <select style="font-weight:700;" onchange="state.resultsQuarter=this.value; render();">
             ${RESULTS_QUARTERS.map((rq, idx) => {
               const offset = idx - (RESULTS_QUARTERS.length - 1);
@@ -4836,7 +5244,7 @@ function renderResultsHealthcheck() {
             }).join('')}
           </select>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="saveResultsSnapshot()">💾 Save Results Snapshot</button>
+        <button class="btn btn-primary btn-sm" onclick="saveResultsSnapshot()">💾 Save Snapshot</button>
       </div>
     </div>
 
@@ -4858,20 +5266,27 @@ function renderResultsHealthcheck() {
         <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.green} → ${stats.green} · Below Min: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Editable History Window</div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 5px;">
-          ${RESULTS_QUARTERS.map((rq, idx) => `<button class="btn ${rq===q ? 'btn-primary' : 'btn-secondary'} btn-xs" onclick="state.resultsQuarter='${rq}'; render();">${rq}</button>`).join('')}
+        <div class="kpi-label">Telemetry & Snapshot Status</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px;">
+          <span class="badge badge-standard">⚡ ${autoLiveCount} Live Auto</span>
+          ${overrideCount > 0 ? `<span class="badge rag-amber">✎ ${overrideCount} Override${overrideCount===1?'':'s'}</span>` : `<span class="badge rag-green">0 Overrides</span>`}
         </div>
-        <div class="kpi-meta">Current quarter + last 3 quarters editable</div>
+        <div class="kpi-meta">${latestSnap ? `Snapshot saved ${latestSnap.savedAt}` : 'No snapshot saved yet this session'}</div>
       </div>
     </div>
 
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-      <button class="btn ${state.resultsLevelFilter==='all'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.resultsLevelFilter='all'; render();">All Levels (${allTargets.length})</button>
-      <button class="btn ${state.resultsLevelFilter==='portfolio'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.resultsLevelFilter='portfolio'; render();">${levelTag('portfolio')} (${scopedPfs.length})</button>
-      <button class="btn ${state.resultsLevelFilter==='lab'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.resultsLevelFilter='lab'; render();">${levelTag('lab')} (${scopedLabs.length})</button>
-      <button class="btn ${state.resultsLevelFilter==='domain'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.resultsLevelFilter='domain'; render();">${levelTag('domain')} (${scopedDoms.length})</button>
-      <button class="btn ${state.resultsLevelFilter==='squad'?'btn-primary':'btn-secondary'} btn-sm" onclick="state.resultsLevelFilter='squad'; render();">${levelTag('squad')} (${scopedSqs.length})</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="btn ${state.resultsLevelFilter==='all'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.resultsLevelFilter='all'; render();">All Levels (${allTargets.length})</button>
+        <button class="btn ${state.resultsLevelFilter==='portfolio'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.resultsLevelFilter='portfolio'; render();">${levelTag('portfolio')} (${scopedPfs.length})</button>
+        <button class="btn ${state.resultsLevelFilter==='lab'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.resultsLevelFilter='lab'; render();">${levelTag('lab')} (${scopedLabs.length})</button>
+        <button class="btn ${state.resultsLevelFilter==='domain'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.resultsLevelFilter='domain'; render();">${levelTag('domain')} (${scopedDoms.length})</button>
+        <button class="btn ${state.resultsLevelFilter==='squad'?'btn-primary':'btn-secondary'} btn-xs" onclick="state.resultsLevelFilter='squad'; render();">${levelTag('squad')} (${scopedSqs.length})</button>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-secondary btn-xs" onclick="setAllResultsCardsCollapsed(true, ${JSON.stringify(visibleCardKeys).replace(/"/g, '&quot;')})">Collapse All</button>
+        <button class="btn btn-secondary btn-xs" onclick="setAllResultsCardsCollapsed(false, ${JSON.stringify(visibleCardKeys).replace(/"/g, '&quot;')})">Expand All</button>
+      </div>
     </div>
 
     <div class="stack">
@@ -4879,24 +5294,31 @@ function renderResultsHealthcheck() {
         const rec = ensureKpiRecord(ownerType, owner.id, q);
         const lin = getLineageFor(ownerType, owner);
         const parentTrail = ownerType === 'lab' ? `in ${lin.portfolio?.name}` : ownerType === 'domain' ? `in ${lin.lab?.name}` : ownerType === 'squad' ? `in ${lin.domain?.name}` : 'Top-Level Portfolio';
+        const cardKey = `${ownerType}:${owner.id}`;
+        const isCollapsed = !!state.resultsCollapsedCards[cardKey];
+        const teamStats = getQuarterAttainmentStats([{ ownerType, owner }], q);
 
         return `
           <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;${isCollapsed ? '' : 'margin-bottom:10px;'}flex-wrap:wrap;gap:8px;cursor:pointer;" onclick="toggleResultsCardCollapse('${cardKey}')">
               <h2 class="card-title" style="display:flex;align-items:center;gap:8px;margin:0;">
+                <span style="font-size:11px;color:var(--text-soft);width:14px;display:inline-block;">${isCollapsed ? '▶' : '▼'}</span>
                 ${levelTag(ownerType)} ${owner.name}
                 <span style="font-size:12px;font-weight:500;color:var(--text-soft);">· ${parentTrail}</span>
               </h2>
-              <span class="badge badge-standard">${rec.items.length} OKR${rec.items.length===1?'':'s'} · ${q}</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                ${teamStats.measured ? `<span class="badge rag-green">${teamStats.green}G</span><span class="badge rag-amber">${teamStats.amber}A</span><span class="badge rag-red">${teamStats.red}R</span>` : ''}
+                <span class="badge badge-standard">${rec.items.length} OKR${rec.items.length===1?'':'s'} · ${q}</span>
+              </div>
             </div>
 
-            ${rec.items.length ? `
+            ${isCollapsed ? '' : (rec.items.length ? `
               <table class="data-table">
                 <thead>
                   <tr>
                     <th style="min-width:220px;">OKR / Key Result</th>
                     <th>OKR Targets</th>
-                    <th style="min-width:140px;">KPI Value (${q})</th>
+                    <th style="min-width:170px;">KPI Value (${q})</th>
                     <th>4-Quarter Trend</th>
                     <th>Attainment</th>
                     <th style="min-width:200px;">Evidence / Commentary</th>
@@ -4904,6 +5326,8 @@ function renderResultsHealthcheck() {
                 </thead>
                 <tbody>
                   ${rec.items.map((k, idx) => {
+                    const liveAuto = getLiveAutoMetricValue(ownerType, owner.id, q, k);
+                    const isOverride = isManualOverrideOnAutoKpi(ownerType, owner.id, q, k);
                     const act = getResultKpiActual(ownerType, owner.id, q, k);
                     const st = act !== null && act !== '' ? evaluateKpiStatus(act, k) : null;
                     const trajHtml = RESULTS_QUARTERS.map(rq => {
@@ -4932,8 +5356,15 @@ function renderResultsHealthcheck() {
                           <div><span style="color:var(--amber-text);font-weight:700;">Min:</span> ${k.direction==='lower'?'≤':'≥'}${k.minExpected}${k.unit==='days'?'d':k.unit}</div>
                         </td>
                         <td style="white-space:nowrap;">
-                          <input type="number" step="0.1" style="width:82px;font-weight:700;" value="${act ?? ''}" placeholder="Enter..." onchange="updateResultKpiActual('${rec.id}', ${idx}, this.value)" />
-                          <span style="font-size:11.5px;color:var(--text-soft);margin-left:3px;">${k.unit}</span>
+                          <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                            <input type="number" step="0.1" style="width:76px;font-weight:700;${isOverride ? 'border-color:var(--amber);' : ''}" value="${act ?? ''}" placeholder="Enter..." onchange="updateResultKpiActual('${rec.id}', ${idx}, this.value)" />
+                            <span style="font-size:11px;color:var(--text-soft);">${k.unit}</span>
+                          </div>
+                          ${liveAuto !== null ? `<div style="margin-top:3px;display:flex;align-items:center;gap:5px;">
+                            ${isOverride
+                              ? `<span class="badge rag-amber" style="font-size:9px;" title="Live telemetry is ${formatKpiVal(liveAuto, k.unit)}">✎ Override (Live: ${formatKpiVal(liveAuto, k.unit)})</span><button class="btn btn-ghost btn-xs" style="padding:1px 5px;font-size:10px;" onclick="resetResultKpiToLive('${rec.id}', ${idx})">↺ Reset</button>`
+                              : `<span class="badge badge-standard" style="font-size:9px;" title="Auto-derived from live healthcheck & flow telemetry">⚡ Live Telemetry</span>`}
+                          </div>` : ''}
                         </td>
                         <td><div style="display:flex;gap:4px;align-items:center;">${trajHtml}</div></td>
                         <td>${st ? ragBadgeHtml(st.rag, st.label) : '<span class="badge badge-standard">Unmeasured</span>'}</td>
@@ -4943,7 +5374,7 @@ function renderResultsHealthcheck() {
                   }).join('')}
                 </tbody>
               </table>
-            ` : `<div style="padding:14px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No OKRs defined for ${owner.name} in ${q}. Configure OKRs under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</div>`}
+            ` : `<div style="padding:14px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No OKRs defined for ${owner.name} in ${q}. Configure OKRs under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</div>`)}
           </div>
         `;
       }).join('')}
@@ -5157,10 +5588,17 @@ function computeQbrData(selectedQ) {
       return { stage: st, ...d, rag: dominantRagFromDist(d) };
     });
 
+    const pfLabIds = new Set(pfLabs.map(l => l.id));
+    const pfOpenActions = state.improvementActions.filter(a => a.status !== 'done' && (
+      (a.level === 'portfolio' && a.unitId === pf.id) ||
+      (a.level === 'lab' && pfLabIds.has(a.unitId))
+    )).length;
+
     portfolioWowGroups.push({
       portfolio: pf,
       labCount: pfLabs.length,
       labNames: pfLabs.map(l => l.name),
+      openActionsCount: pfOpenActions,
       dist: pfDist,
       stageOverview: pfStageOverview,
       avgTte: pfAvgTte,
@@ -5182,6 +5620,8 @@ function computeQbrData(selectedQ) {
     });
   });
 
+  const scopedActionUnitKeys = new Set(allTargets.map(t => `${t.ownerType}:${t.owner.id}`));
+  const openScopedActions = state.improvementActions.filter(a => a.status !== 'done' && scopedActionUnitKeys.has(`${a.level}:${a.unitId}`));
   const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed);
   const wowOverall = {
     ...wowDist,
@@ -5189,7 +5629,8 @@ function computeQbrData(selectedQ) {
     avgTte: totalLabCount ? +(tteSum / totalLabCount).toFixed(1) : 0,
     avgTtm: totalLabCount ? +(ttmSum / totalLabCount).toFixed(1) : 0,
     bpFillPct: bpTotal ? Math.round(bpFilled / bpTotal * 100) : 100,
-    bpFilled, bpTotal, devPending, devEscalated, devApproved
+    bpFilled, bpTotal, devPending, devEscalated, devApproved,
+    openActionsCount: openScopedActions.length
   };
 
   const stageOverview = STAGES.map(st => {
@@ -5599,6 +6040,7 @@ function renderQbr() {
                   ${levelTag('portfolio')}
                   <strong style="font-size:14.5px;">${pfGrp.portfolio.name}</strong>
                   <span class="badge badge-standard" title="Aggregated Journey Labs: ${pfGrp.labNames.join(', ')}">${pfGrp.labCount} Journey Lab${pfGrp.labCount === 1 ? '' : 's'} Aggregated</span>
+                  ${pfGrp.openActionsCount > 0 ? `<span class="badge badge-custom">🎯 ${pfGrp.openActionsCount} Open Improvement Action${pfGrp.openActionsCount===1?'':'s'}</span>` : ''}
                 </div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                   ${ragDistLozengesHtml(pfGrp.dist)}
@@ -5640,6 +6082,7 @@ function renderQbr() {
             <div><span style="color:var(--text-soft);">Journey Lab Checks Rated:</span> <strong>${qbr.wowOverall.total}</strong> (${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R)</div>
             <div><span style="color:var(--text-soft);">COO Approved Deviations:</span> <strong>${qbr.wowOverall.devApproved}</strong></div>
             <div><span style="color:var(--text-soft);">Pending PMO / Escalated COO:</span> <strong>${qbr.wowOverall.devPending + qbr.wowOverall.devEscalated}</strong></div>
+            <div><span style="color:var(--text-soft);">Open Improvement Actions:</span> <strong>${qbr.wowOverall.openActionsCount}</strong></div>
           </div>
         </div>
       </div>
@@ -6079,6 +6522,26 @@ function openSopDrawer(sopId, stageCode, docUrl) {
 }
 function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); }
 document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('drawerBackdrop')?.classList.contains('open')) {
+    closeDrawer();
+  }
+});
+function toggleSidebar() {
+  const sb = document.getElementById('appSidebar');
+  const btn = document.getElementById('sidebarToggleBtn');
+  if (!sb) return;
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 1180;
+  if (isNarrow) {
+    sb.classList.toggle('force-open');
+    sb.classList.remove('collapsed');
+    if (btn) btn.textContent = sb.classList.contains('force-open') ? '«' : '»';
+  } else {
+    state.sidebarCollapsed = !state.sidebarCollapsed;
+    sb.classList.toggle('collapsed', state.sidebarCollapsed);
+    if (btn) btn.textContent = state.sidebarCollapsed ? '»' : '«';
+  }
+}
 
 // ==================== ROOT RENDER ====================
 const SINGLE_UNIT_VIEWS = new Set(['som']);
