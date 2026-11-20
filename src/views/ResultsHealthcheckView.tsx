@@ -141,9 +141,7 @@ export const ResultsHealthcheckView: React.FC = () => {
             <div className="kpi-label">Goal Attainment ({q})</div>
             <MetricPillarPill pillar="goals" />
           </div>
-          <div style={{ margin: '8px 0 6px' }}>
-            <OkrAttainmentCounts green={stats.green} amber={stats.amber} red={stats.red} />
-          </div>
+          <OkrAttainmentCounts green={stats.green} amber={stats.amber} red={stats.red} />
           <div className="kpi-meta">{stats.measured} measured Goals</div>
         </div>
         <div className="kpi-card metric-goals">
@@ -151,7 +149,15 @@ export const ResultsHealthcheckView: React.FC = () => {
             <div className="kpi-label">Goals Captured</div>
             <MetricPillarPill pillar="goals" />
           </div>
-          <div className="kpi-value">{stats.measured} / {stats.total}</div>
+          <div className="kpi-value">
+            <span className="kpi-pair">
+              <span>{stats.measured} / {stats.total}</span>
+              <RagBadge
+                rag={stats.measured === stats.total ? 'green' : 'amber'}
+                label={stats.measured === stats.total ? 'Captured' : 'In Progress'}
+              />
+            </span>
+          </div>
         </div>
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
@@ -160,9 +166,21 @@ export const ResultsHealthcheckView: React.FC = () => {
           </div>
           <div className="kpi-value">
             {deltaGoals !== null ? (
-              <RagBadge rag={deltaGoals >= 0 ? 'green' : 'red'} label={`${deltaGoals >= 0 ? '+' : ''}${deltaGoals} Goals`} />
+              <span className="kpi-pair">
+                <span>
+                  {deltaGoals >= 0 ? '+' : ''}
+                  {deltaGoals}
+                </span>
+                <RagBadge
+                  rag={deltaGoals >= 0 ? 'green' : 'red'}
+                  label={`Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`}
+                />
+              </span>
             ) : (
-              'Baseline'
+              <span className="kpi-pair">
+                <span>—</span>
+                <span className="badge badge-standard">Baseline Quarter</span>
+              </span>
             )}
           </div>
         </div>
@@ -171,13 +189,21 @@ export const ResultsHealthcheckView: React.FC = () => {
             <div className="kpi-label">Telemetry &amp; Snapshot Status</div>
             <MetricPillarPill pillar="goals" />
           </div>
-          <div style={{ display: 'flex', gap: 6, margin: '8px 0 6px', flexWrap: 'wrap' }}>
-            <span className="badge badge-standard">⚡ {autoLiveCount} Live Auto</span>
-            {overrideCount > 0 ? (
-              <span className="badge rag-amber">✎ {overrideCount} Override{overrideCount === 1 ? '' : 's'}</span>
-            ) : (
-              <span className="badge rag-green">0 Overrides</span>
-            )}
+          <div className="kpi-value">
+            <span className="kpi-pair">
+              <span>{autoLiveCount}</span>
+              <span className="badge badge-standard">⚡ Live Auto</span>
+            </span>
+            <span className="kpi-pair">
+              <span>{overrideCount}</span>
+              {overrideCount > 0 ? (
+                <span className="badge rag-amber">
+                  Manual Override{overrideCount === 1 ? '' : 's'}
+                </span>
+              ) : (
+                <span className="badge rag-green">Overrides</span>
+              )}
+            </span>
           </div>
           <div className="kpi-meta">{latestSnap ? `Snapshot saved ${latestSnap.savedAt}` : 'No snapshot saved yet'}</div>
         </div>

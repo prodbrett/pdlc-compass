@@ -9,6 +9,7 @@ import {
   getScopedAllDeviations,
   resolveFocusedContext,
 } from '@/domain/orgHelpers';
+import { downloadCsvFile, exportBlueprintsCsv, exportRoleRosterCsv } from '@/domain/configCsvEngine';
 import { DeviationStatusBadge, LevelTag } from '@/components/common/Badges';
 
 const ORG_LEVELS: OrgLevel[] = ['portfolio', 'lab', 'domain', 'squad'];
@@ -174,6 +175,33 @@ export const RoleBlueprintView: React.FC = () => {
               ⚖️ Deviation Queue ({actionNeededDevs.length} pending)
             </button>
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              if (state.somViewMode === 'blueprint') {
+                downloadCsvFile(exportBlueprintsCsv(state), 'pdlc-default-role-blueprints.csv');
+                showToast('Exported Default Role Blueprints CSV template.');
+              } else {
+                downloadCsvFile(exportRoleRosterCsv(state), 'pdlc-role-roster-and-deviations.csv');
+                showToast('Exported Team Roster & Deviations CSV template.');
+              }
+            }}
+          >
+            📤 Export CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() =>
+              openDrawer({
+                type: 'config_csv_import',
+                section: state.somViewMode === 'blueprint' ? 'blueprints' : 'roster',
+              })
+            }
+          >
+            📥 Import CSV
+          </button>
           {state.somViewMode === 'roster' && (
             <button type="button" className="btn btn-primary btn-sm" onClick={() => openDrawer({ type: 'add_deviation', level, unitId: unit.id })}>
               + Request Non-Blueprint Role

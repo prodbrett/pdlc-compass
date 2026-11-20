@@ -3,6 +3,7 @@ import { AppProvider, useApp } from '@/state/AppContext';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { ScopeBar } from '@/components/layout/ScopeBar';
 import { QuickJumpModal } from '@/components/layout/QuickJumpModal';
+import { UserSwitcherModal } from '@/components/layout/UserSwitcherModal';
 import { SlideOverDrawer } from '@/components/layout/SlideOverDrawer';
 import { QbrView } from '@/views/QbrView';
 import { DeliveryRollupView } from '@/views/DeliveryRollupView';
@@ -74,6 +75,7 @@ const Shell: React.FC = () => {
       </div>
       <SlideOverDrawer />
       <QuickJumpModal />
+      <UserSwitcherModal />
       {toast && (
         <div className="toast" data-testid="toast" role="status">
           {toast}

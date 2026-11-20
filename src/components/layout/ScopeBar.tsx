@@ -17,7 +17,19 @@ const EXPLICIT_SINGLE_TEAM_VIEWS = new Set(['healthcheck', 'config_wow', 'grid',
 const DELIVERY_VIEWS = new Set(['workitems', 'run_review', 'config_deliverables']);
 
 export const ScopeBar: React.FC = () => {
-  const { state, updateState, setScope, setDeliveryScope, selectSingleTeam } = useApp();
+  const { state, updateState, setScope, setDeliveryScope, selectSingleTeam, activeUser, resetToMyTeam } = useApp();
+
+  const myTeamButton =
+    activeUser.kind === 'roster' ? (
+      <button
+        type="button"
+        className="btn btn-ghost btn-xs"
+        onClick={resetToMyTeam}
+        title={`Auto-filter to ${activeUser.name}'s team (${activeUser.unitName})`}
+      >
+        👤 My Team ({activeUser.unitName})
+      </button>
+    ) : null;
 
   if (DELIVERY_VIEWS.has(state.view) && state.activeDeliveryCheckItemId) {
     return null;
@@ -95,6 +107,7 @@ export const ScopeBar: React.FC = () => {
             </div>
           </>
         )}
+        {myTeamButton}
       </div>
     );
   }
@@ -159,6 +172,7 @@ export const ScopeBar: React.FC = () => {
         <button type="button" className="btn btn-secondary btn-xs" onClick={() => setDeliveryScope('all')}>
           Display All
         </button>
+        {myTeamButton}
       </div>
     );
   }
@@ -217,6 +231,7 @@ export const ScopeBar: React.FC = () => {
       <button type="button" className="btn btn-secondary btn-xs" onClick={() => setScope('all')}>
         Display All
       </button>
+      {myTeamButton}
 
       {td && td.allowedRagLevels.length > 1 && (
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>

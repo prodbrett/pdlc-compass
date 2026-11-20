@@ -73,6 +73,38 @@ export function getScopedDeliveryWorkItemSet(state: AppState): Set<string> {
     return keep;
   }
 
+  if (ds.teamFilter && ds.teamFilter.level && ds.teamFilter.unitId) {
+    const tf = ds.teamFilter;
+    const keep = new Set<string>();
+    const matchesTeamSubtree = (w: WorkItem): boolean => {
+      const u = getUnitsForLevel(state, w.level).find((x) => x.id === w.unitId);
+      if (!u) return false;
+      const lin = getLineageFor(state, w.level, u);
+      if (tf.level === 'portfolio') return lin.portfolio?.id === tf.unitId;
+      if (tf.level === 'lab') return lin.lab?.id === tf.unitId;
+      if (tf.level === 'domain') return lin.domain?.id === tf.unitId;
+      return lin.squad?.id === tf.unitId;
+    };
+    const addUp = (w: WorkItem) => {
+      let up: WorkItem | undefined = w;
+      while (up) {
+        keep.add(up.id);
+        up = up.parentWorkItemId ? byId.get(up.parentWorkItemId) : undefined;
+      }
+    };
+    const addDown = (id: string) => {
+      keep.add(id);
+      (childrenMap.get(id) || []).forEach((c) => addDown(c.id));
+    };
+    state.workItems.forEach((w) => {
+      if (matchesTeamSubtree(w)) {
+        addUp(w);
+        addDown(w.id);
+      }
+    });
+    return keep;
+  }
+
   if (ds.portfolioId !== 'all') {
     return new Set(
       state.workItems.filter((w) => getWorkItemPortfolioId(state, w) === ds.portfolioId).map((w) => w.id)

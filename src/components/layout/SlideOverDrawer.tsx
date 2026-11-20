@@ -28,6 +28,8 @@ import {
   type JiraColumnMapping,
   type WorkItemImportField,
 } from '@/domain/jiraCsvImport';
+import { downloadCsvFile, exportDeliverablesCsv } from '@/domain/configCsvEngine';
+import { ConfigCsvDrawerContent } from '@/components/layout/ConfigCsvDrawerContent';
 import { LevelTag, RagBadge, RagDistLozenges } from '@/components/common/Badges';
 
 export const SlideOverDrawer: React.FC = () => {
@@ -1050,6 +1052,24 @@ export const SlideOverDrawer: React.FC = () => {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              onClick={() => {
+                const csv = exportDeliverablesCsv(state, true);
+                downloadCsvFile(csv, 'pdlc-deliverables-template.csv');
+                showToast('Exported current deliverables as CSV template: pdlc-deliverables-template.csv');
+              }}
+            >
+              📤 Download Current as CSV Template
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => loadCsvContent(exportDeliverablesCsv(state, true), 'pdlc-deliverables-template.csv')}
+            >
+              📋 Load Current Data into Editor
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
               onClick={() => loadCsvContent(SAMPLE_JIRA_CSV, 'sample-jira-export.csv')}
             >
               Load Sample Jira CSV
@@ -1253,26 +1273,33 @@ export const SlideOverDrawer: React.FC = () => {
         if (e.target === e.currentTarget) closeDrawer();
       }}
     >
-      {drawer && (
-        <div
-          className="drawer"
-          role="dialog"
-          aria-label={title || 'Drawer'}
-          style={drawer.type === 'jira_csv_import' ? { width: 'min(780px, 100vw)' } : undefined}
-        >
-          <div className="drawer-header">
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--primary)' }}>{kicker}</div>
-              <h3 data-testid="drawer-title" style={{ margin: '3px 0 0', fontSize: 17 }}>{title}</h3>
+      {drawer &&
+        (drawer.type === 'config_csv_import' ? (
+          <ConfigCsvDrawerContent
+            key={`${drawer.section}_${drawer.context?.quarter || ''}_${drawer.context?.selectedWowTarget?.unit?.id || ''}`}
+            initialSection={drawer.section}
+            context={drawer.context}
+          />
+        ) : (
+          <div
+            className="drawer"
+            role="dialog"
+            aria-label={title || 'Drawer'}
+            style={drawer.type === 'jira_csv_import' ? { width: 'min(780px, 100vw)' } : undefined}
+          >
+            <div className="drawer-header">
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--primary)' }}>{kicker}</div>
+                <h3 data-testid="drawer-title" style={{ margin: '3px 0 0', fontSize: 17 }}>{title}</h3>
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={closeDrawer}>
+                ✕ Close
+              </button>
             </div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={closeDrawer}>
-              ✕ Close
-            </button>
+            <div className="drawer-body">{body}</div>
+            <div className="drawer-footer">{footer}</div>
           </div>
-          <div className="drawer-body">{body}</div>
-          <div className="drawer-footer">{footer}</div>
-        </div>
-      )}
+        ))}
     </div>
   );
 };

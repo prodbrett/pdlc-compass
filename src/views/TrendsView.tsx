@@ -4,7 +4,7 @@ import { useApp } from '@/state/AppContext';
 import { resolveTrendsData } from '@/domain/trendEngine';
 import { computeRagDistFromCounts, evaluateKpiStatus, isImprovementActionOverdue } from '@/domain/qualityModel';
 import { getUnitsForLevel } from '@/domain/orgHelpers';
-import { LevelTag, RagBadge, RagDistLozenges } from '@/components/common/Badges';
+import { KpiRagValues, LevelTag, RagBadge, RagDistLozenges } from '@/components/common/Badges';
 import { RagTrendChart } from '@/components/charts/RagTrendChart';
 import { MetricLegendBar, MetricPillarPill } from '@/components/ui/MetricPillar';
 
@@ -42,7 +42,7 @@ export const TrendsView: React.FC = () => {
             <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
             <MetricPillarPill pillar="wow" />
           </div>
-          <div style={{ margin: '8px 0 6px' }}><RagDistLozenges dist={dLatest} /></div>
+          <KpiRagValues dist={dLatest} />
           <div className="kpi-meta">{dLatest.green}G · {dLatest.amber}A · {dLatest.red}R ({dLatest.total} checks)</div>
         </div>
         <div className="kpi-card metric-delivery">
@@ -51,8 +51,10 @@ export const TrendsView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div className="kpi-value">
-            {latestPt ? `${latestPt.ttmDays}d` : '—'}
-            {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag} label={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label} />}
+            <span className="kpi-pair">
+              <span>{latestPt ? `${latestPt.ttmDays}d` : '—'}</span>
+              {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag} label={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label} />}
+            </span>
           </div>
           <div className="kpi-meta">Goal ≤{kpi.ttm.goal}d · Min ≤{kpi.ttm.minExpected}d</div>
         </div>
@@ -62,8 +64,10 @@ export const TrendsView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div className="kpi-value">
-            {latestPt ? `${latestPt.tteDays}d` : '—'}
-            {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag} label={evaluateKpiStatus(latestPt.tteDays, kpi.tte).label} />}
+            <span className="kpi-pair">
+              <span>{latestPt ? `${latestPt.tteDays}d` : '—'}</span>
+              {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag} label={evaluateKpiStatus(latestPt.tteDays, kpi.tte).label} />}
+            </span>
           </div>
           <div className="kpi-meta">Goal ≤{kpi.tte.goal}d · Min ≤{kpi.tte.minExpected}d</div>
         </div>
@@ -74,9 +78,20 @@ export const TrendsView: React.FC = () => {
           </div>
           <div className="kpi-value">
             {greenShift !== null ? (
-              <RagBadge rag={greenShift >= 0 ? 'green' : 'red'} label={`${greenShift >= 0 ? '+' : ''}${greenShift}% Green`} />
+              <span className="kpi-pair">
+                <span>
+                  {greenShift >= 0 ? '+' : ''}
+                  {greenShift}%
+                </span>
+                <RagBadge rag={greenShift >= 0 ? 'green' : 'red'} label="Green Shift" />
+              </span>
             ) : (
-              `${dLatest.green} / ${dLatest.total}`
+              <span className="kpi-pair">
+                <span>
+                  {dLatest.green} / {dLatest.total}
+                </span>
+                <RagBadge rag="green" label="Green Checks" />
+              </span>
             )}
           </div>
         </div>

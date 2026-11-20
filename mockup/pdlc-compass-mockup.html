@@ -348,7 +348,8 @@
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; box-shadow: var(--shadow-raised); }
     .kpi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-value { font-size: 24px; font-weight: 700; margin: 5px 0 3px; color: var(--text); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin: 5px 0 3px; color: var(--text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .kpi-pair { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
     .kpi-meta { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 
     /* 3-Pillar Visual Metric System: WoW (Vivid Purple) · Delivery (Ocean Teal) · Goals (Vivid Magenta) */
@@ -588,6 +589,25 @@
     .qj-item:hover, .qj-item.active { background: var(--primary-soft); color: var(--primary-text-soft); }
     .qj-foot { padding: 7px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-soft); display: flex; justify-content: space-between; background: var(--bg-canvas); }
     .kbd { font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border: 1px solid var(--border-strong); border-radius: 3px; background: var(--surface); color: var(--text-muted); }
+
+    /* Active User Session Button & Switcher */
+    .user-session-btn {
+      display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; margin-bottom: 8px;
+      border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); cursor: pointer; text-align: left; transition: background 0.12s, border-color 0.12s;
+    }
+    .user-session-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .user-avatar {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; color: #fff; background: var(--primary);
+    }
+    .user-avatar.is-admin { background: var(--violet); }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-sub { font-size: 10.5px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar.collapsed .user-session-btn { justify-content: center; padding: 7px 0; }
+    .sidebar.collapsed .user-meta, .sidebar.collapsed .user-chevron { display: none; }
+    .user-switcher-group { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft); padding: 8px 10px 4px; }
   </style>
 </head>
 <body>
@@ -602,6 +622,15 @@
       </div>
       <button class="sidebar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse / expand navigation sidebar" aria-label="Toggle sidebar">«</button>
     </div>
+
+    <button class="user-session-btn" id="currentUserBtn" onclick="openUserSwitcher()" title="Switch active user (Roster member or Administrator)">
+      <span class="user-avatar is-admin" id="currentUserAvatar">🛡️</span>
+      <span class="user-meta">
+        <span class="user-name" id="currentUserName" style="display:block;">Administrator</span>
+        <span class="user-sub" id="currentUserSub" style="display:block;">All Teams · Unrestricted</span>
+      </span>
+      <span class="user-chevron" style="font-size:11px;color:var(--text-soft);">⇅</span>
+    </button>
 
     <button class="nav-btn" style="border:1px solid var(--border);background:var(--surface);margin-bottom:6px;" onclick="openQuickJump()" title="Quick Jump to any screen, team, deliverable, or Goal (Ctrl/Cmd+K)">
       <span class="left"><span class="nav-icon">🔍</span><span class="nav-label">Quick Jump...</span></span>
@@ -689,6 +718,22 @@
     <div class="qj-foot">
       <span>Use <span class="kbd">↑</span> <span class="kbd">↓</span> to navigate · <span class="kbd">Enter</span> to jump</span>
       <span><span class="kbd">⌘K</span> / <span class="kbd">Ctrl+K</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVE USER / ROSTER SWITCHER MODAL -->
+<div class="qj-backdrop" id="userSwitcherBackdrop" onclick="if(event.target===this) closeUserSwitcher();">
+  <div class="qj-modal" role="dialog" aria-label="Switch Active User">
+    <div class="qj-head">
+      <span>👤</span>
+      <input type="text" id="userSwitcherInput" placeholder="Search roster by name, role, or team..." oninput="renderUserSwitcherList()" />
+      <button class="btn btn-ghost btn-xs" onclick="closeUserSwitcher()">Esc</button>
+    </div>
+    <div class="qj-list" id="userSwitcherList" style="max-height:420px;"></div>
+    <div class="qj-foot">
+      <span>Roster users auto-filter all screens to their team · <strong>Administrator</strong> is unrestricted</span>
+      <span style="color:var(--text-muted);">Roadmap ToDo: RBAC</span>
     </div>
   </div>
 </div>
@@ -1798,19 +1843,19 @@ function computeStageRagMap(level, ratings) {
 const METRIC_PILLARS = {
   wow: {
     icon: '🧭',
-    label: 'WoW Metric',
+    label: 'WoW',
     short: 'WoW',
     desc: 'Ways of Working practice & stage healthcheck RAGs',
   },
   delivery: {
     icon: '📦',
-    label: 'Delivery Metric',
+    label: 'Delivery',
     short: 'Delivery',
     desc: 'Work item delivery, schedule & flow cycle times (TTE / TTM)',
   },
   goals: {
     icon: '🎯',
-    label: 'Goals Metric',
+    label: 'Goals',
     short: 'Goals',
     desc: 'Quarterly target attainment & strategic outcomes',
   },
@@ -1877,11 +1922,18 @@ function ragCompactBarCellHtml(dist) {
     <div style="font-size:11px;white-space:nowrap;${colorStyle}">${caption}</div>
   </div>`;
 }
+function kpiRagValuesHtml(dist) {
+  return `<div class="kpi-value">
+    <span class="kpi-pair"><span>${dist.greenPct}%</span> ${ragBadgeHtml('green', 'Green', `Green: ${dist.green} of ${dist.total} (${dist.greenPct}%)`)}</span>
+    <span class="kpi-pair"><span>${dist.amberPct}%</span> ${ragBadgeHtml('amber', 'Amber', `Amber: ${dist.amber} of ${dist.total} (${dist.amberPct}%)`)}</span>
+    <span class="kpi-pair"><span>${dist.redPct}%</span> ${ragBadgeHtml('red', 'Red', `Red: ${dist.red} of ${dist.total} (${dist.redPct}%)`)}</span>
+  </div>`;
+}
 function okrAttainmentCountsHtml(pt) {
-  return `<div style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;">
-    ${ragBadgeHtml('green', `${pt.green} Goal${pt.green === 1 ? '' : 's'} Met/Exceeded`, `Goals Met or Exceeded: ${pt.green} of ${pt.total}`)}
-    ${ragBadgeHtml('amber', `${pt.amber} Minimum${pt.amber === 1 ? '' : 's'} Met`, `Minimum Expected Met (below Goal): ${pt.amber} of ${pt.total}`)}
-    ${ragBadgeHtml('red', `${pt.red} Below Minimum`, `Below Minimum Expected: ${pt.red} of ${pt.total}`)}
+  return `<div class="kpi-value">
+    <span class="kpi-pair"><span>${pt.green}</span> ${ragBadgeHtml('green', 'Met/Exceeded', `Goals Met or Exceeded: ${pt.green} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${pt.amber}</span> ${ragBadgeHtml('amber', 'Min Met', `Minimum Expected Met (below Goal): ${pt.amber} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${pt.red}</span> ${ragBadgeHtml('red', 'Below Min', `Below Minimum Expected: ${pt.red} of ${pt.total}`)}</span>
   </div>`;
 }
 function getWorkItemPortfolioId(w) {
@@ -1914,6 +1966,7 @@ function getDeliveryLineage(w) {
 
 function setDeliveryScope(tier, id) {
   const byId = new Map(state.workItems.map(w => [w.id, w]));
+  if (state.deliveryScope) state.deliveryScope.teamFilter = null;
   if (tier === 'all') {
     state.deliveryScope = { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all' };
   } else if (tier === 'portfolio') {
@@ -1979,15 +2032,24 @@ function navigateTo(view) {
   if (!view) return;
   state.view = view;
   state.workItemCheckMode = false;
-  if (view === 'healthcheck') {
-    // Write/assessment gate: never default to a team on Ways of Working Healthcheck
+  const activeUser = typeof getActiveMockupUser === 'function' ? getActiveMockupUser() : { kind: 'admin' };
+  if (activeUser.kind === 'roster') {
+    applyMockupUserAutoFilter(activeUser);
+    if (view === 'healthcheck') {
+      state.draftRatings = null;
+      state.draftCustomRatings = {};
+      state.draftCheckNotes = {};
+      state.draftHealthcheckActions = [];
+    }
+  } else if (view === 'healthcheck') {
+    // Write/assessment gate: never default to a team on Ways of Working Healthcheck for Admin
     state.wowHealthcheckTeam = { level: '', unitId: '' };
     state.draftRatings = null;
     state.draftCustomRatings = {};
     state.draftCheckNotes = {};
     state.draftHealthcheckActions = [];
   } else if (view === 'config_wow') {
-    // Write/config gate: force explicit single-target selection on Ways of Working & Goals
+    // Write/config gate: force explicit single-target selection on Ways of Working & Goals for Admin
     state.configWowTeam = { level: '', unitId: '' };
   }
   document.querySelectorAll('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
@@ -2541,6 +2603,10 @@ function renderOrgConfigurator() {
         <h1 class="page-title">Organization Hierarchy & Guiding Teams</h1>
         <p class="page-desc">Driven directly by the <strong>Selected Scope</strong> bar above. Choose <strong>Display All</strong> to see the full organization across all 4 columns, or click any parent card (or dropdown above) to scope child columns strictly to that parent.</p>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('org')">📤 Export CSV</button>
+        <button class="btn btn-secondary btn-sm" onclick="openConfigCsvImportDrawer('org')">📥 Import CSV</button>
+      </div>
     </div>
 
     <div class="hierarchy-grid">
@@ -2757,6 +2823,8 @@ function renderSom() {
           <button class="${state.somViewMode==='blueprint'?'active':''}" onclick="state.somViewMode='blueprint'; render();">📐 Default Blueprints</button>
           <button class="${state.somViewMode==='queue'?'active':''}" onclick="state.somViewMode='queue'; render();">⚖️ Deviation Queue (${actionNeededDevs.length} pending)</button>
         </div>
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv(state.somViewMode==='blueprint' ? 'blueprints' : 'roster')">📤 Export CSV</button>
+        <button class="btn btn-secondary btn-sm" onclick="openConfigCsvImportDrawer(state.somViewMode==='blueprint' ? 'blueprints' : 'roster')">📥 Import CSV</button>
         ${state.somViewMode === 'roster' ? `<button class="btn btn-primary btn-sm" onclick="openAddDeviationDrawer()">+ Request Non-Blueprint Role</button>` : ''}
       </div>
     </div>
@@ -3131,6 +3199,8 @@ function renderKpis() {
           </select>
         </div>
         ${!isFutureQuarter ? `<button class="btn btn-secondary btn-sm" onclick="navigateTo('results_healthcheck')">📊 Capture Actuals →</button>` : ''}
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('goals')">📤 Export CSV</button>
+        <button class="btn btn-secondary btn-sm" onclick="openConfigCsvImportDrawer('goals')">📥 Import CSV</button>
       </div>
     </div>
 
@@ -3464,6 +3534,10 @@ function renderConfigWaysOfWorking() {
           <h1 class="page-title">Configure Ways of Working & Stage Goals</h1>
           <p class="page-desc">Select a level's <strong>Default Ways of Working</strong> or a specific team below to configure its <strong>procedures, Documentation & SOP links, Single-Accountable RACI</strong> (publishing a <strong>Named Version</strong> on every update), and level-specific <strong>High-Level Stage Goals</strong>.</p>
         </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('wow')">📤 Export CSV</button>
+          <button class="btn btn-secondary btn-sm" onclick="openConfigCsvImportDrawer('wow')">📥 Import CSV</button>
+        </div>
       </div>
       ${buildSingleTeamPickerCardHtml('config_wow', 'Select Default Ways of Working or a Team to Configure', 'Choose Default Ways of Working for a level or pick a single team using the selector above or the options below:')}
     `;
@@ -3478,7 +3552,11 @@ function renderConfigWaysOfWorking() {
           ? `Configure the <strong>Default Ways of Working</strong> procedures, Documentation links, SOPs, Single-Accountable Blueprint RACI, and High-Level Stage Goals for the <strong>${LEVEL_INFO[level].label}</strong> level. Teams without custom stage overrides inherit these defaults.`
           : `Define self-defined procedures, link Documentation pages & SOPs, assign Single-Accountable RACI (publishing a <strong>Named Version</strong> on every update), and configure high-level Stage Goals strictly for <strong>${unit.name}</strong> (${LEVEL_INFO[level].label} level; child teams excluded).`}</p>
       </div>
-      <span class="version-chip">🏷️ Active: ${unit.activeVersionName || 'Baseline'}</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('wow')">📤 Export CSV</button>
+        <button class="btn btn-secondary btn-sm" onclick="openConfigCsvImportDrawer('wow')">📥 Import CSV</button>
+        <span class="version-chip">🏷️ Active: ${unit.activeVersionName || 'Baseline'}</span>
+      </div>
     </div>
     ${state.pendingLessonBanner ? `
       <div class="card" style="margin-bottom:14px;border-left:4px solid var(--violet);background:var(--violet-soft);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -4129,22 +4207,22 @@ function renderTrends() {
     <div class="kpi-grid">
       <div class="kpi-card metric-wow">
         <div class="kpi-card-head"><div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div>${metricPillHtml('wow')}</div>
-        <div style="margin:8px 0 6px;">${ragDistLozengesHtml(dLatest)}</div>
+        ${kpiRagValuesHtml(dLatest)}
         <div class="kpi-meta">${dLatest.green} Green · ${dLatest.amber} Amber · ${dLatest.red} Red (${dLatest.total} checks${isAggregated ? ' across ' + targetUnits.length + ' ' + ragLevelLabel + 's' : ''})</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value">${latestPt ? latestPt.ttmDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${latestPt ? latestPt.ttmDays + 'd' : '—'}</span> ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</span></div>
         <div class="kpi-meta">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value">${latestPt ? latestPt.tteDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${latestPt ? latestPt.tteDays + 'd' : '—'}</span> ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</span></div>
         <div class="kpi-meta">Goal ≤${kpi.tte.goal}d · Min ≤${kpi.tte.minExpected}d</div>
       </div>
       <div class="kpi-card metric-wow">
         <div class="kpi-card-head"><div class="kpi-label">${dFirst ? 'Improvement (First → Latest)' : 'Checks at Green'}</div>${metricPillHtml('wow')}</div>
-        <div class="kpi-value">${dFirst ? `${ragBadgeHtml(greenShift >= 0 ? 'green' : 'red', (greenShift >= 0 ? '+' : '') + greenShift + '% Green')}` : `${dLatest.green} <span style="font-size:14px;font-weight:500;color:var(--text-soft);">/ ${dLatest.total}</span>`}</div>
+        <div class="kpi-value"><span class="kpi-pair">${dFirst ? `<span>${(greenShift >= 0 ? '+' : '') + greenShift}%</span> ${ragBadgeHtml(greenShift >= 0 ? 'green' : 'red', 'Green Shift')}` : `<span>${dLatest.green} / ${dLatest.total}</span> ${ragBadgeHtml('green', 'Green Checks')}`}</span></div>
         <div class="kpi-meta">${dFirst ? `Red checks: ${dFirst.red} → ${dLatest.red} (${redShift <= 0 ? redShift : '+' + redShift}) since ${firstPt.periodLabel}` : 'Record another healthcheck to track improvement'}</div>
       </div>
     </div>
@@ -4657,6 +4735,18 @@ function collapseAllReviewNodes() { state.expandedReviewNodes = {}; render(); }
 
 function workItemDirectlyInDeliveryScope(w) {
   const ds = state.deliveryScope;
+  if (ds.teamFilter && ds.teamFilter.level && ds.teamFilter.unitId) {
+    const u = getUnitsForLevel(w.level).find(x => x.id === w.unitId);
+    if (!u) return false;
+    const linTeam = getLineageFor(w.level, u);
+    const tf = ds.teamFilter;
+    const inSubtree =
+      (tf.level === 'portfolio' && linTeam.portfolio?.id === tf.unitId) ||
+      (tf.level === 'lab' && linTeam.lab?.id === tf.unitId) ||
+      (tf.level === 'domain' && linTeam.domain?.id === tf.unitId) ||
+      (tf.level === 'squad' && linTeam.squad?.id === tf.unitId);
+    if (!inSubtree) return false;
+  }
   const lin = getDeliveryLineage(w);
   if (ds.portfolioId !== 'all' && lin.portfolioId !== ds.portfolioId) return false;
   if (ds.portfolioEpicId !== 'all' && lin.portfolioEpicId !== ds.portfolioEpicId) return false;
@@ -5582,6 +5672,7 @@ function renderRunDeliveryReview() {
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="collapseAllReviewNodes()">Collapse All</button>
         <button class="btn btn-secondary btn-sm" onclick="expandAllReviewNodes()">Expand All</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('deliverables')">📤 Export CSV</button>
         <button class="btn btn-secondary btn-sm" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
         <button class="btn btn-primary btn-sm" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
       </div>
@@ -5763,24 +5854,24 @@ function renderResultsHealthcheck() {
     <div class="kpi-grid">
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${q})</div>${metricPillHtml('goals')}</div>
-        <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml({ green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}</div>
+        ${okrAttainmentCountsHtml({ green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}
         <div class="kpi-meta">${stats.measured} measured Goals (${stats.greenPct}% Met/Exceeded · ${stats.amberPct}% Min Met · ${stats.redPct}% Below Min)</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">Goals Captured</div>${metricPillHtml('goals')}</div>
-        <div class="kpi-value">${stats.measured} <span style="font-size:14px;font-weight:500;color:var(--text-soft);">/ ${stats.total}</span></div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${stats.measured} / ${stats.total}</span> ${ragBadgeHtml(stats.measured === stats.total ? 'green' : 'amber', stats.measured === stats.total ? 'Captured' : 'In Progress')}</span></div>
         <div class="kpi-meta">${stats.total - stats.measured === 0 ? 'All Goals have recorded values' : `${stats.total - stats.measured} awaiting value`}</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">Quarter-over-Quarter</div>${metricPillHtml('goals')}</div>
-        <div class="kpi-value">${deltaGoals !== null ? ragBadgeHtml(deltaGoals >= 0 ? 'green' : 'red', `${deltaGoals >= 0 ? '+' : ''}${deltaGoals} Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`) : '<span style="font-size:15px;color:var(--text-soft);">Baseline</span>'}</div>
+        <div class="kpi-value"><span class="kpi-pair">${deltaGoals !== null ? `<span>${deltaGoals >= 0 ? '+' : ''}${deltaGoals}</span> ${ragBadgeHtml(deltaGoals >= 0 ? 'green' : 'red', `Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`)}` : '<span>—</span> <span class="badge badge-standard">Baseline Quarter</span>'}</span></div>
         <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.green} → ${stats.green} · Below Min: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">Telemetry & Snapshot Status</div>${metricPillHtml('goals')}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px;">
-          <span class="badge badge-standard">⚡ ${autoLiveCount} Live Auto</span>
-          ${overrideCount > 0 ? `<span class="badge rag-amber">✎ ${overrideCount} Override${overrideCount===1?'':'s'}</span>` : `<span class="badge rag-green">0 Overrides</span>`}
+        <div class="kpi-value">
+          <span class="kpi-pair"><span>${autoLiveCount}</span> <span class="badge badge-standard">⚡ Live Auto</span></span>
+          <span class="kpi-pair"><span>${overrideCount}</span> ${overrideCount > 0 ? `<span class="badge rag-amber">Manual Override${overrideCount===1?'':'s'}</span>` : `<span class="badge rag-green">Overrides</span>`}</span>
         </div>
         <div class="kpi-meta">${latestSnap ? `Snapshot saved ${latestSnap.savedAt}` : 'No snapshot saved yet this session'}</div>
       </div>
@@ -6302,25 +6393,25 @@ function renderQbr() {
     <div class="kpi-grid">
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${qbr.quarter})</div>${metricPillHtml('goals')}</div>
-        <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml(curPt)}</div>
+        ${okrAttainmentCountsHtml(curPt)}
         <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head"><div class="kpi-label">2-Quarter Goal Projection (${qbr.projQuarters[1]})</div>${metricPillHtml('goals')}</div>
-        <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml(proj2Pt)}</div>
+        ${okrAttainmentCountsHtml(proj2Pt)}
         <div class="kpi-meta">Projected from 4-quarter trend (${projGoalDelta >= 0 ? '+' : ''}${projGoalDelta} Goal${Math.abs(projGoalDelta)===1?'':'s'} Met/Exceeded vs. ${qbr.quarter})</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">Business Epics (${qbr.quarter})</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value" style="gap:6px;">
-          <span>${qbr.completedBusEpics.length}</span> ${ragBadgeHtml('green', 'Delivered')}
-          <span style="margin-left:4px;">${qbr.dueUnresolvedBusEpics.length}</span> ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}
+        <div class="kpi-value">
+          <span class="kpi-pair"><span>${qbr.completedBusEpics.length}</span> ${ragBadgeHtml('green', 'Delivered')}</span>
+          <span class="kpi-pair"><span>${qbr.dueUnresolvedBusEpics.length}</span> ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}</span>
         </div>
         <div class="kpi-meta">${qbr.completedBusEpics.length} delivered (Resolution Date in ${qbr.quarter}) · ${qbr.dueUnresolvedBusEpics.length} due without Resolution Date</div>
       </div>
       <div class="kpi-card metric-wow">
         <div class="kpi-card-head"><div class="kpi-label">Ways of Working Health (${qbr.quarter})</div>${metricPillHtml('wow')}</div>
-        <div style="margin:7px 0 5px;">${ragDistLozengesHtml(qbr.wowOverall)}</div>
+        ${kpiRagValuesHtml(qbr.wowOverall)}
         <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'}) · TTE <strong>${qbr.wowOverall.avgTte}d</strong> · TTM <strong>${qbr.wowOverall.avgTtm}d</strong></div>
       </div>
     </div>
@@ -6632,7 +6723,9 @@ function buildQbrPresentationHtml(qbr) {
 
   const loz = (rag, txt) => `<span class="loz loz-${rag}">${txt}</span>`;
   const ragDist = (d) => `${loz('green', d.greenPct + '%')} ${loz('amber', d.amberPct + '%')} ${loz('red', d.redPct + '%')}`;
-  const okrCounts = (pt) => `<div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px;">${loz('green', pt.green + ' Goal' + (pt.green===1?'':'s') + ' Met/Exceeded')}${loz('amber', pt.amber + ' Minimum' + (pt.amber===1?'':'s') + ' Met')}${loz('red', pt.red + ' Below Minimum')}</div>`;
+  const kpiPairSlide = (val, badgeHtml) => `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;"><span>${val}</span> ${badgeHtml}</span>`;
+  const kpiRagSlide = (d) => `<div class="kpi-val" style="font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;">${kpiPairSlide(d.greenPct + '%', loz('green', 'Green'))} ${kpiPairSlide(d.amberPct + '%', loz('amber', 'Amber'))} ${kpiPairSlide(d.redPct + '%', loz('red', 'Red'))}</div>`;
+  const okrCounts = (pt) => `<div class="kpi-val" style="font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;">${kpiPairSlide(pt.green, loz('green', 'Met/Exceeded'))} ${kpiPairSlide(pt.amber, loz('amber', 'Min Met'))} ${kpiPairSlide(pt.red, loz('red', 'Below Min'))}</div>`;
   const chartSvg = buildQbrOkrTrendSvg(qbr, true);
 
   return `<!DOCTYPE html>
@@ -6741,23 +6834,23 @@ function buildQbrPresentationHtml(qbr) {
       <p>Strategic Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum), delivered vs. due &amp; undelivered Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
       <div class="kpi-row">
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
           ${okrCounts(curPt)}
           <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
           ${okrCounts(proj2Pt)}
           <div class="kpi-meta">2-quarter forward Goal count projection</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-delivery);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
-          <div class="kpi-val" style="font-size:26px;">${qbr.completedBusEpics.length} ${loz('green', 'Delivered')} ${qbr.dueUnresolvedBusEpics.length} ${loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery</span></div>
+          <div class="kpi-val" style="font-size:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">${kpiPairSlide(qbr.completedBusEpics.length, loz('green', 'Delivered'))} ${kpiPairSlide(qbr.dueUnresolvedBusEpics.length, loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered'))}</div>
           <div class="kpi-meta">${qbr.completedBusEpics.length} delivered in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} without Resolution Date</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-wow);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW Metric</span></div>
-          <div style="margin:10px 0 8px;">${ragDist(qbr.wowOverall)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW</span></div>
+          ${kpiRagSlide(qbr.wowOverall)}
           <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'})</div>
         </div>
       </div>
@@ -6767,7 +6860,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 2: GOAL TRAJECTORY (-3Q TO +2Q) -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
     <h2 class="slide-title">Goal Attainment Counts — 3-Quarter Trend &amp; 2-Quarter Projection</h2>
     <p class="slide-sub">Counts of Goals at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
     <div style="background:#ffffff;border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-bottom:16px;">${chartSvg}</div>
@@ -6795,7 +6888,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 3: GOAL SCORECARD TABLE -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
     <h2 class="slide-title">Goal Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
     <p class="slide-sub">Actual values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} Goals reconciled with Slides 1–2).</p>
     <table>
@@ -6824,7 +6917,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 4: DELIVERED & DUE UNDELIVERED BUSINESS EPICS GROUPED BY PORTFOLIO & PORTFOLIO EPIC -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
+    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery</span></div>
     <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
     <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
     ${qbr.deliveryGroups.length ? qbr.deliveryGroups.map(grp => `
@@ -6881,7 +6974,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 5: WAYS OF WORKING HEALTHCHECK OVERVIEW (BY PORTFOLIO · AGGREGATE OF JOURNEY LAB CHECKS) -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health & Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW Metric</span></div>
+    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health & Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW</span></div>
     <h2 class="slide-title">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
     <p class="slide-sub">Broken down by Portfolio — aggregating Journey Lab level standard checks (${qbr.wowOverall.labCount} Journey Lab${qbr.wowOverall.labCount===1?'':'s'}, ${qbr.wowOverall.total} checks total).</p>
     ${qbr.portfolioWowGroups.map(pfGrp => `
@@ -7245,6 +7338,8 @@ function renderJiraCsvDrawerBody() {
         <h4>1. Upload Jira CSV or Paste CSV</h4>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
           <label class="btn btn-secondary btn-sm" style="cursor:pointer;">📄 Choose .csv File<input type="file" accept=".csv,text/csv" style="display:none;" onchange="handleMockupCsvFile(this)" /></label>
+          <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('deliverables')">📤 Download Current as CSV Template</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadMockupJiraCsv(exportMockupConfigCsv('deliverables'))">📋 Load Current Data into Editor</button>
           <button class="btn btn-secondary btn-sm" onclick="loadMockupJiraCsv(SAMPLE_JIRA_CSV_TEXT)">Load Sample Jira CSV</button>
           ${jiraCsvDraft.text ? `<button class="btn btn-ghost btn-sm" onclick="loadMockupJiraCsv('')">Clear</button>` : ''}
         </div>
@@ -7358,6 +7453,296 @@ function openJiraCsvImportDrawer() {
   document.getElementById('drawerTitle').textContent = '📥 Import Work Items from Jira CSV';
   document.querySelector('#drawerBackdrop .drawer').style.width = 'min(760px, 100vw)';
   renderJiraCsvDrawerBody();
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+
+/* ===== CONFIGURE & GOVERN CSV TEMPLATE EXPORT & BULK IMPORT ===== */
+function escapeMockupCsvCell(v) {
+  if (v === null || v === undefined) return '';
+  const s = String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function serializeMockupCsv(headers, rows) {
+  return [headers.map(escapeMockupCsvCell).join(','), ...rows.map(r => r.map(escapeMockupCsvCell).join(','))].join('\n');
+}
+function normalizeMockupOrgLevel(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (!s) return null;
+  if (s === 'portfolio' || s.startsWith('port') || s === 'pf') return 'portfolio';
+  if (s === 'lab' || s.includes('journey') || s.includes('lab')) return 'lab';
+  if (s === 'domain' || s.startsWith('dom')) return 'domain';
+  if (s === 'squad' || s.startsWith('sq')) return 'squad';
+  return null;
+}
+function normalizeMockupStageId(raw) {
+  const s = String(raw || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if (['intake','backlog','ideate','ready','in_progress','done','released'].includes(s)) return s;
+  return null;
+}
+function getMockupScopedTargets() {
+  const s = state.scope;
+  const pfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter(p => p.id === s.portfolioId);
+  const labs = s.labId !== 'all' ? state.journeyLabs.filter(l => l.id === s.labId) : getLabsForPortfolio(s.portfolioId);
+  const doms = s.domainId !== 'all' ? state.domains.filter(d => d.id === s.domainId) : getDomainsForScope(s.portfolioId, s.labId);
+  const sqs = s.squadId !== 'all' ? state.squads.filter(sq => sq.id === s.squadId) : getSquadsForScope(s.portfolioId, s.labId, s.domainId);
+  return [
+    ...pfs.map(unit => ({ level: 'portfolio', unit })),
+    ...labs.map(unit => ({ level: 'lab', unit })),
+    ...doms.map(unit => ({ level: 'domain', unit })),
+    ...sqs.map(unit => ({ level: 'squad', unit }))
+  ];
+}
+function exportMockupConfigCsv(section) {
+  if (section === 'deliverables') {
+    const byId = new Map(state.workItems.map(w => [w.id, w]));
+    const rank = { portfolio: 0, lab: 1, domain: 2, squad: 3 };
+    const items = [...state.workItems].sort((a, b) => rank[a.level] - rank[b.level] || a.key.localeCompare(b.key));
+    return serializeMockupCsv(
+      ['Issue key','Summary','Issue Type','Status','Parent key','Owning Team','Target start','Target end','Due date','Resolved','Outcome','Lessons'],
+      items.map(w => {
+        const parent = w.parentWorkItemId ? byId.get(w.parentWorkItemId) : null;
+        const unit = getUnitsForLevel(w.level).find(u => u.id === w.unitId);
+        const st = STAGES.find(s => s.id === w.currentStage);
+        return [w.key, w.title, LEVEL_INFO[w.level].jiraType, st ? st.label : w.currentStage, parent ? parent.key : '', unit ? unit.name : w.unitId, w.targetStart || '', w.targetEnd || '', w.dueDate || '', w.resolutionDate || '', w.outcome || '', w.lessons || ''];
+      })
+    );
+  }
+  if (section === 'org') {
+    const rows = getMockupScopedTargets().map(({ level, unit }) => {
+      const lin = getLineageFor(level, unit);
+      const parentName = level === 'lab' ? (lin.portfolio?.name || '') : level === 'domain' ? (lin.lab?.name || '') : level === 'squad' ? (lin.domain?.name || '') : '';
+      return [LEVEL_INFO[level].label, unit.id, unit.name, parentName, level === 'squad' ? (unit.size || 7) : '', level === 'portfolio' ? (unit.sponsor || '') : ''];
+    });
+    return serializeMockupCsv(['Level','Team ID','Team Name','Parent Team','Squad Size','Sponsor'], rows);
+  }
+  if (section === 'blueprints') {
+    const rows = [];
+    ['portfolio','lab','domain','squad'].forEach(lv => {
+      getBlueprintRoles(lv).forEach(r => rows.push([LEVEL_INFO[lv].label, r.id, r.name, r.short || '', r.isPmo ? 'Yes' : 'No']));
+    });
+    return serializeMockupCsv(['Level','Role ID','Role Name','Short Label','Is PMO'], rows);
+  }
+  if (section === 'roster') {
+    const rows = [];
+    getMockupScopedTargets().forEach(({ level, unit }) => {
+      getBlueprintRoles(level).forEach(r => {
+        const val = unit.blueprintAssignments?.[r.id] || '';
+        const filled = !!val.trim() && val.trim().toLowerCase() !== 'vacant';
+        rows.push([LEVEL_INFO[level].label, unit.name, 'Blueprint', r.id, r.name, val, filled ? 'Filled' : 'Vacant', '', '']);
+      });
+      (unit.nonBlueprintRoles || []).forEach(d => {
+        rows.push([LEVEL_INFO[level].label, unit.name, 'Deviation', d.id, d.roleName, d.holder, d.status, d.justification || '', d.pmoNote || '']);
+      });
+    });
+    return serializeMockupCsv(['Level','Team Name','Entry Type','Role ID','Role Name','Assigned Person','Status','Justification','PMO Note'], rows);
+  }
+  if (section === 'goals') {
+    const q = state.activeQuarter;
+    const rows = [];
+    getMockupScopedTargets().forEach(({ level, unit }) => {
+      const rec = ensureKpiRecord(level, unit.id, q);
+      rec.items.forEach(k => {
+        const parentKpi = k.parentKpiRef ? findKpiById(k.parentKpiRef) : null;
+        rows.push([q, LEVEL_INFO[level].label, unit.name, k.code, k.name, k.unit, k.direction, k.goal, k.minExpected, parentKpi ? parentKpi.code : '', k.actual ?? '', k.docUrl || '']);
+      });
+    });
+    return serializeMockupCsv(['Quarter','Level','Team Name','Goal Code','Goal Name','Unit','Direction','Goal','Min Expected','Parent Goal Code','Actual','Methodology Doc URL'], rows);
+  }
+  // wow
+  const sel = getSelectedConfigWowTeam();
+  const rows = [];
+  const pushTarget = (lv, unit, isDefault) => {
+    const roles = getEffectiveRolesForUnit(lv, unit);
+    STAGES.forEach(st => {
+      const proc = getStageProcedure(lv, unit, st.id);
+      const raciStr = roles.filter(r => proc.raci?.[r.id]).map(r => `${r.name}:${proc.raci[r.id]}`).join('; ');
+      rows.push([isDefault ? 'Default' : 'Team', LEVEL_INFO[lv].label, isDefault ? 'Default' : unit.name, st.code, state.stageGoals[lv]?.[st.id] || '', proc.name, proc.sopId, proc.docUrl || '', raciStr, unit.activeVersionName || state.defaultWowVersionNames[lv] || 'Baseline', '']);
+    });
+  };
+  if (sel) pushTarget(sel.level, sel.unit, sel.isDefault);
+  else ['portfolio','lab','domain','squad'].forEach(lv => pushTarget(lv, getDefaultWowUnit(lv), true));
+  return serializeMockupCsv(['Target Type','Level','Team Name','Stage','Stage Goal','Procedure Name','SOP ID','Doc URL','RACI','Version Name','Change Summary'], rows);
+}
+function downloadMockupConfigCsv(section) {
+  const names = {
+    deliverables: 'pdlc-deliverables-template.csv',
+    org: 'pdlc-organization-structure.csv',
+    blueprints: 'pdlc-default-role-blueprints.csv',
+    roster: 'pdlc-role-roster-and-deviations.csv',
+    goals: `pdlc-quarterly-goals-${state.activeQuarter.replace(/\s+/g,'-')}.csv`,
+    wow: 'pdlc-ways-of-working-and-goals.csv'
+  };
+  const csv = exportMockupConfigCsv(section);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = names[section] || 'pdlc-export.csv';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  showToast(`Exported CSV template: ${a.download}`);
+}
+let configCsvDraft = { section: 'org', initialSection: 'org', text: '', headers: [], rows: [], mapping: {}, mode: 'upsert' };
+const CONFIG_CSV_SCHEMAS = {
+  org: { kicker: 'ORGANIZATION STRUCTURE · CSV IMPORT & TEMPLATE', title: '📥 Import Organization Structure CSV', fields: [['level','Org Level',true],['teamName','Team Name',true],['teamId','Team ID',false],['parentName','Parent Team',false],['squadSize','Squad Size',false],['sponsor','Sponsor',false]] },
+  blueprints: { kicker: 'DEFAULT ROLE BLUEPRINTS · CSV IMPORT & TEMPLATE', title: '📥 Import Default Role Blueprints CSV', fields: [['level','Org Level',true],['roleName','Role Name',true],['shortLabel','Short Label',false],['roleId','Role ID',false],['isPmo','Is PMO',false]] },
+  roster: { kicker: 'TEAM ROSTER & DEVIATIONS · CSV IMPORT & TEMPLATE', title: '📥 Import Team Roster & Deviations CSV', fields: [['level','Org Level',true],['teamName','Team Name',true],['entryType','Entry Type',false],['roleName','Role Name',true],['roleId','Role ID',false],['assignedPerson','Assigned Person',false],['status','Status',false],['justification','Justification',false],['pmoNote','PMO Note',false]] },
+  goals: { kicker: 'QUARTERLY GOALS & ALIGNMENT · CSV IMPORT & TEMPLATE', title: '📥 Import Quarterly Goals CSV', fields: [['quarter','Quarter',false],['level','Org Level',true],['teamName','Team Name',true],['code','Goal Code',true],['name','Goal Name',true],['goal','Goal',true],['minExpected','Min Expected',false],['unit','Unit',false],['direction','Direction',false],['parentGoalCode','Parent Goal Code',false],['actual','Actual',false],['docUrl','Methodology Doc URL',false]] },
+  wow: { kicker: 'WAYS OF WORKING & STAGE GOALS · CSV IMPORT & TEMPLATE', title: '📥 Import Ways of Working & Stage Goals CSV', fields: [['targetType','Target Type',false],['level','Org Level',true],['teamName','Team Name',false],['stage','Stage',true],['stageGoal','Stage Goal',false],['procedureName','Procedure Name',false],['sopId','SOP ID',false],['docUrl','Doc URL',false],['raci','RACI',false],['versionName','Version Name',false],['changeSummary','Change Summary',false]] }
+};
+function loadMockupConfigCsv(raw) {
+  configCsvDraft.text = raw;
+  const parsed = parseMockupCsv(raw);
+  configCsvDraft.headers = parsed.headers;
+  configCsvDraft.rows = parsed.rows;
+  const schema = CONFIG_CSV_SCHEMAS[configCsvDraft.section];
+  const map = {};
+  schema.fields.forEach(([key, label]) => {
+    const match = parsed.headers.find(h => h.trim().toLowerCase() === label.toLowerCase() || h.trim().toLowerCase().replace(/\s+/g,'') === key.toLowerCase());
+    map[key] = match || '';
+  });
+  configCsvDraft.mapping = map;
+  renderConfigCsvDrawerBody();
+}
+function handleMockupConfigCsvFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadMockupConfigCsv(String(reader.result || ''));
+  reader.readAsText(file);
+}
+function renderConfigCsvDrawerBody() {
+  const sec = configCsvDraft.section;
+  const schema = CONFIG_CSV_SCHEMAS[sec];
+  document.getElementById('drawerKicker').textContent = schema.kicker;
+  document.getElementById('drawerTitle').textContent = schema.title;
+  const isSomDual = configCsvDraft.initialSection === 'roster' || configCsvDraft.initialSection === 'blueprints';
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="stack">
+      ${isSomDual ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--text-soft);font-weight:600;">CSV Dataset:</span>
+          <div class="seg">
+            <button class="${sec==='roster'?'active':''}" onclick="configCsvDraft.section='roster'; loadMockupConfigCsv('');">🏛️ Team Roster & Deviations</button>
+            <button class="${sec==='blueprints'?'active':''}" onclick="configCsvDraft.section='blueprints'; loadMockupConfigCsv('');">📐 Default Role Blueprints</button>
+          </div>
+        </div>
+      ` : ''}
+      <div class="sop-box">
+        <h4>1. Export Current Template, Upload CSV File, or Paste CSV</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">📄 Choose .csv File<input type="file" accept=".csv,text/csv" style="display:none;" onchange="handleMockupConfigCsvFile(this)" /></label>
+          <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('${sec}')">📤 Download Current as CSV Template</button>
+          <button class="btn btn-secondary btn-sm" onclick="loadMockupConfigCsv(exportMockupConfigCsv('${sec}'))">📋 Load Current Data into Editor</button>
+          ${configCsvDraft.text ? `<button class="btn btn-ghost btn-sm" onclick="loadMockupConfigCsv('')">Clear</button>` : ''}
+        </div>
+        <textarea rows="5" style="width:100%;font-family:var(--mono);font-size:11.5px;" placeholder="Paste CSV here, choose a .csv file, or click 'Load Current Data into Editor'..." onchange="loadMockupConfigCsv(this.value)">${configCsvDraft.text.replace(/</g,'&lt;')}</textarea>
+      </div>
+      ${configCsvDraft.headers.length ? `
+        <div class="sop-box">
+          <h4>2. Map CSV Columns (${configCsvDraft.rows.length} rows parsed)</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+            ${schema.fields.map(([k, lbl, req]) => `<div class="form-field" style="margin:0;">
+              <label>${lbl}${req ? ' *' : ''}</label>
+              <select onchange="configCsvDraft.mapping['${k}']=this.value; renderConfigCsvDrawerBody();">
+                <option value="">— Do Not Map —</option>
+                ${configCsvDraft.headers.map(h => `<option value="${h.replace(/"/g,'&quot;')}" ${configCsvDraft.mapping[k]===h?'selected':''}>${h}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  document.getElementById('drawerFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeDrawer()">Cancel</button><button class="btn btn-primary" ${configCsvDraft.rows.length===0?'disabled':''} onclick="applyMockupConfigCsvImport()">Import ${configCsvDraft.rows.length} Row${configCsvDraft.rows.length===1?'':'s'}</button>`;
+}
+function applyMockupConfigCsvImport() {
+  const sec = configCsvDraft.section;
+  const m = configCsvDraft.mapping;
+  const get = (row, k) => m[k] ? String(row[m[k]] || '').trim() : '';
+  let count = 0;
+  if (sec === 'org') {
+    ['portfolio','lab','domain','squad'].forEach(lv => {
+      configCsvDraft.rows.forEach((row, idx) => {
+        if (normalizeMockupOrgLevel(get(row, 'level')) !== lv) return;
+        const name = get(row, 'teamName'); const id = get(row, 'teamId'); const parent = get(row, 'parentName');
+        if (!name) return;
+        const arr = getUnitsForLevel(lv);
+        const existing = arr.find(u => (id && u.id === id) || u.name.toLowerCase() === name.toLowerCase());
+        if (existing) { existing.name = name; if (lv === 'squad' && get(row, 'squadSize')) existing.size = parseInt(get(row, 'squadSize'), 10) || existing.size; count++; return; }
+        if (lv === 'portfolio') { state.portfolios.push({ id: id || `pf_csv_${Date.now()}_${idx}`, name, blueprintAssignments: {}, nonBlueprintRoles: [] }); count++; }
+        else if (lv === 'lab') { const pf = state.portfolios.find(p => p.name.toLowerCase() === parent.toLowerCase() || p.id === parent); if (pf) { state.journeyLabs.push({ id: id || `lab_csv_${Date.now()}_${idx}`, portfolioId: pf.id, name, blueprintAssignments: {}, nonBlueprintRoles: [] }); count++; } }
+        else if (lv === 'domain') { const lab = state.journeyLabs.find(l => l.name.toLowerCase() === parent.toLowerCase() || l.id === parent); if (lab) { state.domains.push({ id: id || `dom_csv_${Date.now()}_${idx}`, labId: lab.id, name, blueprintAssignments: {}, nonBlueprintRoles: [] }); count++; } }
+        else if (lv === 'squad') { const dom = state.domains.find(d => d.name.toLowerCase() === parent.toLowerCase() || d.id === parent); if (dom) { state.squads.push({ id: id || `sq_csv_${Date.now()}_${idx}`, domainId: dom.id, name, size: parseInt(get(row, 'squadSize'), 10) || 7, blueprintAssignments: {}, nonBlueprintRoles: [] }); count++; } }
+      });
+    });
+  } else if (sec === 'blueprints') {
+    configCsvDraft.rows.forEach((row, idx) => {
+      const lv = normalizeMockupOrgLevel(get(row, 'level')); const name = get(row, 'roleName');
+      if (!lv || !name) return;
+      const list = getBlueprintRoles(lv);
+      const id = get(row, 'roleId'); const short = get(row, 'shortLabel') || name.slice(0, 14);
+      const existing = list.find(r => (id && r.id === id) || r.name.toLowerCase() === name.toLowerCase());
+      if (existing) { existing.name = name; existing.short = short; }
+      else { list.push({ id: id || `${lv}_bp_csv_${Date.now()}_${idx}`, name, short }); }
+      count++;
+    });
+  } else if (sec === 'roster') {
+    configCsvDraft.rows.forEach((row, idx) => {
+      const lv = normalizeMockupOrgLevel(get(row, 'level')); const team = get(row, 'teamName'); const roleName = get(row, 'roleName'); const roleId = get(row, 'roleId');
+      if (!lv || !team) return;
+      const unit = getUnitsForLevel(lv).find(u => u.name.toLowerCase() === team.toLowerCase() || u.id === team);
+      if (!unit) return;
+      const bp = getBlueprintRoles(lv).find(r => (roleId && r.id === roleId) || r.name.toLowerCase() === roleName.toLowerCase());
+      if (get(row, 'entryType').toLowerCase() !== 'deviation' && bp) {
+        unit.blueprintAssignments[bp.id] = get(row, 'assignedPerson');
+        count++;
+      } else if (roleName) {
+        unit.nonBlueprintRoles = unit.nonBlueprintRoles || [];
+        const dev = unit.nonBlueprintRoles.find(d => d.roleName.toLowerCase() === roleName.toLowerCase());
+        if (dev) { dev.holder = get(row, 'assignedPerson') || dev.holder; if (get(row, 'justification')) dev.justification = get(row, 'justification'); }
+        else { unit.nonBlueprintRoles.push({ id: `nbr_csv_${Date.now()}_${idx}`, roleName, holder: get(row, 'assignedPerson') || 'TBD', justification: get(row, 'justification') || 'Imported via CSV', status: get(row, 'status') || 'pending_pmo', pmoNote: get(row, 'pmoNote') || 'Imported via CSV', cooDecisionDate: null }); }
+        count++;
+      }
+    });
+  } else if (sec === 'goals') {
+    configCsvDraft.rows.forEach(row => {
+      const lv = normalizeMockupOrgLevel(get(row, 'level')); const team = get(row, 'teamName'); const code = get(row, 'code').toUpperCase(); const name = get(row, 'name');
+      const q = get(row, 'quarter') || state.activeQuarter;
+      if (!lv || !team || !code || !name) return;
+      const unit = getUnitsForLevel(lv).find(u => u.name.toLowerCase() === team.toLowerCase() || u.id === team);
+      if (!unit) return;
+      const rec = ensureKpiRecord(lv, unit.id, q);
+      const goal = parseFloat(get(row, 'goal')); if (Number.isNaN(goal)) return;
+      const minExpected = parseFloat(get(row, 'minExpected')) || goal;
+      const existing = rec.items.find(k => k.code.toUpperCase() === code);
+      if (existing) { existing.name = name; existing.goal = goal; existing.minExpected = minExpected; }
+      else { rec.items.push({ id: `k_${lv}_${unit.id}_${q.replace(/\s+/g,'')}_${code}`, code, name, unit: get(row, 'unit') || '%', direction: get(row, 'direction').toLowerCase().includes('low') ? 'lower' : 'higher', goal, minExpected, docUrl: get(row, 'docUrl') || null, parentKpiRef: null, actual: get(row, 'actual') ? parseFloat(get(row, 'actual')) : null }); }
+      count++;
+    });
+  } else if (sec === 'wow') {
+    configCsvDraft.rows.forEach(row => {
+      const lv = normalizeMockupOrgLevel(get(row, 'level')); const st = normalizeMockupStageId(get(row, 'stage'));
+      if (!lv || !st) return;
+      if (get(row, 'stageGoal')) state.stageGoals[lv][st] = get(row, 'stageGoal');
+      if (get(row, 'procedureName')) {
+        const isDef = get(row, 'targetType').toLowerCase() === 'default' || !get(row, 'teamName') || get(row, 'teamName').toLowerCase() === 'default';
+        const target = isDef ? getDefaultWowUnit(lv) : getUnitsForLevel(lv).find(u => u.name.toLowerCase() === get(row, 'teamName').toLowerCase());
+        if (target) {
+          const cur = getStageProcedure(lv, target, st);
+          const next = { ...cur, name: get(row, 'procedureName'), docUrl: get(row, 'docUrl') || cur.docUrl };
+          if (isDef) state.defaultStageProcedures[lv][st] = next;
+          else { target.stageProcedures = target.stageProcedures || {}; target.stageProcedures[st] = next; }
+        }
+      }
+      count++;
+    });
+  }
+  closeDrawer(); render();
+  showToast(`Imported ${count} rows into ${sec} from CSV.`);
+}
+function openConfigCsvImportDrawer(section) {
+  configCsvDraft = { section, initialSection: section, text: '', headers: [], rows: [], mapping: {}, mode: 'upsert' };
+  document.querySelector('#drawerBackdrop .drawer').style.width = 'min(800px, 100vw)';
+  renderConfigCsvDrawerBody();
   document.getElementById('drawerBackdrop').classList.add('open');
 }
 function openSopDrawer(sopId, stageCode, docUrl) {
@@ -7497,6 +7882,10 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowUp' && quickJumpItems.length) { e.preventDefault(); quickJumpActiveIdx = (quickJumpActiveIdx - 1 + quickJumpItems.length) % quickJumpItems.length; renderQuickJumpResults(); return; }
     if (e.key === 'Enter' && quickJumpItems.length) { e.preventDefault(); runQuickJumpItem(quickJumpActiveIdx); return; }
   }
+  if (e.key === 'Escape' && document.getElementById('userSwitcherBackdrop')?.classList.contains('open')) {
+    closeUserSwitcher();
+    return;
+  }
   if (e.key === 'Escape' && document.getElementById('drawerBackdrop')?.classList.contains('open')) {
     closeDrawer();
   }
@@ -7508,8 +7897,174 @@ const PERSIST_KEYS = [
   'portfolios', 'journeyLabs', 'domains', 'squads', 'blueprintRoles', 'stageGoals',
   'defaultStageProcedures', 'defaultWowVersionNames', 'quarterlyKpis',
   'healthchecks', 'customChecks', 'approachVersions', 'workItems',
-  'improvementActions', 'resultsSnapshots'
+  'improvementActions', 'resultsSnapshots', 'currentUserId'
 ];
+if (!state.currentUserId) state.currentUserId = 'admin';
+
+/* ===== ACTIVE USER / ROSTER SWITCHER & TEAM AUTO-FILTERING ===== */
+const NON_PERSON_ROSTER_RE = /^(vacant|n\/a|na|tbd|unassigned|none|-|—|\d+\s+engineers?)$/i;
+function getMockupRosterUsers() {
+  const out = [];
+  ['portfolio', 'lab', 'domain', 'squad'].forEach(level => {
+    const bpRoles = getBlueprintRoles(level);
+    getUnitsForLevel(level).forEach(unit => {
+      bpRoles.forEach(r => {
+        const raw = String(unit.blueprintAssignments?.[r.id] || '').trim();
+        if (!raw || NON_PERSON_ROSTER_RE.test(raw)) return;
+        out.push({
+          kind: 'roster',
+          id: `roster::${level}::${unit.id}::${r.id}`,
+          name: raw,
+          level,
+          unitId: unit.id,
+          unitName: unit.name,
+          roleId: r.id,
+          roleName: r.name,
+          isDeviation: false,
+        });
+      });
+      (unit.nonBlueprintRoles || []).forEach(d => {
+        const raw = String(d.holder || '').trim();
+        if (!raw || NON_PERSON_ROSTER_RE.test(raw)) return;
+        out.push({
+          kind: 'roster',
+          id: `roster::${level}::${unit.id}::${d.id}`,
+          name: raw,
+          level,
+          unitId: unit.id,
+          unitName: unit.name,
+          roleId: d.id,
+          roleName: d.roleName,
+          isDeviation: true,
+        });
+      });
+    });
+  });
+  return out;
+}
+function getActiveMockupUser() {
+  if (!state.currentUserId || state.currentUserId === 'admin') {
+    return { kind: 'admin', id: 'admin', name: 'Administrator', roleName: 'System Administrator', unitName: 'All Teams · Unrestricted' };
+  }
+  const found = getMockupRosterUsers().find(u => u.id === state.currentUserId);
+  if (found) return found;
+  state.currentUserId = 'admin';
+  return { kind: 'admin', id: 'admin', name: 'Administrator', roleName: 'System Administrator', unitName: 'All Teams · Unrestricted' };
+}
+function applyMockupUserAutoFilter(user) {
+  if (!user || user.kind === 'admin') {
+    state.scope = { portfolioId: 'all', labId: 'all', domainId: 'all', squadId: 'all' };
+    state.deliveryScope = { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all', teamFilter: null };
+    state.wowReadTarget = { level: '', unitId: '' };
+    state.wowHealthcheckTeam = { level: '', unitId: '' };
+    state.configWowTeam = { level: '', unitId: '' };
+    state.onboardingRoleId = null;
+    return;
+  }
+  const unit = getUnitsForLevel(user.level).find(u => u.id === user.unitId);
+  if (!unit) return;
+  const lin = getLineageFor(user.level, unit);
+  state.scope = {
+    portfolioId: lin.portfolio?.id || 'all',
+    labId: lin.lab?.id || 'all',
+    domainId: lin.domain?.id || 'all',
+    squadId: lin.squad?.id || 'all',
+  };
+  state.deliveryScope = {
+    portfolioId: lin.portfolio?.id || 'all',
+    portfolioEpicId: 'all',
+    businessEpicId: 'all',
+    capabilityId: 'all',
+    featureId: 'all',
+    teamFilter: { level: user.level, unitId: user.unitId },
+  };
+  state.wowReadTarget = { level: user.level, unitId: user.unitId };
+  state.wowHealthcheckTeam = { level: user.level, unitId: user.unitId };
+  state.configWowTeam = { level: user.level, unitId: user.unitId };
+  state.onboardingRoleId = user.isDeviation ? null : user.roleId;
+}
+function selectMockupActiveUser(userId) {
+  state.currentUserId = userId || 'admin';
+  const user = getActiveMockupUser();
+  applyMockupUserAutoFilter(user);
+  closeUserSwitcher();
+  render();
+  showToast(user.kind === 'admin'
+    ? 'Switched to Administrator (All Teams · Unrestricted).'
+    : `Logged in as ${user.name} — auto-filtered to ${user.unitName}.`);
+}
+function renderCurrentUserWidget() {
+  const user = getActiveMockupUser();
+  const av = document.getElementById('currentUserAvatar');
+  const nm = document.getElementById('currentUserName');
+  const sub = document.getElementById('currentUserSub');
+  const btn = document.getElementById('currentUserBtn');
+  if (!av || !nm || !sub || !btn) return;
+  if (user.kind === 'admin') {
+    av.textContent = '🛡️';
+    av.classList.add('is-admin');
+    nm.textContent = 'Administrator';
+    sub.textContent = 'All Teams · Unrestricted';
+    btn.title = 'Logged in as Administrator (All Teams · Unrestricted). Click to switch user.';
+  } else {
+    const initials = user.name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+    av.textContent = initials || '👤';
+    av.classList.remove('is-admin');
+    nm.textContent = user.name;
+    sub.textContent = `${user.roleName} · ${user.unitName}`;
+    btn.title = `Logged in as ${user.name} (${user.roleName} · ${user.unitName}). Click to switch user.`;
+  }
+}
+function openUserSwitcher() {
+  const bd = document.getElementById('userSwitcherBackdrop');
+  const inp = document.getElementById('userSwitcherInput');
+  if (!bd) return;
+  if (inp) inp.value = '';
+  renderUserSwitcherList();
+  bd.classList.add('open');
+  if (inp) setTimeout(() => inp.focus(), 20);
+}
+function closeUserSwitcher() {
+  const bd = document.getElementById('userSwitcherBackdrop');
+  if (bd) bd.classList.remove('open');
+}
+function renderUserSwitcherList() {
+  const list = document.getElementById('userSwitcherList');
+  if (!list) return;
+  const q = String(document.getElementById('userSwitcherInput')?.value || '').trim().toLowerCase();
+  const active = getActiveMockupUser();
+  const roster = getMockupRosterUsers().filter(u => !q || `${u.name} ${u.roleName} ${u.unitName} ${LEVEL_INFO[u.level].label}`.toLowerCase().includes(q));
+  const showAdmin = !q || 'administrator admin system unrestricted all teams'.includes(q);
+  let html = '';
+  if (showAdmin) {
+    html += `<div class="user-switcher-group">System Access (Not in Team Roster)</div>`;
+    html += `<button class="qj-item ${active.kind==='admin'?'active':''}" onclick="selectMockupActiveUser('admin')">
+      <span style="display:flex;align-items:center;gap:10px;">
+        <span class="user-avatar is-admin">🛡️</span>
+        <span><strong>Administrator</strong><div style="font-size:11px;color:var(--text-soft);">Unrestricted view · Does not auto-filter screens or appear in team rosters</div></span>
+      </span>
+      ${active.kind==='admin' ? '<span class="badge badge-approved">✓ Active</span>' : '<span class="badge badge-standard">Unfiltered</span>'}
+    </button>`;
+  }
+  ['portfolio', 'lab', 'domain', 'squad'].forEach(lv => {
+    const group = roster.filter(u => u.level === lv);
+    if (!group.length) return;
+    html += `<div class="user-switcher-group">${LEVEL_INFO[lv].plural} Roster (${group.length})</div>`;
+    group.forEach(u => {
+      const initials = u.name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+      const isAct = active.id === u.id;
+      html += `<button class="qj-item ${isAct?'active':''}" onclick="selectMockupActiveUser('${u.id.replace(/'/g, "\\'")}')">
+        <span style="display:flex;align-items:center;gap:10px;">
+          <span class="user-avatar">${initials}</span>
+          <span><strong>${u.name}</strong> ${u.isDeviation ? '<span class="badge badge-custom" style="font-size:10px;">Deviation</span>' : ''}<div style="font-size:11px;color:var(--text-soft);">${u.roleName} · ${u.unitName}</div></span>
+        </span>
+        ${isAct ? '<span class="badge badge-approved">✓ Active</span>' : levelTag(u.level)}
+      </button>`;
+    });
+  });
+  if (!html) html = '<div style="padding:20px;text-align:center;color:var(--text-soft);font-size:12.5px;">No matching roster users found.</div>';
+  list.innerHTML = html;
+}
 const DEFAULT_DEMO_SNAPSHOT = JSON.parse(JSON.stringify(
   PERSIST_KEYS.reduce((acc, k) => { acc[k] = state[k]; return acc; }, {})
 ));
@@ -7576,6 +8131,7 @@ function renderConfigDeliverables() {
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="collapseAllReviewNodes()">Collapse All</button>
         <button class="btn btn-secondary btn-sm" onclick="expandAllReviewNodes()">Expand All</button>
+        <button class="btn btn-secondary btn-sm" onclick="downloadMockupConfigCsv('deliverables')">📤 Export CSV</button>
         <button class="btn btn-secondary btn-sm" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
         <button class="btn btn-primary btn-sm" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
       </div>
@@ -7584,22 +8140,23 @@ function renderConfigDeliverables() {
     <div class="kpi-grid">
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">Deliverables in Scope</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value">${visibleItems.length}</div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${visibleItems.length}</span> <span class="badge badge-standard">In Scope</span></span></div>
         <div class="kpi-meta">${pfEpics} Portfolio Epics · ${busEpics} Business Epics · ${caps} Capabilities · ${feats} Features</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">Delivered (Resolution Date Set)</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value">${deliveredCnt} ${ragBadgeHtml('green', 'Delivered')}</div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${deliveredCnt}</span> ${ragBadgeHtml('green', 'Delivered')}</span></div>
         <div class="kpi-meta">Plotted on Trends &amp; QBR Section 02</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">In Flight</div>${metricPillHtml('delivery')}</div>
-        <div class="kpi-value">${inFlightCnt} ${ragBadgeHtml(inFlightCnt > 0 ? 'amber' : 'green', 'Active')}</div>
+        <div class="kpi-value"><span class="kpi-pair"><span>${inFlightCnt}</span> ${ragBadgeHtml(inFlightCnt > 0 ? 'amber' : 'green', 'Active')}</span></div>
         <div class="kpi-meta">Open deliverables awaiting Resolution Date</div>
       </div>
       <div class="kpi-card metric-delivery">
         <div class="kpi-card-head"><div class="kpi-label">Bulk Ingestion</div>${metricPillHtml('delivery')}</div>
         <div style="margin:8px 0 4px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-xs" onclick="downloadMockupConfigCsv('deliverables')">📤 Export CSV</button>
           <button class="btn btn-secondary btn-xs" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
           <button class="btn btn-primary btn-xs" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
         </div>
@@ -7672,6 +8229,16 @@ function render() {
           ? buildDeliveryScopeBarInnerHtml()
           : buildScopeBarInnerHtml();
     pageHeader.insertAdjacentElement('afterend', scopeBar);
+    const activeUser = getActiveMockupUser();
+    if (activeUser.kind === 'roster') {
+      const myTeamBtn = document.createElement('button');
+      myTeamBtn.type = 'button';
+      myTeamBtn.className = 'btn btn-ghost btn-xs';
+      myTeamBtn.style.marginLeft = '4px';
+      myTeamBtn.textContent = `👤 My Team (${activeUser.unitName})`;
+      myTeamBtn.onclick = () => { applyMockupUserAutoFilter(activeUser); render(); showToast(`Reset scope to ${activeUser.unitName}.`); };
+      scopeBar.appendChild(myTeamBtn);
+    }
 
     if (SINGLE_UNIT_VIEWS.has(state.view) && !(state.view === 'som' && (state.somViewMode === 'queue' || state.somViewMode === 'blueprint'))) {
       const noticeHtml = allScopeNoticeHtml(resolveFocusedContext());
@@ -7680,6 +8247,7 @@ function render() {
       }
     }
   }
+  renderCurrentUserWidget();
   persistAppState();
 }
 

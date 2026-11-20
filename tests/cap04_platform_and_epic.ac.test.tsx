@@ -192,12 +192,56 @@ describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21)
     await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
     expect(main.querySelector('.metric-pill-goals')).toBeTruthy();
 
-    // QBR 6-slide presentation HTML contains official ADS solid pillar badges
+    // QBR 6-slide presentation HTML contains official ADS solid pillar badges without the word "Metric"
     const state = createInitialState();
     const qbr = computeQbrData(state, state.qbrQuarter);
     const html = buildQbrPresentationHtml(state, qbr, false);
     expect(html).toContain('mpill-goals');
     expect(html).toContain('mpill-delivery');
     expect(html).toContain('mpill-wow');
+    expect(html).not.toMatch(/WoW Metric|Delivery Metric|Goals Metric/);
+  });
+
+  it('AC-FEAT-21.4: Metric pills omit the word "Metric" and KPI cards wrap each (metric value + descriptor badge) in a non-breaking .kpi-pair', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const main = document.getElementById('appContent')!;
+
+    const assertKpiPairsAndConcisePills = () => {
+      const pills = Array.from(main.querySelectorAll('.metric-pill'));
+      expect(pills.length).toBeGreaterThan(0);
+      pills.forEach((p) => {
+        expect(p.textContent).not.toMatch(/Metric/i);
+      });
+
+      const kpiValues = Array.from(main.querySelectorAll('.kpi-card .kpi-value'));
+      expect(kpiValues.length).toBeGreaterThan(0);
+      kpiValues.forEach((kv) => {
+        const pairs = Array.from(kv.querySelectorAll('.kpi-pair'));
+        const badges = Array.from(kv.querySelectorAll('.badge'));
+        expect(pairs.length).toBe(badges.length);
+        pairs.forEach((pair) => {
+          expect(pair.querySelector('.badge')).toBeTruthy();
+        });
+        badges.forEach((b) => {
+          expect(b.textContent).not.toMatch(/\d/);
+        });
+      });
+    };
+
+    // 1. Quarterly Business Review KPI cards
+    assertKpiPairsAndConcisePills();
+
+    // 2. Ways of Working Improvement KPI cards
+    await user.click(screen.getByRole('button', { name: /Ways of Working Improvement/i }));
+    assertKpiPairsAndConcisePills();
+
+    // 3. Goals Healthcheck KPI cards
+    await user.click(screen.getByRole('button', { name: /Goals Healthcheck/i }));
+    assertKpiPairsAndConcisePills();
+
+    // 4. Deliverables & Jira Import KPI cards
+    await user.click(screen.getByRole('button', { name: /Deliverables & Jira Import/i }));
+    assertKpiPairsAndConcisePills();
   });
 });

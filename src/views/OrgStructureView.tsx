@@ -1,10 +1,11 @@
 import React from 'react';
 import { useApp } from '@/state/AppContext';
 import { getDomainsForScope, getLabsForPortfolio, getSquadsForScope } from '@/domain/orgHelpers';
+import { downloadCsvFile, exportOrgStructureCsv } from '@/domain/configCsvEngine';
 import { LevelTag } from '@/components/common/Badges';
 
 export const OrgStructureView: React.FC = () => {
-  const { state, updateState, setScope, openTeamHealthcheck, openDrawer, deleteOrgUnit } = useApp();
+  const { state, updateState, setScope, openTeamHealthcheck, openDrawer, deleteOrgUnit, showToast } = useApp();
   const s = state.scope;
   const visibleLabs = getLabsForPortfolio(state, s.portfolioId);
   const visibleDoms = getDomainsForScope(state, s.portfolioId, s.labId);
@@ -30,6 +31,26 @@ export const OrgStructureView: React.FC = () => {
           <p className="page-desc">
             4-column cascading configurator driven by the Selected Scope bar. Click a parent card to filter children, or jump directly to Roster or Healthcheck.
           </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              const csv = exportOrgStructureCsv(state);
+              downloadCsvFile(csv, 'pdlc-organization-structure.csv');
+              showToast('Exported Organization Structure CSV template.');
+            }}
+          >
+            📤 Export CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => openDrawer({ type: 'config_csv_import', section: 'org' })}
+          >
+            📥 Import CSV
+          </button>
         </div>
       </div>
 

@@ -1,12 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type {
   AppState,
+  BaseOrgUnit,
   OrgLevel,
   SingleTeamSelection,
   StageId,
   ThemePreference,
   ViewId,
 } from '@/types/pdlc';
+import type { ConfigCsvSection } from '@/domain/configCsvEngine';
 import { STAGES } from '@/data/framework';
 import { createInitialState } from '@/data/seedData';
 import {
@@ -17,6 +19,13 @@ import {
 } from '@/domain/storage';
 import { getLineageFor, getUnitsForLevel } from '@/domain/orgHelpers';
 import { getDeliveryLineage } from '@/domain/workItemEngine';
+import {
+  ADMIN_USER,
+  applyUserAutoFilter,
+  getActiveUser,
+  getRosterUsers,
+  type ActiveUser,
+} from '@/domain/userSession';
 
 export type DrawerPayload =
   | null
@@ -31,6 +40,14 @@ export type DrawerPayload =
   | { type: 'org_edit'; level: OrgLevel; unitId: string | null }
   | { type: 'work_item_edit'; itemId: string | null }
   | { type: 'jira_csv_import' }
+  | {
+      type: 'config_csv_import';
+      section: ConfigCsvSection;
+      context?: {
+        quarter?: string;
+        selectedWowTarget?: { level: OrgLevel; unit: BaseOrgUnit; isDefault: boolean } | null;
+      };
+    }
   | { type: 'qbr_preview'; html: string };
 
 interface AppContextValue {
@@ -62,6 +79,11 @@ interface AppContextValue {
   closeDrawer: () => void;
   quickJumpOpen: boolean;
   setQuickJumpOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  activeUser: ActiveUser;
+  selectActiveUser: (userId: string) => void;
+  resetToMyTeam: () => void;
+  userSwitcherOpen: boolean;
+  setUserSwitcherOpen: React.Dispatch<React.SetStateAction<boolean>>;
   toast: string | null;
   showToast: (msg: string) => void;
   themePref: ThemePreference;
@@ -83,7 +105,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [state, setState] = useState<AppState>(() => hydrateStateFromStorage(createInitialState()));
   const [drawer, setDrawer] = useState<DrawerPayload>(null);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
+  const [userSwitcherOpen, setUserSwitcherOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const activeUser = getActiveUser(state);
   const [themePref, setThemePrefState] = useState<ThemePreference>(() => {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
@@ -120,9 +144,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => updater(prev));
   }, []);
 
+  const selectActiveUser = useCallback(
+    (userId: string) => {
+      let toastMsg = '';
+      setState((prev) => {
+        const nextUser: ActiveUser =
+          !userId || userId === 'admin'
+            ? ADMIN_USER
+            : getRosterUsers(prev).find((u) => u.id === userId) || ADMIN_USER;
+        toastMsg =
+          nextUser.kind === 'admin'
+            ? 'Switched to Administrator (All Teams · Unrestricted).'
+            : `Logged in as ${nextUser.name} — auto-filtered to ${nextUser.unitName}.`;
+        return applyUserAutoFilter(prev, nextUser);
+      });
+      setUserSwitcherOpen(false);
+      if (toastMsg) showToast(toastMsg);
+    },
+    [showToast]
+  );
+
+  const resetToMyTeam = useCallback(() => {
+    let teamName = '';
+    setState((prev) => {
+      const cur = getActiveUser(prev);
+      if (cur.kind !== 'roster') return prev;
+      teamName = cur.unitName;
+      return applyUserAutoFilter(prev, cur);
+    });
+    if (teamName) showToast(`Reset scope to ${teamName}.`);
+  }, [showToast]);
+
   const navigateTo = useCallback((view: ViewId) => {
     if (!view) return;
     setState((prev) => {
+      const curUser = getActiveUser(prev);
+      if (curUser.kind === 'roster') {
+        const autoFiltered = applyUserAutoFilter(prev, curUser);
+        return {
+          ...autoFiltered,
+          view,
+          activeDeliveryCheckItemId: null,
+        };
+      }
       const next: AppState = {
         ...prev,
         view,
@@ -197,17 +261,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (tier === 'all') {
           return {
             ...prev,
-            deliveryScope: { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all' },
+            deliveryScope: { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all', teamFilter: null },
           };
         }
         if (tier === 'portfolio') {
           return {
             ...prev,
-            deliveryScope: { portfolioId: id, portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all' },
+            deliveryScope: { portfolioId: id, portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all', teamFilter: null },
           };
         }
         if (id === 'all') {
-          const ds = { ...prev.deliveryScope };
+          const ds = { ...prev.deliveryScope, teamFilter: null };
           if (tier === 'portfolioEpic') {
             ds.portfolioEpicId = 'all'; ds.businessEpicId = 'all'; ds.capabilityId = 'all'; ds.featureId = 'all';
           } else if (tier === 'businessEpic') {
@@ -224,7 +288,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const lin = getDeliveryLineage(prev, item);
         return {
           ...prev,
-          deliveryScope: lin,
+          deliveryScope: { ...lin, teamFilter: null },
           selectedWorkItemId: id,
         };
       });
@@ -487,7 +551,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return;
       }
       if (e.key === 'Escape') {
-        if (quickJumpOpen) {
+        if (userSwitcherOpen) {
+          setUserSwitcherOpen(false);
+        } else if (quickJumpOpen) {
           setQuickJumpOpen(false);
         } else if (drawer) {
           setDrawer(null);
@@ -496,7 +562,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [quickJumpOpen, drawer]);
+  }, [quickJumpOpen, userSwitcherOpen, drawer]);
 
   return (
     <AppContext.Provider
@@ -522,6 +588,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeDrawer: () => setDrawer(null),
         quickJumpOpen,
         setQuickJumpOpen,
+        activeUser,
+        selectActiveUser,
+        resetToMyTeam,
+        userSwitcherOpen,
+        setUserSwitcherOpen,
         toast,
         showToast,
         themePref,

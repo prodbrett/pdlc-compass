@@ -158,6 +158,7 @@ export function createInitialState(): AppState {
 
   return {
     view: 'qbr',
+    currentUserId: 'admin',
     activeQuarter: curQ,
     resultsQuarter: RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1],
     qbrQuarter: curQ,
@@ -188,7 +189,7 @@ export function createInitialState(): AppState {
     configWowTeam: { level: '', unitId: '' },
     wowReadTarget: { level: '', unitId: '' },
     scope: { portfolioId: 'all', labId: 'all', domainId: 'all', squadId: 'all' },
-    deliveryScope: { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all' },
+    deliveryScope: { portfolioId: 'all', portfolioEpicId: 'all', businessEpicId: 'all', capabilityId: 'all', featureId: 'all', teamFilter: null },
     expandedNodes: {},
     expandedReviewNodes: {},
     selectedWorkItemId: 'wi_be_pur44',

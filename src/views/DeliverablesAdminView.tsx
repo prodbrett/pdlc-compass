@@ -11,6 +11,7 @@ import {
   getWorkItemPortfolioId,
   scheduleStatusInfo,
 } from '@/domain/workItemEngine';
+import { downloadCsvFile, exportDeliverablesCsv } from '@/domain/configCsvEngine';
 import {
   DeliveryLevelTag,
   LevelTag,
@@ -21,7 +22,7 @@ import {
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const DeliverablesAdminView: React.FC = () => {
-  const { state, updateState, openDrawer, deleteWorkItem, openDeliveryReviewForItem } = useApp();
+  const { state, updateState, openDrawer, deleteWorkItem, openDeliveryReviewForItem, showToast } = useApp();
   const scopedSet = getScopedDeliveryWorkItemSet(state);
   const visibleItems = state.workItems.filter((w) => scopedSet.has(w.id));
 
@@ -206,6 +207,17 @@ export const DeliverablesAdminView: React.FC = () => {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
+            onClick={() => {
+              const csv = exportDeliverablesCsv(state, true);
+              downloadCsvFile(csv, 'pdlc-deliverables-template.csv');
+              showToast('Exported current deliverables as CSV template.');
+            }}
+          >
+            📤 Export CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
             onClick={() => openDrawer({ type: 'jira_csv_import' })}
           >
             📥 Import Jira CSV
@@ -226,7 +238,12 @@ export const DeliverablesAdminView: React.FC = () => {
             <div className="kpi-label">Deliverables in Scope</div>
             <MetricPillarPill pillar="delivery" />
           </div>
-          <div className="kpi-value">{visibleItems.length}</div>
+          <div className="kpi-value">
+            <span className="kpi-pair">
+              <span>{visibleItems.length}</span>
+              <span className="badge badge-standard">In Scope</span>
+            </span>
+          </div>
           <div className="kpi-meta">
             {pfEpics} Portfolio Epics · {busEpics} Business Epics · {caps} Capabilities · {feats} Features
           </div>
@@ -237,7 +254,10 @@ export const DeliverablesAdminView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div className="kpi-value">
-            {deliveredCnt} <RagBadge rag="green" label="Delivered" />
+            <span className="kpi-pair">
+              <span>{deliveredCnt}</span>
+              <RagBadge rag="green" label="Delivered" />
+            </span>
           </div>
           <div className="kpi-meta">Plotted on Trends &amp; QBR Section 02</div>
         </div>
@@ -247,7 +267,10 @@ export const DeliverablesAdminView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div className="kpi-value">
-            {inFlightCnt} <RagBadge rag={inFlightCnt > 0 ? 'amber' : 'green'} label="Active" />
+            <span className="kpi-pair">
+              <span>{inFlightCnt}</span>
+              <RagBadge rag={inFlightCnt > 0 ? 'amber' : 'green'} label="Active" />
+            </span>
           </div>
           <div className="kpi-meta">Open deliverables awaiting Resolution Date</div>
         </div>
@@ -257,6 +280,17 @@ export const DeliverablesAdminView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div style={{ margin: '8px 0 4px', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-xs"
+              onClick={() => {
+                const csv = exportDeliverablesCsv(state, true);
+                downloadCsvFile(csv, 'pdlc-deliverables-template.csv');
+                showToast('Exported current deliverables as CSV template.');
+              }}
+            >
+              📤 Export CSV
+            </button>
             <button
               type="button"
               className="btn btn-secondary btn-xs"

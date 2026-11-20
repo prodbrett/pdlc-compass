@@ -256,6 +256,7 @@ export interface DeliveryScope {
   businessEpicId: string;
   capabilityId: string;
   featureId: string;
+  teamFilter?: { level: OrgLevel; unitId: string } | null;
 }
 
 export interface SingleTeamSelection {
@@ -275,6 +276,7 @@ export interface RagDistribution {
 
 export interface AppState {
   view: ViewId;
+  currentUserId: string;
   activeQuarter: string;
   resultsQuarter: string;
   qbrQuarter: string;

@@ -6,7 +6,7 @@ Build **PDLC Compass**, a client-side web application (**React + Vite + TypeScri
 
 `INTAKE` → `BACKLOG` → `IDEATE` → `READY` → `IN PROGRESS` → `DONE` → `RELEASED`
 
-The application organizes delivery around **two complementary hierarchies**—a **Team & Ways of Working hierarchy** (`Portfolios › Journey Labs › Domains › Squads`) and a **Delivery ownership hierarchy** (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)—structured cleanly across **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern** workspaces, with a unified **3-Pillar Metric Visual System** (`🧭 WoW Metric` · `📦 Delivery Metric` · `🎯 Goals Metric`) so leaders never confuse process health, delivery flow, and goal attainment.
+The application organizes delivery around **two complementary hierarchies**—a **Team & Ways of Working hierarchy** (`Portfolios › Journey Labs › Domains › Squads`) and a **Delivery ownership hierarchy** (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)—structured cleanly across **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern** workspaces, with a unified **3-Pillar Metric Visual System** (`🧭 WoW` · `📦 Delivery` · `🎯 Goals`) so leaders never confuse process health, delivery flow, and goal attainment.
 
 > [!NOTE]
 > **Terminology Standard**
@@ -68,14 +68,26 @@ The application organizes delivery around **two complementary hierarchies**—a 
    - **Full Work Item CRUD & Dedicated Admin Page (`Configure & Govern › Deliverables & Jira Import`)**:
      - Creating (`+ New Deliverable`), Editing (`✎`), Deleting (`🗑️` / `deleteWorkItem`), and bulk-importing Jira CSVs live in the dedicated **`Configure & Govern › Deliverables & Jira Import`** (`config_deliverables`) administration screen—keeping **`Review & Insights › Delivery Reviews`** strictly read-first and uncluttered.
      - Deleting a parent deliverable promotes its direct children to top-level (`parentWorkItemId = null`) rather than silently cascading deletion.
-   - **Jira CSV Import with Interactive Column Mapping (`src/domain/jiraCsvImport.ts`)**:
-     - RFC-4180 compliant CSV parser handling quoted multiline cells, escaped quotes, and UTF-8 BOMs.
-     - Slide-over **Import Jira CSV** drawer supporting file upload, paste, or **1-click Sample Jira CSV**, auto-mapping standard Jira column headers (`Issue Key`, `Summary`, `Issue Type`, `Status`, `Owning Team`, `Parent Key`, `Target Start`, `Target End`, `Due Date`, `Resolution Date` / `Resolved`, plus optional `IDEATE`/`READY`/`IN PROGRESS` durations).
+   - **Jira CSV Import & Template Export (`src/domain/jiraCsvImport.ts`, `src/domain/configCsvEngine.ts`)**:
+     - RFC-4180 compliant CSV parser and serializer handling quoted multiline cells, escaped quotes, and UTF-8 BOMs.
+     - Slide-over **Import Jira CSV** drawer supporting file upload, paste, **📤 Download Current as CSV Template**, **📋 Load Current Data into Editor**, or **1-click Sample Jira CSV**, auto-mapping standard Jira column headers (`Issue Key`, `Summary`, `Issue Type`, `Status`, `Owning Team`, `Parent Key`, `Target Start`, `Target End`, `Due Date`, `Resolution Date` / `Resolved`, `Outcome`, `Lessons`).
      - Live parsed preview table with row-level validation warnings, **Upsert by Reference Key** vs. **Append New** import modes, and automatic 2-pass **1-N Parent Key hierarchy linking** (`Portfolio Epic › Business Epic › Capability › Feature`).
+   - **Unified CSV Template Export & Bulk CSV Import Across All Configure & Govern Sections (`src/domain/configCsvEngine.ts`, `src/components/layout/ConfigCsvDrawerContent.tsx`)**:
+     - Every section under **Configure & Govern** (`Organization Structure`, `Role Blueprint & Roster` [both **Team Roster & Deviations** and **Default Role Blueprints**], `Quarterly Goals & Alignment`, `Ways of Working & Stage Goals`, and `Deliverables & Jira Import`) provides header **`📤 Export CSV`** (exporting currently stored data as a ready-to-edit RFC-4180 CSV template) and **`📥 Import CSV`** actions.
+     - The reusable **Configure & Govern CSV Import Drawer** provides file upload (`.csv`), **📤 Download Current as CSV Template**, **📋 Load Current Data into Editor**, paste-to-edit textarea, auto-mapped editable column dropdowns, **Upsert vs. Append** modes, and a live preview table with `New` / `Update` / `Skip` / `Error` badges.
+     - Domain-specific governance invariants are enforced on CSV import: topological top-down parent resolution for `Organization Structure`, PMO flag protection for `Default Role Blueprints`, built-in `TTM`/`TTE` protection + in-batch `Parent Goal Code` resolution for `Quarterly Goals`, and strictly-1-Accountable (`A`) RACI + Named Version (non-numeric) validation + `ApproachVersion` history logging for `Ways of Working & Stage Goals`.
    - Captures **Deliverable Stage Status** (`INTAKE` → `RELEASED`), **Target Start**, **Target End**, **Due Date**, and Jira **`Resolution Date`** (with live schedule variance lozenges: *Delivered On Time* / *Past Target* / *Delivered Late* / *In Flight*), plus **Owning Team** (from the org structure) and **1 Primary Goal + multiple Secondary Goals** restricted strictly to the Goals owned by that deliverable's owning team.
    - **Stage-Gated Delivery Healthcheck Runner**: Accounts for in-flight deliverables that are not yet completed—setting the deliverable's **Current Stage Status** makes only checks and duration fields **up to and including that status editable**, while all remaining future stages remain **visible in read-only locked preview** (`🔒 Upcoming · Locked`). Also captures **Outcome Rating**, **Measured Delivery Outcome**, **Lessons Learnt**, and **Recommended Approach Update**.
 
-4. **Executive Quarterly Business Review (QBR) & Full-Screen Presentation (`src/views/QbrView.tsx`, `src/domain/qbrEngine.ts`)**
+4. **Active User Session, Roster Switcher & Team Auto-Filtering (`src/domain/userSession.ts`, `src/components/layout/UserSwitcherModal.tsx`)**
+   - **Persistent Logged-In User Display**: Sidebar displays the currently logged-in user (avatar/initials, name, role & team subtitle) on every screen, defaulting to **`🛡️ Administrator`** (`All Teams · Unrestricted`) on startup.
+   - **Dynamic Roster User Switcher**: Clicking the logged-in user display opens a searchable modal listing:
+     - **`🛡️ Administrator`** (pinned at top — does **not** appear in any team `Role Blueprint & Roster` table or CSV export, and does **not** auto-filter any view to a team).
+     - **Roster Members** derived dynamically from all filled `blueprintAssignments` and `nonBlueprintRoles` across `Portfolios`, `Journey Labs`, `Domains`, and `Squads` (automatically excluding placeholders such as `Vacant`, `N/A`, `TBD`, or generic headcount strings like `4 Engineers`).
+   - **Automatic Team Filtering Across All Screens**: Selecting a roster user automatically filters all Team/WoW views (`scope` set to the user's org lineage), all Delivery views (`deliveryScope` filtered to the user's team/subtree + ancestor hierarchy), and all Single-Team views (`wowReadTarget`, `wowHealthcheckTeam`, `configWowTeam`, and `onboardingRoleId` for Playbooks) on login and upon view navigation—while still allowing manual exploration via the Scope Bar with a 1-click **`👤 My Team`** reset button.
+   - **Persistence & Safety**: Persists `currentUserId` in `localStorage` (`pdlc-compass:state-v1`) and gracefully falls back to `Administrator` if a roster member or their team is deleted.
+
+5. **Executive Quarterly Business Review (QBR) & Full-Screen Presentation (`src/views/QbrView.tsx`, `src/domain/qbrEngine.ts`)**
    - **Section 01 — Quarterly Goals Attainment (6-Quarter Trajectory)**:
      - Stacked bar chart (`QbrOkrChart.tsx`) showing 3 historical quarters, the shaded **Current Quarter**, and a **2-Quarter Projection** (`pad.top = 56`, `H = 315`), with dedicated non-overlapping `CURRENT` and `2-QUARTER PROJECTION` top header pills placed clearly above `N Goals` totals, paired with matching `.qbr-col-current` and `.qbr-col-proj` scorecard columns.
    - **Section 02 — Business Epics Delivery**:
@@ -98,17 +110,18 @@ To prevent users from accidentally misreading a **Ways of Working** metric as a 
 
 | Metric Pillar | Badge & Icon | Official ADS Light Tokens | Official ADS Dark Tokens | What It Represents |
 |---|---|---|---|---|
-| **WoW Metric** | `🧭 WoW Metric` | **ADS Purple (`P`)**: Pill `P800 #5E4DB2` / `#FFFFFF` (6.9:1) · Accent `P700 #6E5DC6` · Tint `P200 #DFD8FD` · Text `P1000 #352C63` (9.3:1) | Pill `P700 #6E5DC6` / `#FFFFFF` (5.4:1) · Accent `P400 #9F8FEF` · Border `P300 #B8ACF6` · Tint `P1000 #352C63` · Text `P200 #DFD8FD` | Stage Quality RAG checks, SOP/RACI maturity, Named WoW Versions, Peer Benchmarking |
-| **Delivery Metric** | `📦 Delivery Metric` | **ADS Teal (`T`)**: Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T700 #227D9B` · Tint `T200 #C6EDFB` · Text `T1000 #164555` (8.7:1) | Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T400 #6CC3E0` · Tint `T1000 #164555` · Text `T200 #C6EDFB` | Deliverables (`Portfolio Epic › Business Epic › Capability › Feature`), TTM/TTE flow durations, Delivery schedule (`Delivered On Time` / `Late`), Outcomes & Lessons |
-| **Goals Metric** | `🎯 Goals Metric` | **ADS Magenta (`M`)**: Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M700 #AE4787` · Border `M600 #CD519D` · Tint `M200 #FDD0EC` · Text `M1000 #50253F` (9.8:1) | Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M400 #E774BB` · Border `M300 #F797D2` · Tint `M1000 #50253F` · Text `M200 #FDD0EC` | Quarterly Goal targets & actuals (`Goal Met / Exceeded`, `Minimum Met`, `Below Minimum`), Parent Alignment Tree, Orphan Goals |
+| **WoW** | `🧭 WoW` | **ADS Purple (`P`)**: Pill `P800 #5E4DB2` / `#FFFFFF` (6.9:1) · Accent `P700 #6E5DC6` · Tint `P200 #DFD8FD` · Text `P1000 #352C63` (9.3:1) | Pill `P700 #6E5DC6` / `#FFFFFF` (5.4:1) · Accent `P400 #9F8FEF` · Border `P300 #B8ACF6` · Tint `P1000 #352C63` · Text `P200 #DFD8FD` | Stage Quality RAG checks, SOP/RACI maturity, Named WoW Versions, Peer Benchmarking |
+| **Delivery** | `📦 Delivery` | **ADS Teal (`T`)**: Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T700 #227D9B` · Tint `T200 #C6EDFB` · Text `T1000 #164555` (8.7:1) | Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T400 #6CC3E0` · Tint `T1000 #164555` · Text `T200 #C6EDFB` | Deliverables (`Portfolio Epic › Business Epic › Capability › Feature`), TTM/TTE flow durations, Delivery schedule (`Delivered On Time` / `Late`), Outcomes & Lessons |
+| **Goals** | `🎯 Goals` | **ADS Magenta (`M`)**: Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M700 #AE4787` · Border `M600 #CD519D` · Tint `M200 #FDD0EC` · Text `M1000 #50253F` (9.8:1) | Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M400 #E774BB` · Border `M300 #F797D2` · Tint `M1000 #50253F` · Text `M200 #FDD0EC` | Quarterly Goal targets & actuals (`Goal Met / Exceeded`, `Minimum Met`, `Below Minimum`), Parent Alignment Tree, Orphan Goals |
 
 ### Visual Signifiers Across the Application
 1. **Sidebar Navigation**: Each navigation item displays a subtle 8px colored dot matching its primary pillar (or multi-pillar dots on combined views like QBR and Delivery Rollup), paired with a persistent **Metric Pillars** legend card in the sidebar footer.
 2. **Page Header Badges & Multi-Pillar Legend Strips**:
-   - Single-pillar views display their pillar pill (`🧭 WoW Metric`, `📦 Delivery Metric`, or `🎯 Goals Metric`) directly above the page title.
+   - Single-pillar views display their concise pillar pill (`🧭 WoW`, `📦 Delivery`, or `🎯 Goals` — without the word `Metric`) directly above the page title.
    - Multi-pillar views (**Quarterly Business Review**, **Delivery Rollup**, **Ways of Working Improvement**, **Delivery Reviews**) display a compact **Metric Pillar Legend Strip** at the top of the page explaining each pillar represented on that screen.
-3. **KPI Cards & Section Cards**:
-   - Top summary KPI cards receive a 3px top accent border (`metric-kpi-wow`, `metric-kpi-delivery`, `metric-kpi-goals`) plus an inline pillar pill in the card header.
+3. **KPI Cards & Section Cards (Non-Breaking Large Metric Value Left of Descriptor Badge)**:
+   - Top summary KPI cards receive a 4px top accent border (`metric-wow`, `metric-delivery`, `metric-goals`) plus an inline pillar pill (`🧭 WoW`, `📦 Delivery`, `🎯 Goals`) in the card header.
+   - **KPI Card Metric Value Typography & Non-Breaking Pair Standard**: Across all `.kpi-card` summaries (`Quarterly Business Review`, `Ways of Working Improvement`, `Goals Healthcheck`, `Deliverables & Jira Import`, and QBR Slide 1), numeric metric values never appear inside `.badge` lozenges; instead, each metric number/percentage and its color-coded descriptor badge are wrapped together inside a non-breaking `.kpi-pair` container (`display: inline-flex; align-items: center; gap: 6px; white-space: nowrap`) so the large number on the left and its descriptor badge on the right never wrap onto separate lines or lose context.
    - Major report sections (e.g., QBR Sections 01, 02, 03) receive a matching 4px left accent border (`metric-section-goals`, `metric-section-delivery`, `metric-section-wow`).
 4. **Grouped 2-Row Table Headers**:
    - On **Delivery Rollup** and **Delivery Reviews**, multi-pillar tables use a top group header row (`🧭 WoW Metrics` | `📦 Delivery Metrics` | `🎯 Goals Metrics`) visually banding columns so users can tell at a glance which pillar each column measures.
@@ -182,18 +195,20 @@ flowchart TB
 - **`src/domain/kpiEngine.ts`**: Quarterly Goal management across 6 forward quarters (`Current` through `+5Q`) + 3 historical quarters (`-3Q` through `-1Q`), live TTM/TTE auto-derivation with manual override support, 3-tier evaluation (*Goal Met / Exceeded*, *Minimum Met*, *Below Minimum*), and vertical Parent Goal alignment / Orphan Goal detection.
 - **`src/domain/workItemEngine.ts`**: 4-level 1-N delivery hierarchy builder (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`), TTE/TTM stage-duration calculator, schedule status badge engine (*Delivered On Time*, *Delivered Late*, *Past Target*, *In Flight* from `dueDate` & Jira `resolutionDate`), and stage-gated check reachability.
 - **`src/domain/jiraCsvImport.ts`**: RFC-4180 CSV parser, smart Jira column auto-mapper (mapping `Resolution Date` or `Resolved` → `resolutionDate`), row preview & validation, Upsert vs. Append mode, and 2-pass `Parent Key` linking.
+- **`src/domain/configCsvEngine.ts`**: RFC-4180 CSV serializer (`escapeCsvCell`, `serializeCsv`, `downloadCsvFile`) and complete export-as-template, column auto-mapping, preview validation, and upsert/append import engines for all 5 **Configure & Govern** domains (`Organization Structure`, `Default Role Blueprints`, `Team Roster & Deviations`, `Quarterly Goals & Alignment`, `Ways of Working & Stage Goals`, plus Jira-compatible `Deliverables` template export).
 - **`src/domain/qbrEngine.ts`**: Reconciled Executive QBR data model (Section 01 6-quarter Goals attainment, Section 02 Delivered & Due-Undelivered Business Epics grouped by Portfolio › Portfolio Epic, Section 03 Portfolio Ways of Working Health aggregated from **Journey Lab** standard healthchecks) + standalone 6-slide 16:9 HTML presentation generator (`buildQbrPresentationHtml`) with clean executive formatting (no methodology links, short codes, or Jira reference IDs).
 - **`src/domain/compareEngine.ts`**: Cross-team benchmarking and peer-learning recommendations (*Approved Approaches to Try* vs. *Apply Existing Approach More Successfully*).
-- **`src/domain/storage.ts`**: Validated JSON import (Replace / Merge) and export, Markdown exporters, and workspace reset.
+- **`src/domain/userSession.ts`**: Dynamic roster user discovery (`getRosterUsers`, excluding placeholders and never including `Administrator`), active user resolution (`getActiveUser` with safe fallback to `admin`), and team auto-filter state builder (`applyUserAutoFilter`).
+- **`src/domain/storage.ts`**: Validated JSON import (Replace / Merge) and export, `localStorage` persistence (including `currentUserId`), Markdown exporters, and workspace reset.
 
 ### 4. Interactive Visualizations & Layout (`src/components/`)
 - **`src/components/charts/RagTrendChart.tsx`**: Flagship dual-axis SVG chart with 100% stacked RAG bars + green top cap stroke, right Y-axis (Days), Blue TTM & Teal TTE actual lines + dashed Goal/Min reference lines + point labels, staggered clickable Purple Named WoW Version top pills with dashed vertical guides, staggered clickable Delivered Item pills (on-time green / late red by `Resolution Date`) with stems & bottom dots linking to Delivery Reviews, and X-axis ADS RAG `%` lozenges.
 - **`src/components/charts/QbrOkrChart.tsx`**: 6-quarter stacked Goals Attainment SVG chart (`pad.top = 56`, `H = 315`) with non-overlapping `CURRENT` and `2-QUARTER PROJECTION` top header pills positioned above `N Goals` totals and shaded quarter columns.
-- **`src/components/layout/AppShell.tsx`, `Sidebar.tsx`, `ScopeBar.tsx`, `SlideOverDrawer.tsx`, `QuickJumpModal.tsx`**:
-  - Left sidebar cleanly divided into **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**, with `Ctrl/Cmd+K` Quick Jump across views, teams, deliverables, and Goals.
-  - Contextual **Selected Scope** bar directly beneath page title & description switching automatically between Team/WoW scope and Delivery scope.
+- **`src/components/layout/Sidebar.tsx`, `ScopeBar.tsx`, `SlideOverDrawer.tsx`, `QuickJumpModal.tsx`, `UserSwitcherModal.tsx`**:
+  - Left sidebar cleanly divided into **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**, featuring the persistent clickable **Active User Session** display (opening `UserSwitcherModal`) and `Ctrl/Cmd+K` Quick Jump across views, teams, deliverables, and Goals.
+  - Contextual **Selected Scope** bar directly beneath page title & description switching automatically between Team/WoW scope, Single-Team selector, and Delivery scope, with a 1-click **`👤 My Team`** reset button whenever a roster user is logged in.
   - Reusable `SlideOverDrawer` plus `100vw × 100vh` full-viewport presentation fallback overlay.
-- **`src/components/JiraCsvImportDrawer.tsx`**: Interactive Jira CSV import wizard with file upload, paste, Sample CSV loader, column mapping dropdowns, live preview table, Upsert/Append toggle, and import summary.
+- **`src/components/layout/ConfigCsvDrawerContent.tsx` & `SlideOverDrawer.tsx`**: Interactive CSV import & template export wizards across all 5 Configure & Govern sections (file upload, Download Current as CSV Template, Load Current Data into Editor, paste, auto-mapped column dropdowns, live validation preview table, Upsert/Append toggle, dataset switcher for Role Blueprint vs. Roster, and import summary toast).
 
 ### 5. Workspace Views (`src/views/`)
 - **Review & Insights**:
@@ -209,12 +224,12 @@ flowchart TB
   9. `WowHealthcheckView.tsx` — Single-team Standard + Custom Ways of Working Healthcheck runner.
   10. `DeliveryHealthcheckView.tsx` — Stage-gated Delivery Healthcheck runner (editable up to current stage; locked preview for upcoming stages) + owning-team Goal selector.
   11. `ResultsHealthcheckView.tsx` — **Goals Healthcheck** capturing quarterly Goal actuals & commentary across the current quarter and previous 3 quarters (`-3Q` through `Current`), with live telemetry auto-derivation & override support.
-- **Configure & Govern**:
-  12. `OrgStructureView.tsx` — 4-column cascading org configurator with create, edit, re-parent, and cascading `deleteOrgUnit`.
-  13. `RoleBlueprintView.tsx` — Standard Operating Model Role Blueprints & Roster with 3 tabs: **`🏛️ Team Roster`** (per-team assignments & non-blueprint deviation requests), **`📐 Default Blueprints`** (configure default roles per org level — Portfolio, Journey Lab, Domain, Squad — with add/rename/remove/reset propagating live to Rosters, RACI, Playbooks & QBR), and **`⚖️ Deviation Queue`** (`PMO → COO` approval inbox).
-  14. `QuarterlyOkrsView.tsx` — **Quarterly Goals & Alignment** manager (6-quarter forward selector, Team Tables & Alignment Tree views, Orphan Goals filter, Parent Goal mapping, methodology doc links, and `deleteKpiItem`).
-  15. `ConfigWowView.tsx` — Editable stage procedures, Single-Accountable (`A`) RACI enforcement, Named Approach Version publishing, and per-level Stage Goals.
-  16. `DeliverablesAdminView.tsx` — **Deliverables & Jira Import** (`config_deliverables`): dedicated administration workspace for creating (`+ New Deliverable`), editing (`✎`), deleting (`🗑️`), and bulk-importing Jira CSV work items (`📥 Import Jira CSV`) across the 4-tier delivery hierarchy.
+- **Configure & Govern** *(all 5 views include **`📤 Export CSV`** template download and **`📥 Import CSV`** bulk upload with column mapping & live preview)*:
+  12. `OrgStructureView.tsx` — 4-column cascading org configurator with create, edit, re-parent, cascading `deleteOrgUnit`, and Organization Structure CSV export/import (including top-down in-batch parent resolution).
+  13. `RoleBlueprintView.tsx` — Standard Operating Model Role Blueprints & Roster with 3 tabs: **`🏛️ Team Roster`** (per-team assignments & non-blueprint deviation requests), **`📐 Default Blueprints`** (configure default roles per org level — Portfolio, Journey Lab, Domain, Squad — with add/rename/remove/reset propagating live to Rosters, RACI, Playbooks & QBR), and **`⚖️ Deviation Queue`** (`PMO → COO` approval inbox), plus context-aware CSV export/import supporting both **Team Roster & Deviations** and **Default Role Blueprints**.
+  14. `QuarterlyOkrsView.tsx` — **Quarterly Goals & Alignment** manager (6-quarter forward selector, Team Tables & Alignment Tree views, Orphan Goals filter, Parent Goal mapping, methodology doc links, `deleteKpiItem`, and Quarterly Goals CSV export/import with in-batch `Parent Goal Code` resolution).
+  15. `ConfigWowView.tsx` — Editable stage procedures, Single-Accountable (`A`) RACI enforcement, Named Approach Version publishing, per-level Stage Goals, and Ways of Working & Stage Goals CSV export/import (available on both the blank-slate picker and selected team/default headers).
+  16. `DeliverablesAdminView.tsx` — **Deliverables & Jira Import** (`config_deliverables`): dedicated administration workspace for creating (`+ New Deliverable`), editing (`✎`), deleting (`🗑️`), exporting currently stored deliverables as a Jira-compatible CSV template (`📤 Export CSV`), and bulk-importing Jira CSV work items (`📥 Import Jira CSV`) across the 4-tier delivery hierarchy.
 
 ---
 
@@ -235,13 +250,15 @@ flowchart TB
    ```bash
    npm run typecheck
    ```
-2. **Unit & Integration AC Test Pack (Vitest + React Testing Library — 36+ tests)**:
+2. **Unit & Integration AC Test Pack (Vitest + React Testing Library — 7 test files / 45 tests)**:
    ```bash
-   npm run test:run
+   npm test -- --run
    ```
    - `tests/domain.ac.test.ts` — Direct RAG distribution (standard vs. custom check exclusion), Quarterly Goals 3-tier evaluation & parent alignment, 4-level Delivery hierarchy & schedule badges (*Delivered On Time* / *Delivered Late* / *Due · Undelivered*), QBR Section 01–03 aggregation (confirming Journey Lab Ways of Working healthchecks in Section 03 and clean executive presentation HTML without short codes/Jira keys/methodology links), and cascading `deleteOrgUnit`, `deleteKpiItem`, and `deleteWorkItem`.
-   - `tests/jiraCsvImport.ac.test.ts` — RFC-4180 CSV parsing, smart column mapping (`Resolution Date` / `Resolved`), validation warnings, Upsert vs. Append import, and 1-N `Parent Key` hierarchy linking.
-   - `tests/app.ui.ac.test.tsx` — End-to-end UI tests covering navigation across all 3 workspaces, Light/Dark theme switching, `Goals` & `Delivered` terminology, Quick Jump (`Ctrl/Cmd+K`), stage-gated Delivery Healthcheck, QBR full-screen presentation launch, and Ways of Working Improvement chart + 4-column Chart Key.
+   - `tests/workitems_and_deletion.ac.test.tsx` — RFC-4180 Jira CSV parsing, smart column mapping (`Resolution Date` / `Resolved`), validation warnings, Upsert vs. Append import, 1-N `Parent Key` hierarchy linking, and full team/goal/work-item CRUD & deletion flows.
+   - `tests/config_csv_import_export.ac.test.tsx` — Round-trip CSV Template Export → Edit → Bulk CSV Import domain & end-to-end UI tests across all 5 **Configure & Govern** sections (`Organization Structure`, `Default Role Blueprints`, `Team Roster & Deviations`, `Quarterly Goals & Alignment`, `Ways of Working & Stage Goals`, and `Deliverables & Jira Import`), including single-Accountable RACI validation, numeric-only Named Version rejection, in-batch parent linking, and live UI updates.
+   - `tests/user_session_and_autofilter.ac.test.tsx` — Active User display, Roster Switcher dynamic discovery (excluding placeholders & Administrator from team rosters), automatic team filtering across Team/WoW, Delivery, and Single-Team screens on login & navigation, manual Scope Bar exploration + `My Team` reset, switching back to unrestricted `Administrator`, and `localStorage` persistence.
+   - `tests/cap01_review_insights.ac.test.tsx`, `tests/cap02_inspect_adapt.ac.test.tsx`, `tests/cap03_configure_govern.ac.test.tsx`, `tests/cap04_platform_and_epic.ac.test.tsx` — Full UI acceptance test packs mapped 1:1 to Business Epic `BE-01`, `CAP-01`..`CAP-04`, and `FEAT-01`..`FEAT-24`.
 3. **Production Build**:
    ```bash
    npm run build
@@ -255,3 +272,9 @@ flowchart TB
 3. **Ways of Working Improvement & Trends**: Verify stacked RAG bars, Blue TTM & Teal TTE lines + dashed Goal/Min reference lines, staggered WoW Version & Delivered Item pills, X-axis RAG lozenges, and the 4-column Chart Key.
 4. **Quarterly Business Review**: Verify non-overlapping `CURRENT` & `2-QUARTER PROJECTION` pills in Section 01, Delivered & Due-Undelivered Business Epics in Section 02, Journey Lab WoW Healthchecks in Section 03, absence of methodology links/short codes/Jira reference IDs, and true full-screen 6-slide presentation launch.
 5. Verify full persistence across page reload and round-trip JSON Export → Clear → JSON Import.
+
+---
+
+## Roadmap & Future ToDos
+
+- [ ] **ToDo — Role-Based Access Control (RBAC):** Enforce granular view, edit, and approval permissions based on the active logged-in user's role (e.g., restricting `Configure & Govern` writes, PMO → COO Deviation approvals, and Default Blueprint edits to authorized governance roles or `Administrator`, while scoping team members to their own team's Inspect & Adapt workflows).

@@ -95,10 +95,13 @@ The interactive prototype is completely self-contained and requires no build ste
 
 ## Roadmap
 
-- [x] Domain model, 7-stage PDLC framework, dual hierarchies, OKR/KPI alignment, and Atlassian Design System styling
+- [x] Domain model, 7-stage PDLC framework, dual hierarchies, Goals alignment, and Atlassian Design System styling
 - [x] Full interactive HTML prototype (`mockup/pdlc-compass-mockup.html`) including QBR presentation export
-- [ ] Production **React + Vite + TypeScript + Tailwind CSS** client-side application with `localStorage` persistence and Zod-validated JSON import/export (see [`docs/implementation_plan.md`](docs/implementation_plan.md))
-- [ ] Automated unit & integration test suite (Vitest + React Testing Library)
+- [x] Production **React + Vite + TypeScript + Tailwind CSS** client-side application with `localStorage` persistence and Zod-validated state hydration (see [`docs/implementation_plan.md`](docs/implementation_plan.md))
+- [x] Automated unit & integration Acceptance Criteria test suite (Vitest + React Testing Library)
+- [x] Unified CSV template export & bulk CSV import across all Configure & Govern sections (Organization Structure, Role Blueprint & Roster, Quarterly Goals, Ways of Working, and Deliverables)
+- [x] Active User session display, Roster User switcher with automatic team filtering across screens, and unrestricted `Administrator` mode
+- [ ] **ToDo: Role-Based Access Control (RBAC)** — Enforce granular view, edit, and governance approval permissions (e.g., PMO → COO approvals, Default Blueprint administration, team-scoped healthchecks) based on the active logged-in user's role and Administrator privileges
 
 ---
 

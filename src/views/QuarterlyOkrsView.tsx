@@ -12,6 +12,7 @@ import {
   isAutoDerivedKpiCode,
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
+import { downloadCsvFile, exportQuarterlyGoalsCsv } from '@/domain/configCsvEngine';
 import { LevelTag, OkrDocLink, RagBadge } from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
@@ -228,6 +229,31 @@ export const QuarterlyOkrsView: React.FC = () => {
               📊 Capture Actuals →
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              const csv = exportQuarterlyGoalsCsv(state, state.activeQuarter);
+              const fname = `pdlc-quarterly-goals-${state.activeQuarter.replace(/\s+/g, '-')}.csv`;
+              downloadCsvFile(csv, fname);
+              showToast(`Exported Quarterly Goals CSV template: ${fname}`);
+            }}
+          >
+            📤 Export CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() =>
+              openDrawer({
+                type: 'config_csv_import',
+                section: 'goals',
+                context: { quarter: state.activeQuarter },
+              })
+            }
+          >
+            📥 Import CSV
+          </button>
         </div>
       </div>
 

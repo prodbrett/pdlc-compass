@@ -82,19 +82,53 @@ export const RagCompactBarCell: React.FC<{ dist: RagDistribution }> = ({ dist })
   );
 };
 
+export const KpiRagValues: React.FC<{ dist: RagDistribution }> = ({ dist }) => (
+  <div className="kpi-value">
+    <span className="kpi-pair">
+      <span>{dist.greenPct}%</span>
+      <span className="badge rag-green" title={`Green: ${dist.green}/${dist.total} (${dist.greenPct}%)`}>
+        Green
+      </span>
+    </span>
+    <span className="kpi-pair">
+      <span>{dist.amberPct}%</span>
+      <span className="badge rag-amber" title={`Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%)`}>
+        Amber
+      </span>
+    </span>
+    <span className="kpi-pair">
+      <span>{dist.redPct}%</span>
+      <span className="badge rag-red" title={`Red: ${dist.red}/${dist.total} (${dist.redPct}%)`}>
+        Red
+      </span>
+    </span>
+  </div>
+);
+
 export const OkrAttainmentCounts: React.FC<{ green: number; amber: number; red: number }> = ({
   green,
   amber,
   red,
 }) => (
-  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-    <span className="badge rag-green">
-      {green} Goal{green === 1 ? '' : 's'} Met/Exceeded
+  <div className="kpi-value">
+    <span className="kpi-pair">
+      <span>{green}</span>
+      <span className="badge rag-green" title={`Goals Met or Exceeded: ${green}`}>
+        Met/Exceeded
+      </span>
     </span>
-    <span className="badge rag-amber">
-      {amber} Minimum{amber === 1 ? '' : 's'} Met
+    <span className="kpi-pair">
+      <span>{amber}</span>
+      <span className="badge rag-amber" title={`Minimums Met: ${amber}`}>
+        Min Met
+      </span>
     </span>
-    <span className="badge rag-red">{red} Below Minimum</span>
+    <span className="kpi-pair">
+      <span>{red}</span>
+      <span className="badge rag-red" title={`Below Minimum: ${red}`}>
+        Below Min
+      </span>
+    </span>
   </div>
 );
 

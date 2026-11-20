@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import type { AppState } from '@/types/pdlc';
+import { applyUserAutoFilter, getActiveUser } from '@/domain/userSession';
 
 export const STATE_STORAGE_KEY = 'pdlc-compass:state-v1';
 export const THEME_STORAGE_KEY = 'pdlc-compass:theme-pref';
 
 const PersistedSchema = z.object({
   v: z.literal(1),
+  currentUserId: z.string().optional(),
   portfolios: z.array(z.any()),
   journeyLabs: z.array(z.any()),
   domains: z.array(z.any()),
@@ -27,6 +29,7 @@ export function persistStateToStorage(state: AppState): void {
   try {
     const payload = {
       v: 1 as const,
+      currentUserId: state.currentUserId || 'admin',
       portfolios: state.portfolios,
       journeyLabs: state.journeyLabs,
       domains: state.domains,
@@ -56,8 +59,9 @@ export function hydrateStateFromStorage(baseState: AppState): AppState {
     const parsed = PersistedSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return baseState;
     const d = parsed.data;
-    return {
+    const hydrated: AppState = {
       ...baseState,
+      currentUserId: d.currentUserId || 'admin',
       portfolios: d.portfolios,
       journeyLabs: d.journeyLabs,
       domains: d.domains,
@@ -74,6 +78,8 @@ export function hydrateStateFromStorage(baseState: AppState): AppState {
       improvementActions: d.improvementActions,
       resultsSnapshots: d.resultsSnapshots,
     };
+    const active = getActiveUser(hydrated);
+    return active.kind === 'roster' ? applyUserAutoFilter(hydrated, active) : hydrated;
   } catch {
     return baseState;
   }

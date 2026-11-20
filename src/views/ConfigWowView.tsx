@@ -2,12 +2,30 @@ import React from 'react';
 import { LEVEL_INFO, STAGES } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { resolveSingleTeamSelection } from '@/domain/orgHelpers';
+import { downloadCsvFile, exportWowConfigCsv } from '@/domain/configCsvEngine';
 import { LevelTag, RaciGrid, SingleTeamPickerCard } from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const ConfigWowView: React.FC = () => {
-  const { state, updateState, showToast } = useApp();
+  const { state, updateState, openDrawer, showToast } = useApp();
   const selected = resolveSingleTeamSelection(state, state.configWowTeam, true);
+
+  const exportWowCsv = () => {
+    const csv = exportWowConfigCsv(state, selected);
+    const fname = selected
+      ? `pdlc-wow-${selected.level}-${selected.isDefault ? 'default' : selected.unit.id}.csv`
+      : 'pdlc-ways-of-working-and-goals.csv';
+    downloadCsvFile(csv, fname);
+    showToast(`Exported Ways of Working CSV template: ${fname}`);
+  };
+
+  const openWowCsvImport = () => {
+    openDrawer({
+      type: 'config_csv_import',
+      section: 'wow',
+      context: { selectedWowTarget: selected },
+    });
+  };
 
   if (!selected) {
     return (
@@ -19,6 +37,14 @@ export const ConfigWowView: React.FC = () => {
             <p className="page-desc">
               Select a level&apos;s <strong>Default Ways of Working</strong> or a specific team below to configure procedures, single-Accountable RACI, Named Versions, and Stage Goals.
             </p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={exportWowCsv}>
+              📤 Export CSV
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={openWowCsvImport}>
+              📥 Import CSV
+            </button>
           </div>
         </div>
         <SingleTeamPickerCard
@@ -45,7 +71,15 @@ export const ConfigWowView: React.FC = () => {
             Edit procedures, Documentation &amp; SOP links, Single-Accountable RACI, and per-level High-Level Stage Goals.
           </p>
         </div>
-        <span className="badge badge-custom">🏷️ Active: {unit.activeVersionName || 'Baseline'}</span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={exportWowCsv}>
+            📤 Export CSV
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={openWowCsvImport}>
+            📥 Import CSV
+          </button>
+          <span className="badge badge-custom">🏷️ Active: {unit.activeVersionName || 'Baseline'}</span>
+        </div>
       </div>
 
       {state.pendingLessonBanner && (

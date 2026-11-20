@@ -7,6 +7,7 @@ import { getTtmTteTargets } from '@/domain/kpiEngine';
 import { computeWorkItemFlow, scheduleStatusInfo } from '@/domain/workItemEngine';
 import {
   DeliveryLevelTag,
+  KpiRagValues,
   LevelTag,
   OkrAttainmentCounts,
   OutcomeBadge,
@@ -95,9 +96,7 @@ export const QbrView: React.FC = () => {
             <div className="kpi-label">Goal Attainment ({qbr.quarter})</div>
             <MetricPillarPill pillar="goals" />
           </div>
-          <div style={{ margin: '8px 0 6px' }}>
-            <OkrAttainmentCounts green={curPt.green} amber={curPt.amber} red={curPt.red} />
-          </div>
+          <OkrAttainmentCounts green={curPt.green} amber={curPt.amber} red={curPt.red} />
           <div className="kpi-meta">
             {curPt.total} measured Goals ({qbr.okrScopeLabel}) · {qoqDelta >= 0 ? '+' : ''}{qoqDelta} vs {prevPt.quarter}
           </div>
@@ -107,9 +106,7 @@ export const QbrView: React.FC = () => {
             <div className="kpi-label">2-Quarter Goal Projection ({qbr.projQuarters[1]})</div>
             <MetricPillarPill pillar="goals" />
           </div>
-          <div style={{ margin: '8px 0 6px' }}>
-            <OkrAttainmentCounts green={proj2Pt.green} amber={proj2Pt.amber} red={proj2Pt.red} />
-          </div>
+          <OkrAttainmentCounts green={proj2Pt.green} amber={proj2Pt.amber} red={proj2Pt.red} />
           <div className="kpi-meta">
             Projected ({projDelta >= 0 ? '+' : ''}{projDelta} Goals Met/Exceeded vs {qbr.quarter})
           </div>
@@ -120,10 +117,14 @@ export const QbrView: React.FC = () => {
             <MetricPillarPill pillar="delivery" />
           </div>
           <div className="kpi-value">
-            <span>{qbr.completedBusEpics.length}</span>
-            <RagBadge rag="green" label="Delivered" />
-            <span>{qbr.dueUnresolvedBusEpics.length}</span>
-            <RagBadge rag={qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green'} label="Due · Undelivered" />
+            <span className="kpi-pair">
+              <span>{qbr.completedBusEpics.length}</span>
+              <RagBadge rag="green" label="Delivered" />
+            </span>
+            <span className="kpi-pair">
+              <span>{qbr.dueUnresolvedBusEpics.length}</span>
+              <RagBadge rag={qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green'} label="Due · Undelivered" />
+            </span>
           </div>
           <div className="kpi-meta">
             {qbr.completedBusEpics.length} delivered in {qbr.quarter} · {qbr.dueUnresolvedBusEpics.length} due without Resolution Date
@@ -134,9 +135,7 @@ export const QbrView: React.FC = () => {
             <div className="kpi-label">Ways of Working Health ({qbr.quarter})</div>
             <MetricPillarPill pillar="wow" />
           </div>
-          <div style={{ margin: '7px 0 5px' }}>
-            <RagDistLozenges dist={qbr.wowOverall} />
-          </div>
+          <KpiRagValues dist={qbr.wowOverall} />
           <div className="kpi-meta">
             {qbr.wowOverall.green}G · {qbr.wowOverall.amber}A · {qbr.wowOverall.red}R ({qbr.wowOverall.total} Journey Lab checks across {qbr.wowOverall.labCount} Lab{qbr.wowOverall.labCount === 1 ? '' : 's'})
           </div>

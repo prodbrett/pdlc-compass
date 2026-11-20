@@ -2,6 +2,7 @@ import React from 'react';
 import type { ViewId } from '@/types/pdlc';
 import type { MetricPillarKey } from '@/components/ui/MetricPillar';
 import { useApp } from '@/state/AppContext';
+import { getUserInitials } from '@/domain/userSession';
 
 interface NavItemDef {
   view: ViewId;
@@ -42,6 +43,8 @@ export const Sidebar: React.FC = () => {
     updateState,
     navigateTo,
     setQuickJumpOpen,
+    activeUser,
+    setUserSwitcherOpen,
     themePref,
     setThemePref,
     resetDemoData,
@@ -69,6 +72,34 @@ export const Sidebar: React.FC = () => {
           {state.sidebarCollapsed ? '»' : '«'}
         </button>
       </div>
+
+      <button
+        type="button"
+        id="currentUserBtn"
+        data-testid="current-user-btn"
+        className="user-session-btn"
+        onClick={() => setUserSwitcherOpen(true)}
+        title={
+          activeUser.kind === 'admin'
+            ? 'Logged in as Administrator (All Teams · Unrestricted). Click to switch user.'
+            : `Logged in as ${activeUser.name} (${activeUser.roleName} · ${activeUser.unitName}). Click to switch user.`
+        }
+      >
+        <span className={`user-avatar${activeUser.kind === 'admin' ? ' is-admin' : ''}`}>
+          {activeUser.kind === 'admin' ? '🛡️' : getUserInitials(activeUser.name)}
+        </span>
+        <span className="user-meta">
+          <span className="user-name">{activeUser.name}</span>
+          <span className="user-sub">
+            {activeUser.kind === 'admin'
+              ? activeUser.unitName
+              : `${activeUser.roleName} · ${activeUser.unitName}`}
+          </span>
+        </span>
+        <span className="user-chevron" style={{ fontSize: 11, color: 'var(--text-soft)' }}>
+          ⇅
+        </span>
+      </button>
 
       <button
         type="button"

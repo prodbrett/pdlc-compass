@@ -22,19 +22,21 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-09** | Feature | `CAP-02` | — | Ways of Working Healthcheck | Inspect & Adapt · Page 1 (`healthcheck`) |
 | **FEAT-10** | Feature | `CAP-02` | — | Delivery Healthcheck | Inspect & Adapt · Page 2 (`run_review`) |
 | **FEAT-11** | Feature | `CAP-02` | — | Goals Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
-| **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15`, `FEAT-22` | Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working & Deliverables Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
+| **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15`, `FEAT-22`, `FEAT-23` | Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working, Deliverables & Bulk CSV Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
 | **FEAT-12** | Feature | `CAP-03` | — | Organization Structure | Configure & Govern · Page 1 (`org`) |
 | **FEAT-13** | Feature | `CAP-03` | — | Role Blueprint & Roster (incl. Governance Deviation Queue) | Configure & Govern · Page 2 (`som`) |
 | **FEAT-14** | Feature | `CAP-03` | — | Quarterly Goals & Alignment | Configure & Govern · Page 3 (`kpis`) |
 | **FEAT-15** | Feature | `CAP-03` | — | Ways of Working & Stage Goals | Configure & Govern · Page 4 (`config_wow`) |
 | **FEAT-22** | Feature | `CAP-03` | — | Deliverables & Jira Import | Configure & Govern · Page 5 (`config_deliverables`) |
-| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
+| **FEAT-23** | Feature | `CAP-03` | — | Configure & Govern CSV Template Export & Bulk CSV Import | Configure & Govern · All 5 Admin Sections (`org`, `som`, `kpis`, `config_wow`, `config_deliverables`) |
+| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21`, `FEAT-24` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Active User Session, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
 | **FEAT-16** | Feature | `CAP-04` | — | Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`) | Cross-Cutting · Search & Discovery |
 | **FEAT-17** | Feature | `CAP-04` | — | Appearance, Official ADS Color Alignment & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
 | **FEAT-18** | Feature | `CAP-04` | — | Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips | Cross-Cutting · Hierarchy Navigation & Context |
 | **FEAT-19** | Feature | `CAP-04` | — | Collapsible Responsive Sidebar, Slide-Over Drawers & Keyboard Ergonomics | Cross-Cutting · Shell Layout & Interaction |
 | **FEAT-20** | Feature | `CAP-04` | — | Local State Auto-Persistence & Demo Data Reset | Cross-Cutting · Client State Resilience |
 | **FEAT-21** | Feature | `CAP-04` | — | 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`) | Cross-Cutting · Metric Identity & Disambiguation |
+| **FEAT-24** | Feature | `CAP-04` | — | Active User Display, Roster User Switcher & Team Auto-Filtering | Cross-Cutting · User Session & Auto-Scoping |
 
 ```mermaid
 flowchart TD
@@ -62,6 +64,7 @@ flowchart TD
   C3 --> F14["FEAT-14: Quarterly Goals & Alignment"]
   C3 --> F15["FEAT-15: Ways of Working & Stage Goals"]
   C3 --> F22["FEAT-22: Deliverables & Jira Import"]
+  C3 --> F23["FEAT-23: Configure & Govern CSV Export/Import"]
 
   C4 --> F16["FEAT-16: Quick-Jump Search"]
   C4 --> F17["FEAT-17: ADS Theme & Color Alignment"]
@@ -69,6 +72,7 @@ flowchart TD
   C4 --> F19["FEAT-19: Responsive Sidebar & Drawers"]
   C4 --> F20["FEAT-20: Persistence & Demo Reset"]
   C4 --> F21["FEAT-21: 3-Pillar Metric Visual System"]
+  C4 --> F24["FEAT-24: Active User & Team Auto-Filter"]
 ```
 
 ---
@@ -393,7 +397,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-12`, `FEAT-13`, `FEAT-14`, `FEAT-15`, `FEAT-22`
+- **Child Keys:** `FEAT-12`, `FEAT-13`, `FEAT-14`, `FEAT-15`, `FEAT-22`, `FEAT-23`
 - **Named User Groups & Capability Statement:**
   Gives **Portfolio Agile PMO Leads, COO / Operating Model Governors, and Product & Engineering Leaders** controlled administration over the 4-tier organization hierarchy, Standard Operating Model role blueprints and deviation approvals, multi-quarter Goal targets and vertical alignment, versioned Ways of Working procedures and stage goals, and 4-tier Deliverable creation, maintenance, and Jira CSV ingestion.
 
@@ -511,6 +515,39 @@ flowchart TD
     - **Given** deliverables are created or imported on `config_deliverables`
     - **When** navigating to `Delivery Reviews` (`workitems`), `Delivery Healthcheck` (`run_review`), or `Quarterly Business Review` (`qbr`)
     - **Then** `#pageScopeBar` on `config_deliverables` renders the Delivery hierarchy selectors, and all newly created/imported items appear immediately across the downstream views.
+  - **AC-FEAT-22.4 (Stored Deliverables Export as Round-Trip Jira CSV Template):**
+    - **Given** the user is on `Deliverables & Jira Import` (`config_deliverables`) or inside the `📥 Import Jira CSV` drawer
+    - **When** clicking `📤 Export CSV` or `📤 Download Current as CSV Template` (or `📋 Load Current Data into Editor`)
+    - **Then** all currently stored scoped deliverables are exported as an RFC-4180 CSV with standard Jira headers (`Issue key`, `Summary`, `Issue Type`, `Status`, `Parent key`, `Owning Team`, `Target start`, `Target end`, `Due date`, `Resolved`, `Outcome`, `Lessons`), ordered parent-before-child so it re-imports into `Import Jira CSV` with 100% auto-mapped columns and zero validation errors.
+
+---
+
+#### `FEAT-23`: Configure & Govern CSV Template Export & Bulk CSV Import
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Keys:** `org`, `som`, `kpis`, `config_wow`, `config_deliverables`
+- **Description:** Provides consistent **`📤 Export CSV`** (downloading currently stored data as a ready-to-edit RFC-4180 CSV template) and **`📥 Import CSV`** (slide-over drawer supporting `.csv` file upload, **📤 Download Current as CSV Template**, **📋 Load Current Data into Editor**, paste editing, auto-mapped editable column dropdowns, Upsert vs. Append mode, and live validation preview table) across every single section under **Configure & Govern**.
+- **Acceptance Criteria:**
+  - **AC-FEAT-23.1 (Organization Structure CSV Template Export & Top-Down In-Batch Import):**
+    - **Given** the user is on `Organization Structure` (`org`)
+    - **When** exporting stored teams via `📤 Export CSV`, editing/appending a new 4-tier branch (`Portfolio › Journey Lab › Domain › Squad`) in CSV, and uploading via `📥 Import CSV`
+    - **Then** the exported CSV contains all scoped org units (`Level`, `Team ID`, `Team Name`, `Parent Team`, `Squad Size`, `Sponsor`), re-importing upserts existing units by ID/Name while preserving role rosters/procedures, and newly defined child teams resolve parents created in the same CSV batch.
+  - **AC-FEAT-23.2 (Role Blueprint & Roster Dual-Dataset CSV Export & Import):**
+    - **Given** the user is on `Role Blueprint & Roster` (`som`)
+    - **When** exporting/importing from **`📐 Default Blueprints`** (`Level`, `Role ID`, `Role Name`, `Short Label`, `Is PMO`) or from **`🏛️ Team Roster` / `⚖️ Deviation Queue`** (`Level`, `Team Name`, `Entry Type`, `Role ID`, `Role Name`, `Assigned Person`, `Status`, `Justification`, `PMO Note`) — or switching datasets directly inside the Import CSV drawer
+    - **Then** blueprint CSV imports add/update level blueprint roles while preserving the Portfolio PMO governance flag, and roster CSV imports bulk-update blueprint role assignments (`Filled`/`Vacant`) and create/update Non-Blueprint Role Deviations with normalized governance statuses (`pending_pmo`, `escalated_coo`, `approved_coo`, `rejected`).
+  - **AC-FEAT-23.3 (Quarterly Goals CSV Template Export & In-Batch Parent Alignment Import):**
+    - **Given** the user is on `Quarterly Goals & Alignment` (`kpis`) for an active planning quarter
+    - **When** exporting stored Goals (`Quarter`, `Level`, `Team Name`, `Goal Code`, `Goal Name`, `Unit`, `Direction`, `Goal`, `Min Expected`, `Parent Goal Code`, `Actual`, `Methodology Doc URL`), modifying targets or adding new parent & child Goals, and importing via `📥 Import CSV`
+    - **Then** existing built-in `TTM`/`TTE` Goals retain their `builtIn` protection, updated/new Goals persist cleanly, and `Parent Goal Code` links resolve automatically against parent team Goals (including newly created parent Goals in the same CSV batch).
+  - **AC-FEAT-23.4 (Ways of Working & Stage Goals CSV Export & Governance-Validated Import):**
+    - **Given** the user is on `Ways of Working & Goals` (`config_wow`) — either on the blank-slate picker or with a Default/Team target selected
+    - **When** exporting stored procedures/RACI/stage goals (`Target Type`, `Level`, `Team Name`, `Stage`, `Stage Goal`, `Procedure Name`, `SOP ID`, `Doc URL`, `RACI`, `Version Name`, `Change Summary`) and uploading edits via `📥 Import CSV`
+    - **Then** rows with invalid RACI (0 or >1 `A` Accountable) or numeric-only version names (e.g., `v1.0`) are blocked with row-level error badges in the live preview table, while valid rows update `state.stageGoals`, `defaultStageProcedures` / team `stageProcedures`, and log descriptive Named Versions to `state.approachVersions`.
+  - **AC-FEAT-23.5 (Consistent Configure & Govern Drawer UX & End-to-End Live UI Propagation):**
+    - **Given** any of the 5 sections under `Configure & Govern`
+    - **When** opening `📥 Import CSV` (or `📥 Import Jira CSV`), clicking `📤 Download Current as CSV Template` or `📋 Load Current Data into Editor`, editing CSV rows, and applying the import
+    - **Then** all 5 views expose `📤 Export CSV` and `📥 Import CSV`, column dropdowns auto-map exported template headers, preview counts accurately reflect `New` / `Update` / `Error`, and applying the import updates the rendered view immediately and auto-persists to `localStorage`.
 
 ---
 
@@ -518,7 +555,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`
+- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`, `FEAT-21`, `FEAT-24`
 - **Named User Groups & Capability Statement:**
   Gives **All PDLC Compass Users** fast cross-application navigation, accessible visual themes, unambiguous dual-hierarchy context, responsive viewport ergonomics, and safe local state persistence—supporting every core workflow without being tied to a single business page.
 
@@ -617,17 +654,55 @@ flowchart TD
 #### `FEAT-21`: 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`)
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-04`
-- **Description:** Unmistakable visual disambiguation system using official Atlassian Design System (ADS) Accent Tokens — **ADS Purple (`P`)** for `🧭 WoW Metric`, **ADS Teal (`T`)** for `📦 Delivery Metric`, and **ADS Magenta (`M`)** for `🎯 Goals Metric` — with high-contrast solid saturated pills (`#ffffff` text) and rich `200`/`1000` tints so users never confuse Ways of Working, Delivery, and Goals metrics (or mistake them for RAG Green/Amber/Red lozenges).
+- **Description:** Unmistakable visual disambiguation system using official Atlassian Design System (ADS) Accent Tokens — **ADS Purple (`P`)** for `🧭 WoW`, **ADS Teal (`T`)** for `📦 Delivery`, and **ADS Magenta (`M`)** for `🎯 Goals` — with concise high-contrast solid saturated pills (`#ffffff` text, without the word `Metric`) and rich `200`/`1000` tints so users never confuse Ways of Working, Delivery, and Goals metrics (or mistake them for RAG Green/Amber/Red lozenges).
 - **Acceptance Criteria:**
   - **AC-FEAT-21.1 (Sidebar Pillar Indicators & Persistent Metric Pillars Key):**
     - **Given** the application shell is rendered
     - **When** inspecting the left navigation sidebar
     - **Then** metric-bearing views display matching `.pillar-dot-wow`, `.pillar-dot-delivery`, or `.pillar-dot-goals` indicators and the sidebar footer renders the `.sidebar-metric-key` legend explaining `WoW`, `Delivery`, and `Goals`.
-  - **AC-FEAT-21.2 (Page Header Pillar Badges, Multi-Pillar Legend Strips & Section Accents):**
+  - **AC-FEAT-21.2 (Concise Pillar Pills Without "Metric", Multi-Pillar Legend Strips & Section Accents):**
     - **Given** the user navigates across single-pillar views (`Ways of Working Healthcheck`, `Delivery Healthcheck`, `Goals Healthcheck`, `Quarterly Goals & Alignment`) and multi-pillar views (`Quarterly Business Review`, `Delivery Rollup`, `Ways of Working Improvement`, `Delivery Reviews`)
     - **When** each view renders
-    - **Then** single-pillar views render their corresponding `.metric-pill-wow`, `.metric-pill-delivery`, or `.metric-pill-goals` header pill, multi-pillar views render a `.metric-legend-bar` key explaining all pillars on screen, and QBR KPI cards and Sections 01/02/03 carry matching `.metric-goals` / `.metric-delivery` / `.metric-wow` top/left borders.
+    - **Then** every `.metric-pill` renders concise pillar labels (`🧭 WoW`, `📦 Delivery`, or `🎯 Goals`, never containing the word `Metric`), multi-pillar views render a `.metric-legend-bar` key explaining all pillars on screen, and QBR KPI cards and Sections 01/02/03 carry matching `.metric-goals` / `.metric-delivery` / `.metric-wow` top/left borders.
   - **AC-FEAT-21.3 (Grouped Table Headers, Chart Key & QBR Presentation Slide Consistency):**
     - **Given** the user views `Delivery Rollup`, `Delivery Reviews`, `Ways of Working Improvement`, or generates the 6-slide QBR presentation HTML
     - **When** inspecting the tables, chart key, and slides
-    - **Then** `Delivery Rollup` and `Delivery Reviews` display 2-row grouped table headers (`.th-group-wow`, `.th-group-delivery`, `.th-group-goals`), the `Ways of Working Improvement` Chart Key tags each legend group with its pillar pill, and QBR Slides 1–5 display matching solid `.mpill-wow`, `.mpill-delivery`, and `.mpill-goals` badges.
+    - **Then** `Delivery Rollup` and `Delivery Reviews` display 2-row grouped table headers (`.th-group-wow`, `.th-group-delivery`, `.th-group-goals`), the `Ways of Working Improvement` Chart Key tags each legend group with its pillar pill, and QBR Slides 1–5 display matching solid `.mpill-wow`, `.mpill-delivery`, and `.mpill-goals` badges (`🧭 WoW`, `📦 Delivery`, `🎯 Goals`).
+  - **AC-FEAT-21.4 (KPI Card Non-Breaking Metric Value & Descriptor Badge Pairs):**
+    - **Given** the user views KPI cards across `Quarterly Business Review`, `Ways of Working Improvement`, `Goals Healthcheck`, and `Deliverables & Jira Import`
+    - **When** inspecting `.kpi-card .kpi-value` elements, their `.kpi-pair` wrappers, and their `.badge` children
+    - **Then** every `(metric value + descriptor badge)` pair is wrapped inside a non-breaking `.kpi-pair` container (`white-space: nowrap`) so the badge label never wraps onto a separate line from its metric number, and no `.kpi-card .kpi-value .badge` embeds the numeric metric value inside the badge text.
+
+---
+
+#### `FEAT-24`: Active User Display, Roster User Switcher & Team Auto-Filtering
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Displays who is currently logged in within the persistent sidebar shell (`Administrator` by default on startup), opens a searchable User Switcher modal populated dynamically from the organization's User Roster (`blueprintAssignments` and filled `nonBlueprintRoles` across Portfolios, Journey Labs, Domains, and Squads) plus a non-roster **`Administrator`** account, and automatically filters all screens (Team/WoW views, Delivery views, and Single-Team views) to the logged-in roster user's team on selection and view navigation—while allowing manual Scope Bar exploration with a 1-click **`👤 My Team`** reset.
+- **Acceptance Criteria:**
+  - **AC-FEAT-24.1 (Default Administrator Session & Non-Roster Isolation):**
+    - **Given** the application loads with a clean state
+    - **When** inspecting the logged-in user display (`current-user-btn`), `Role Blueprint & Roster` (`som`), and exported Roster CSV
+    - **Then** the active user displays **`Administrator`** (`All Teams · Unrestricted`), no views are auto-filtered (`All Portfolios`), and `Administrator` never appears in any team's Role Blueprint & Roster or exported Roster CSV.
+  - **AC-FEAT-24.2 (Dynamic Roster User Switcher Filtering Placeholders):**
+    - **Given** the user clicks the logged-in user button (`current-user-btn`)
+    - **When** the `Switch Active User` dialog opens
+    - **Then** it lists **`Administrator`** at the top followed by all named roster members across `Portfolios`, `Journey Labs`, `Domains`, and `Squads` (including filled non-blueprint role holders), excludes non-person placeholders (`Vacant`, `N/A`, `TBD`, `4 Engineers`, `3 Engineers`), and filters results live via the search input.
+  - **AC-FEAT-24.3 (Automatic Team Filtering Across All Screens on Login & Navigation):**
+    - **Given** the user selects a Roster User (e.g., `Priya Patel` — `Product Manager`, `Checkout Squad`) in the User Switcher
+    - **When** navigating across Team/WoW views (`QBR`, `Delivery Rollup`, `Quarterly Goals & Alignment`, `Organization Structure`), Delivery views (`Delivery Reviews`, `Deliverables & Jira Import`), and Single-Team views (`Ways of Working`, `Playbooks`, `Ways of Working Healthcheck`, `Ways of Working & Goals`)
+    - **Then** `state.scope` auto-filters to that user's org lineage (`pf_consumer › lab_purchase › dom_payments › sq_checkout`), Delivery views auto-filter to deliverables owned by that user's team/subtree (plus ancestor hierarchy), and Single-Team views auto-select that user's team (and role in Playbooks).
+  - **AC-FEAT-24.4 (Manual Scope Exploration, 1-Click `My Team` Reset & Switch Back to Administrator):**
+    - **Given** a Roster User is logged in and auto-filtered to their team
+    - **When** manually clicking `Display All` in the Scope Bar, then clicking `👤 My Team`, and finally switching back to `Administrator`
+    - **Then** `Display All` allows unrestricted temporary exploration, `👤 My Team` restores the user's team filter in one click, and switching to `Administrator` clears auto-filtering across all views and restores blank-slate write gates on `Ways of Working Healthcheck` and `Ways of Working & Goals`.
+  - **AC-FEAT-24.5 (Session Persistence & Graceful Fallback on Roster Deletion):**
+    - **Given** a Roster User is selected and persisted to `localStorage`
+    - **When** the application remounts or the user's team/role is deleted from the org structure
+    - **Then** remounting restores the logged-in Roster User automatically, and if their team/role no longer exists, the session safely falls back to `Administrator`.
+
+---
+
+## 4. Roadmap ToDos (Planned Future Backlog)
+
+- **`TODO-RBAC` — Role-Based Access Control (RBAC):** Enforce granular view, edit, and approval permissions based on the active logged-in user's roster role and `Administrator` privileges (e.g., restricting `Configure & Govern` configuration writes, Default Role Blueprint modifications, and `PMO → COO` Deviation approvals to authorized governance roles or `Administrator`, while scoping team contributors to their own team's `Inspect & Adapt` workflows).
