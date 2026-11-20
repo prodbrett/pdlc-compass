@@ -16,6 +16,7 @@ import {
   getWorkItemPortfolioId,
 } from '@/domain/workItemEngine';
 import { DeliveryLevelTag, LevelTag, OutcomeBadge, RagDistLozenges } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const DeliveryHealthcheckView: React.FC = () => {
   const { state, updateState, showToast, openDrawer, deleteWorkItem } = useApp();
@@ -121,6 +122,7 @@ export const DeliveryHealthcheckView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="delivery" /></div>
             <h1 className="page-title">
               ✅ Delivery Healthcheck — {activeItem.key}: {activeItem.title} <DeliveryLevelTag level={activeItem.level} />
             </h1>
@@ -153,7 +155,7 @@ export const DeliveryHealthcheckView: React.FC = () => {
               <input id="wiCheckLabel" type="text" value={label} onChange={(e) => setLabel(e.target.value)} />
             </div>
             <div className="form-field" style={{ margin: 0 }}>
-              <label htmlFor="wiPrimaryOkr">Primary OKR ({unit?.name})</label>
+              <label htmlFor="wiPrimaryOkr">Primary Goal ({unit?.name})</label>
               <select
                 id="wiPrimaryOkr"
                 value={primaryKpiId}
@@ -163,7 +165,7 @@ export const DeliveryHealthcheckView: React.FC = () => {
                   setSecondaryKpiIds((prev) => prev.filter((id) => id !== val));
                 }}
               >
-                <option value="">— Select Team Primary OKR —</option>
+                <option value="">— Select Team Primary Goal —</option>
                 {teamOkrs.map((k) => (
                   <option key={k.id} value={k.id}>{k.code} · {k.name}</option>
                 ))}
@@ -196,7 +198,7 @@ export const DeliveryHealthcheckView: React.FC = () => {
 
         <div className="card" style={{ marginBottom: 16 }}>
           <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-soft)', marginBottom: 6 }}>
-            Secondary OKRs Owned by {unit?.name}
+            Secondary Goals Owned by {unit?.name}
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {teamOkrs.map((k) => {
@@ -380,6 +382,7 @@ export const DeliveryHealthcheckView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="delivery" /></div>
           <h1 className="page-title">Delivery Healthcheck (Portfolio › Portfolio Epic › Business Epic › Capability › Feature)</h1>
           <p className="page-desc">Select a deliverable below to run a stage-gated Delivery Healthcheck.</p>
         </div>

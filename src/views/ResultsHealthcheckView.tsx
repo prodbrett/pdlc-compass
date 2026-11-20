@@ -11,6 +11,7 @@ import {
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
 import { LevelTag, OkrAttainmentCounts, OkrDocLink, RagBadge } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const ResultsHealthcheckView: React.FC = () => {
   const { state, updateState, showToast } = useApp();
@@ -95,7 +96,7 @@ export const ResultsHealthcheckView: React.FC = () => {
         ...prev.resultsSnapshots,
       ],
     }));
-    showToast(`Saved ${q} Results Snapshot.`);
+    showToast(`Saved ${q} Goals Snapshot.`);
   };
 
   const setAllCollapsed = (collapsed: boolean) => {
@@ -110,14 +111,15 @@ export const ResultsHealthcheckView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Results Healthcheck — {q}</h1>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="goals" /></div>
+          <h1 className="page-title">Goals Healthcheck — {q}</h1>
           <p className="page-desc">
-            Capture KPI actuals across the current quarter and previous 3 quarters. System-derived flow metrics display <strong>⚡ Live Telemetry</strong> unless overridden.
+            Capture Goal actuals across the current quarter and previous 3 quarters. System-derived flow metrics display <strong>⚡ Live Telemetry</strong> unless overridden.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <select
-            aria-label="Results Quarter"
+            aria-label="Goals Quarter"
             value={q}
             onChange={(e) => updateState((p) => ({ ...p, resultsQuarter: e.target.value }))}
           >
@@ -134,19 +136,28 @@ export const ResultsHealthcheckView: React.FC = () => {
       </div>
 
       <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">OKR Attainment ({q})</div>
+        <div className="kpi-card metric-goals">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Goal Attainment ({q})</div>
+            <MetricPillarPill pillar="goals" />
+          </div>
           <div style={{ margin: '8px 0 6px' }}>
             <OkrAttainmentCounts green={stats.green} amber={stats.amber} red={stats.red} />
           </div>
-          <div className="kpi-meta">{stats.measured} measured OKRs</div>
+          <div className="kpi-meta">{stats.measured} measured Goals</div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">KPIs Captured</div>
+        <div className="kpi-card metric-goals">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Goals Captured</div>
+            <MetricPillarPill pillar="goals" />
+          </div>
           <div className="kpi-value">{stats.measured} / {stats.total}</div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Quarter-over-Quarter</div>
+        <div className="kpi-card metric-goals">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Quarter-over-Quarter</div>
+            <MetricPillarPill pillar="goals" />
+          </div>
           <div className="kpi-value">
             {deltaGoals !== null ? (
               <RagBadge rag={deltaGoals >= 0 ? 'green' : 'red'} label={`${deltaGoals >= 0 ? '+' : ''}${deltaGoals} Goals`} />
@@ -155,8 +166,11 @@ export const ResultsHealthcheckView: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Telemetry &amp; Snapshot Status</div>
+        <div className="kpi-card metric-goals">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Telemetry &amp; Snapshot Status</div>
+            <MetricPillarPill pillar="goals" />
+          </div>
           <div style={{ display: 'flex', gap: 6, margin: '8px 0 6px', flexWrap: 'wrap' }}>
             <span className="badge badge-standard">⚡ {autoLiveCount} Live Auto</span>
             {overrideCount > 0 ? (
@@ -212,7 +226,7 @@ export const ResultsHealthcheckView: React.FC = () => {
                 <table className="data-table" data-testid="results-team-table">
                   <thead>
                     <tr>
-                      <th>OKR</th>
+                      <th>Goal</th>
                       <th>Targets</th>
                       <th>KPI Value ({q})</th>
                       <th>Attainment</th>

@@ -20,9 +20,11 @@ import {
   RagBadge,
   RagCompactBarCell,
 } from '@/components/common/Badges';
+import { MetricLegendBar, MetricPillarPill } from '@/components/ui/MetricPillar';
+import { computeReachedRagDist } from '@/domain/qualityModel';
 
 export const DeliveryReviewsView: React.FC = () => {
-  const { state, updateState, promoteLessonToAction, openLessonInConfigWow, openDrawer, deleteWorkItem } = useApp();
+  const { state, updateState, promoteLessonToAction, openLessonInConfigWow } = useApp();
   const scopedSet = getScopedDeliveryWorkItemSet(state);
   const rawScoped = state.workItems.filter((w) => scopedSet.has(w.id));
   const f = state.deliveryReviewFilter;
@@ -80,6 +82,7 @@ export const DeliveryReviewsView: React.FC = () => {
     const kpi = getTtmTteTargets(state, w.level, w.unitId);
     const sch = scheduleStatusInfo(w);
     const unit = getUnitsForLevel(state, w.level).find((u) => u.id === w.unitId);
+    const wiDist = computeReachedRagDist(w.level, getWorkItemCheckRatings(w), w.currentStage);
 
     rows.push(
       <tr key={w.id} className={w.level === 'portfolio' ? 'row-lab' : w.level === 'lab' ? 'row-domain' : 'row-squad'}>
@@ -100,45 +103,23 @@ export const DeliveryReviewsView: React.FC = () => {
           <div style={{ fontSize: 11, color: 'var(--text-soft)' }}>Owning Team: {unit?.name || '—'}</div>
         </td>
         <td>
-          <div style={{ fontSize: 11.5 }}>Due: {w.dueDate || '—'} · Resolved: {w.resolutionDate || 'In Flight'}</div>
+          <div style={{ fontSize: 11.5 }}>Due: {w.dueDate || '—'} · Delivered: {w.resolutionDate || 'In Flight'}</div>
           <RagBadge rag={sch.rag} label={sch.label} />
         </td>
         <td>
           <RagBadge rag={evaluateKpiStatus(flow.tte, kpi.tte).rag} label={`TTE ${flow.tte}d`} />{' '}
           <RagBadge rag={evaluateKpiStatus(flow.ttm, kpi.ttm).rag} label={`TTM ${flow.ttm}d`} />
         </td>
+        <td><RagCompactBarCell dist={wiDist} /></td>
         <td><OutcomeBadge rating={w.outcomeRating} /></td>
         <td style={{ whiteSpace: 'nowrap' }}>
-          <div style={{ display: 'flex', gap: 4 }}>
-            <button
-              type="button"
-              className={`btn ${item?.id === w.id ? 'btn-primary' : 'btn-secondary'} btn-xs`}
-              onClick={() => updateState((p) => ({ ...p, selectedWorkItemId: w.id }))}
-            >
-              Inspect
-            </button>
-            <button
-              type="button"
-              data-testid={`edit-wi-${w.key}`}
-              className="btn btn-secondary btn-xs"
-              title="Edit deliverable"
-              onClick={() => openDrawer({ type: 'work_item_edit', itemId: w.id })}
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              data-testid={`delete-wi-${w.key}`}
-              className="btn btn-danger btn-xs"
-              title="Delete deliverable"
-              onClick={() => {
-                if (typeof window.confirm === 'function' && !window.confirm(`Delete deliverable ${w.key} — "${w.title}"?`)) return;
-                deleteWorkItem(w.id);
-              }}
-            >
-              🗑️
-            </button>
-          </div>
+          <button
+            type="button"
+            className={`btn ${item?.id === w.id ? 'btn-primary' : 'btn-secondary'} btn-xs`}
+            onClick={() => updateState((p) => ({ ...p, selectedWorkItemId: w.id }))}
+          >
+            Inspect
+          </button>
         </td>
       </tr>
     );
@@ -155,7 +136,7 @@ export const DeliveryReviewsView: React.FC = () => {
     const pfOpen = !!state.expandedReviewNodes[pfKey] || autoExpandDepth >= 1;
     rows.push(
       <tr key={pfKey} className="row-portfolio">
-        <td colSpan={5}>
+        <td colSpan={6}>
           <button
             type="button"
             className="btn btn-ghost btn-xs"
@@ -181,16 +162,16 @@ export const DeliveryReviewsView: React.FC = () => {
         <div>
           <h1 className="page-title">Delivery Reviews (Portfolio › Portfolio Epic › Business Epic › Capability › Feature)</h1>
           <p className="page-desc">
-            Inspect delivered and in-flight work items, OKR alignment, stage RAG quality, outcomes, and lessons learnt.
+            Read-first review of delivered and in-flight work items, Goal alignment, stage RAG quality, outcomes, and lessons learnt. To create, edit, delete, or import Jira CSV deliverables, use <strong>Configure &amp; Govern › Deliverables &amp; Jira Import</strong>.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary btn-sm" onClick={collapseAll}>Collapse All</button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={expandAll}>Expand All</button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDrawer({ type: 'jira_csv_import' })}>📥 Import Jira CSV</button>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => openDrawer({ type: 'work_item_edit', itemId: null })}>+ New Deliverable</button>
         </div>
       </div>
+
+      <MetricLegendBar pillars={['delivery', 'wow', 'goals']} />
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
         <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-soft)' }}>Quick Filter:</span>
@@ -202,14 +183,29 @@ export const DeliveryReviewsView: React.FC = () => {
 
       <div className="card" style={{ overflowX: 'auto', marginBottom: 16 }}>
         <table className="data-table">
-          <thead><tr><th>Delivered Item Hierarchy</th><th>Schedule</th><th>Flow</th><th>Outcome</th><th>Inspect</th></tr></thead>
+          <thead>
+            <tr>
+              <th rowSpan={2} style={{ verticalAlign: 'bottom' }}>Delivered Item Hierarchy</th>
+              <th colSpan={2} className="th-group-delivery">📦 Delivery Metrics</th>
+              <th className="th-group-wow">🧭 WoW Metric</th>
+              <th className="th-group-goals">🎯 Goals / Outcome</th>
+              <th rowSpan={2} style={{ verticalAlign: 'bottom' }}>Inspect</th>
+            </tr>
+            <tr>
+              <th className="th-sub-delivery">Schedule</th>
+              <th className="th-sub-delivery">Flow</th>
+              <th className="th-sub-wow">Stage Quality</th>
+              <th className="th-sub-goals">Outcome</th>
+            </tr>
+          </thead>
           <tbody>{rows}</tbody>
         </table>
       </div>
 
       {item && itemSmap && (
-        <div className="card" id="selectedWorkItemDetail">
+        <div className="card metric-section-delivery" id="selectedWorkItemDetail">
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+            <MetricPillarPill pillar="delivery" />
             <DeliveryLevelTag level={item.level} />
             <code>{item.key}</code>
             <span className="badge badge-approved">{item.currentStage.toUpperCase().replace('_', ' ')}</span>
@@ -218,7 +214,7 @@ export const DeliveryReviewsView: React.FC = () => {
           </div>
           <h2 style={{ margin: '0 0 10px' }}>{item.title}</h2>
           <div style={{ fontSize: 12, marginBottom: 12 }}>
-            <strong>Primary OKR:</strong> {primKpi ? `${primKpi.code} · ${primKpi.name}` : '—'}
+            <strong>Primary Goal:</strong> {primKpi ? `${primKpi.code} · ${primKpi.name}` : '—'}
           </div>
 
           <div className="pipeline" style={{ marginBottom: 14 }}>

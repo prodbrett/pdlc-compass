@@ -7,6 +7,7 @@
   <style>
     /* Atlassian Design System (ADS) Light Theme Tokens */
     :root {
+      color-scheme: light;
       --bg: #ffffff;
       --bg-canvas: #f7f8f9;
       --surface: #ffffff;
@@ -51,7 +52,7 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --row-pf-bg: #f7f8f9;
       --row-lab-bg: #ffffff;
-      --row-dom-bg: #fafbfc;
+      --row-dom-bg: #f7f8f9;
       --row-sq-bg: #ffffff;
       --accountable-bg: #f3f0ff;
       --doc-link-hover: #cce0ff;
@@ -61,6 +62,26 @@
       --tooltip-sub: #dfe1e6;
       --primary-btn-text: #ffffff;
       --primary-text-soft: #0055cc;
+      /* 3-Pillar Metric Identity Tokens — Official Atlassian Design System (ADS) Accents
+         WoW: ADS Purple (P) · Delivery: ADS Teal (T) · Goals: ADS Magenta (M) */
+      --pillar-wow: #6e5dc6;          /* ADS Purple 700 */
+      --pillar-wow-pill-bg: #5e4db2;  /* ADS Purple 800 (6.9:1 white text) */
+      --pillar-wow-pill-text: #ffffff;
+      --pillar-wow-bg: #dfd8fd;       /* ADS Purple 200 */
+      --pillar-wow-border: #8270db;   /* ADS Purple 600 */
+      --pillar-wow-text: #352c63;     /* ADS Purple 1000 (9.3:1 on P200) */
+      --pillar-delivery: #227d9b;     /* ADS Teal 700 */
+      --pillar-delivery-pill-bg: #206a83; /* ADS Teal 800 (6.0:1 white text) */
+      --pillar-delivery-pill-text: #ffffff;
+      --pillar-delivery-bg: #c6edfb;  /* ADS Teal 200 */
+      --pillar-delivery-border: #2898bd; /* ADS Teal 600 */
+      --pillar-delivery-text: #164555; /* ADS Teal 1000 (8.7:1 on T200) */
+      --pillar-goals: #ae4787;        /* ADS Magenta 700 */
+      --pillar-goals-pill-bg: #ae4787; /* ADS Magenta 700 (5.5:1 white text) */
+      --pillar-goals-pill-text: #ffffff;
+      --pillar-goals-bg: #fdd0ec;     /* ADS Magenta 200 */
+      --pillar-goals-border: #cd519d; /* ADS Magenta 600 */
+      --pillar-goals-text: #50253f;   /* ADS Magenta 1000 (9.8:1 on M200) */
     }
 
     /* Atlassian Design System (ADS) Official Dark Theme Tokens */
@@ -77,19 +98,19 @@
       --border: #38414a;
       --border-strong: #596773;
       --border-input: #738496;
-      --text: #b6c2cf;
-      --text-muted: #9fadbc;
-      --text-soft: #8c9bab;
+      --text: #dee4ea;
+      --text-muted: #b6c2cf;
+      --text-soft: #9fadbc;
       --primary: #579dff;
       --primary-soft: #1c2b41;
       --primary-hover: #85b8ff;
       --focus-ring: #85b8ff;
       --violet: #b8acf6;
       --violet-bold: #9f8fef;
-      --violet-soft: #2b273f;
+      --violet-soft: #352c63;
       --cyan: #6cc3e0;
       --cyan-bold: #6cc3e0;
-      --cyan-soft: #1d303a;
+      --cyan-soft: #164555;
       --green: #4bce97;
       --green-bg: #1c3329;
       --green-text: #7ee2b8;
@@ -106,9 +127,9 @@
       --shadow-overlay: 0 10px 20px rgba(3, 4, 4, 0.65), 0 0 1px rgba(188, 214, 240, 0.22);
       --row-pf-bg: #22272b;
       --row-lab-bg: #1d2125;
-      --row-dom-bg: #20252a;
+      --row-dom-bg: #22272b;
       --row-sq-bg: #1d2125;
-      --accountable-bg: #2b273f;
+      --accountable-bg: #352c63;
       --doc-link-hover: #09326c;
       --btn-sec-hover: #38414a;
       --tooltip-bg: #dee4ea;
@@ -116,6 +137,25 @@
       --tooltip-sub: #2c333a;
       --primary-btn-text: #1d2125;
       --primary-text-soft: #85b8ff;
+      /* 3-Pillar Metric Identity Tokens — Official ADS Dark Mode Accents */
+      --pillar-wow: #9f8fef;          /* ADS Purple 400 */
+      --pillar-wow-pill-bg: #6e5dc6;  /* ADS Purple 700 (5.4:1 white text) */
+      --pillar-wow-pill-text: #ffffff;
+      --pillar-wow-bg: #352c63;       /* ADS Purple 1000 */
+      --pillar-wow-border: #b8acf6;   /* ADS Purple 300 */
+      --pillar-wow-text: #dfd8fd;     /* ADS Purple 200 (9.3:1 on P1000) */
+      --pillar-delivery: #6cc3e0;     /* ADS Teal 400 */
+      --pillar-delivery-pill-bg: #206a83; /* ADS Teal 800 (6.0:1 white text) */
+      --pillar-delivery-pill-text: #ffffff;
+      --pillar-delivery-bg: #164555;  /* ADS Teal 1000 */
+      --pillar-delivery-border: #6cc3e0; /* ADS Teal 400 */
+      --pillar-delivery-text: #c6edfb; /* ADS Teal 200 (8.7:1 on T1000) */
+      --pillar-goals: #e774bb;        /* ADS Magenta 400 */
+      --pillar-goals-pill-bg: #ae4787; /* ADS Magenta 700 (5.5:1 white text) */
+      --pillar-goals-pill-text: #ffffff;
+      --pillar-goals-bg: #50253f;     /* ADS Magenta 1000 */
+      --pillar-goals-border: #f797d2; /* ADS Magenta 300 */
+      --pillar-goals-text: #fdd0ec;   /* ADS Magenta 200 (9.8:1 on M1000) */
     }
 
     * { box-sizing: border-box; }
@@ -163,7 +203,7 @@
     .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
     .brand-icon {
       width: 30px; height: 30px; border-radius: 6px;
-      background: linear-gradient(135deg, #0052cc, #2684ff);
+      background: linear-gradient(135deg, #0c66e4, #1d7afc);
       display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 13px;
     }
     .brand-title { font-weight: 700; font-size: 14px; color: var(--text); letter-spacing: -0.01em; }
@@ -242,15 +282,20 @@
     #globalTooltip .tt-row { margin-top: 5px; color: var(--tooltip-sub); font-size: 11.5px; }
     #globalTooltip .tt-row strong { color: var(--tooltip-text); }
 
-    /* Atlassian Form Controls */
+    /* Atlassian Form Controls (Light & Dark Theme Contrast-Matched) */
     select, input[type="text"], input[type="url"], input[type="number"], input[type="date"], textarea {
       font-family: var(--font); font-size: 13.5px; color: var(--text);
-      background: var(--surface); border: 1px solid var(--border-input); border-radius: var(--radius); padding: 6px 8px; outline: none;
-      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+      background-color: var(--surface); border: 1px solid var(--border-input); border-radius: var(--radius); padding: 6px 8px; outline: none;
+      color-scheme: inherit;
+      transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
     }
-    select option { background: var(--surface); color: var(--text); }
-    select:hover, input:hover, textarea:hover { background: var(--bg-canvas); }
-    select:focus, input:focus, textarea:focus { background: var(--surface); border-color: var(--focus-ring); box-shadow: inset 0 0 0 1px var(--focus-ring); }
+    select { cursor: pointer; }
+    select option { background-color: var(--surface); color: var(--text); }
+    select optgroup { background-color: var(--bg-canvas); color: var(--text-muted); font-weight: 700; }
+    select option:checked { background-color: var(--primary-soft); color: var(--primary-text-soft); }
+    select:hover, input:hover, textarea:hover { background-color: var(--surface-subtle); }
+    select:focus, input:focus, textarea:focus { background-color: var(--surface); border-color: var(--focus-ring); box-shadow: inset 0 0 0 1px var(--focus-ring); }
+    select:disabled, input:disabled, textarea:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .version-chip {
       display: inline-flex; align-items: center; gap: 5px;
@@ -301,9 +346,73 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; box-shadow: var(--shadow-raised); }
+    .kpi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi-value { font-size: 24px; font-weight: 700; margin: 5px 0 3px; color: var(--text); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .kpi-meta { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+    /* 3-Pillar Visual Metric System: WoW (Vivid Purple) · Delivery (Ocean Teal) · Goals (Vivid Magenta) */
+    .metric-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em;
+      padding: 2px 8px; border-radius: 999px; border: 1.5px solid transparent;
+      white-space: nowrap; line-height: 1.35; vertical-align: middle;
+      box-shadow: 0 1px 2px rgba(9, 30, 66, 0.12);
+    }
+    .metric-pill-wow { background: var(--pillar-wow-pill-bg); color: var(--pillar-wow-pill-text); border-color: var(--pillar-wow); }
+    .metric-pill-delivery { background: var(--pillar-delivery-pill-bg); color: var(--pillar-delivery-pill-text); border-color: var(--pillar-delivery); }
+    .metric-pill-goals { background: var(--pillar-goals-pill-bg); color: var(--pillar-goals-pill-text); border-color: var(--pillar-goals); }
+
+    .kpi-card.metric-wow { border-top: 4px solid var(--pillar-wow); }
+    .kpi-card.metric-delivery { border-top: 4px solid var(--pillar-delivery); }
+    .kpi-card.metric-goals { border-top: 4px solid var(--pillar-goals); }
+
+    .card.metric-section-wow { border-left: 5px solid var(--pillar-wow); }
+    .card.metric-section-delivery { border-left: 5px solid var(--pillar-delivery); }
+    .card.metric-section-goals { border-left: 5px solid var(--pillar-goals); }
+
+    .metric-legend-bar {
+      display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+      padding: 8px 12px; margin-bottom: 14px;
+      background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-card);
+      font-size: 11.5px; color: var(--text-muted);
+    }
+    .metric-legend-bar .ml-title {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft);
+    }
+    .metric-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+    .data-table th.th-group-wow {
+      background: var(--pillar-wow-bg); color: var(--pillar-wow-text);
+      border-top: 3px solid var(--pillar-wow); border-bottom: 2px solid var(--pillar-wow-border);
+      text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+    }
+    .data-table th.th-group-delivery {
+      background: var(--pillar-delivery-bg); color: var(--pillar-delivery-text);
+      border-top: 3px solid var(--pillar-delivery); border-bottom: 2px solid var(--pillar-delivery-border);
+      text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+    }
+    .data-table th.th-group-goals {
+      background: var(--pillar-goals-bg); color: var(--pillar-goals-text);
+      border-top: 3px solid var(--pillar-goals); border-bottom: 2px solid var(--pillar-goals-border);
+      text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+    }
+    .data-table th.th-sub-wow { border-bottom: 2px solid var(--pillar-wow-border); }
+    .data-table th.th-sub-delivery { border-bottom: 2px solid var(--pillar-delivery-border); }
+    .data-table th.th-sub-goals { border-bottom: 2px solid var(--pillar-goals-border); }
+
+    .pillar-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+    .pillar-dot-wow { background: var(--pillar-wow); box-shadow: 0 0 0 2px var(--pillar-wow-bg); }
+    .pillar-dot-delivery { background: var(--pillar-delivery); box-shadow: 0 0 0 2px var(--pillar-delivery-bg); }
+    .pillar-dot-goals { background: var(--pillar-goals); box-shadow: 0 0 0 2px var(--pillar-goals-bg); }
+    .sidebar-metric-key {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 8px 9px; margin-bottom: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 11px; color: var(--text-muted);
+    }
+    .sidebar-metric-key-row { display: flex; align-items: center; gap: 7px; }
+    .sidebar-metric-key-row strong { color: var(--text); font-weight: 700; }
 
     /* Atlassian Section Message (Information Banner) */
     .scope-notice {
@@ -494,33 +603,40 @@
       <button class="sidebar-toggle" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Collapse / expand navigation sidebar" aria-label="Toggle sidebar">«</button>
     </div>
 
-    <button class="nav-btn" style="border:1px solid var(--border);background:var(--surface);margin-bottom:6px;" onclick="openQuickJump()" title="Quick Jump to any screen, team, deliverable, or OKR (Ctrl/Cmd+K)">
+    <button class="nav-btn" style="border:1px solid var(--border);background:var(--surface);margin-bottom:6px;" onclick="openQuickJump()" title="Quick Jump to any screen, team, deliverable, or Goal (Ctrl/Cmd+K)">
       <span class="left"><span class="nav-icon">🔍</span><span class="nav-label">Quick Jump...</span></span>
       <span class="kbd nav-label">⌘K</span>
     </button>
 
     <div class="nav-section">Review & Insights</div>
-    <button class="nav-btn active" data-view="qbr" title="Quarterly Business Review"><span class="left"><span class="nav-icon">📑</span><span class="nav-label">Quarterly Business Review</span></span></button>
-    <button class="nav-btn" data-view="portfolio" title="Delivery Rollup"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Delivery Rollup</span></span></button>
-    <button class="nav-btn" data-view="trends" title="Ways of Working Improvement"><span class="left"><span class="nav-icon">📈</span><span class="nav-label">Ways of Working Improvement</span></span></button>
-    <button class="nav-btn" data-view="compare" title="Community of Practice"><span class="left"><span class="nav-icon">🤝</span><span class="nav-label">Community of Practice</span></span></button>
-    <button class="nav-btn" data-view="grid" title="Ways of Working"><span class="left"><span class="nav-icon">🧭</span><span class="nav-label">Ways of Working</span></span></button>
-    <button class="nav-btn" data-view="audit" title="Ways of Working History"><span class="left"><span class="nav-icon">📜</span><span class="nav-label">Ways of Working History</span></span></button>
-    <button class="nav-btn" data-view="onboarding" title="Playbooks"><span class="left"><span class="nav-icon">🎓</span><span class="nav-label">Playbooks</span></span></button>
-    <button class="nav-btn" data-view="workitems" title="Delivery Reviews"><span class="left"><span class="nav-icon">📦</span><span class="nav-label">Delivery Reviews</span></span></button>
+    <button class="nav-btn active" data-view="qbr" title="Quarterly Business Review (Goals · Delivery · WoW)"><span class="left"><span class="nav-icon">📑</span><span class="nav-label">Quarterly Business Review</span></span></button>
+    <button class="nav-btn" data-view="portfolio" title="Delivery Rollup (WoW & Delivery Metrics)"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Delivery Rollup</span></span></button>
+    <button class="nav-btn" data-view="trends" title="Ways of Working Improvement (WoW & Delivery Metrics)"><span class="left"><span class="nav-icon">📈</span><span class="nav-label">Ways of Working Improvement</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="Primary: WoW Metric"></span></button>
+    <button class="nav-btn" data-view="compare" title="Community of Practice (WoW Metric)"><span class="left"><span class="nav-icon">🤝</span><span class="nav-label">Community of Practice</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW Metric"></span></button>
+    <button class="nav-btn" data-view="grid" title="Ways of Working"><span class="left"><span class="nav-icon">🧭</span><span class="nav-label">Ways of Working</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW"></span></button>
+    <button class="nav-btn" data-view="audit" title="Ways of Working History"><span class="left"><span class="nav-icon">📜</span><span class="nav-label">Ways of Working History</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW"></span></button>
+    <button class="nav-btn" data-view="onboarding" title="Playbooks"><span class="left"><span class="nav-icon">🎓</span><span class="nav-label">Playbooks</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW"></span></button>
+    <button class="nav-btn" data-view="workitems" title="Delivery Reviews (Delivery Metric)"><span class="left"><span class="nav-icon">📦</span><span class="nav-label">Delivery Reviews</span></span><span class="pillar-dot pillar-dot-delivery nav-label" title="Delivery Metric"></span></button>
 
     <div class="nav-section">Inspect & Adapt</div>
-    <button class="nav-btn" data-view="healthcheck" title="Ways of Working Healthcheck"><span class="left"><span class="nav-icon">🩺</span><span class="nav-label">Ways of Working Healthcheck</span></span></button>
-    <button class="nav-btn" data-view="run_review" title="Delivery Healthcheck"><span class="left"><span class="nav-icon">✅</span><span class="nav-label">Delivery Healthcheck</span></span></button>
-    <button class="nav-btn" data-view="results_healthcheck" title="Results Healthcheck"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Results Healthcheck</span></span></button>
+    <button class="nav-btn" data-view="healthcheck" title="Ways of Working Healthcheck (WoW Metric)"><span class="left"><span class="nav-icon">🩺</span><span class="nav-label">Ways of Working Healthcheck</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW Metric"></span></button>
+    <button class="nav-btn" data-view="run_review" title="Delivery Healthcheck (Delivery Metric)"><span class="left"><span class="nav-icon">✅</span><span class="nav-label">Delivery Healthcheck</span></span><span class="pillar-dot pillar-dot-delivery nav-label" title="Delivery Metric"></span></button>
+    <button class="nav-btn" data-view="results_healthcheck" title="Goals Healthcheck (Goals Metric)"><span class="left"><span class="nav-icon">📊</span><span class="nav-label">Goals Healthcheck</span></span><span class="pillar-dot pillar-dot-goals nav-label" title="Goals Metric"></span></button>
 
     <div class="nav-section">Configure & Govern</div>
     <button class="nav-btn" data-view="org" title="Organization Structure"><span class="left"><span class="nav-icon">🏢</span><span class="nav-label">Organization Structure</span></span></button>
     <button class="nav-btn" data-view="som" title="Role Blueprint & Roster"><span class="left"><span class="nav-icon">🏛️</span><span class="nav-label">Role Blueprint & Roster</span></span></button>
-    <button class="nav-btn" data-view="kpis" title="Quarterly OKRs & Alignment"><span class="left"><span class="nav-icon">🎯</span><span class="nav-label">Quarterly OKRs & Alignment</span></span></button>
-    <button class="nav-btn" data-view="config_wow" title="Ways of Working & Goals"><span class="left"><span class="nav-icon">⚙️</span><span class="nav-label">Ways of Working & Goals</span></span></button>
+    <button class="nav-btn" data-view="kpis" title="Quarterly Goals & Alignment (Goals Metric)"><span class="left"><span class="nav-icon">🎯</span><span class="nav-label">Quarterly Goals & Alignment</span></span><span class="pillar-dot pillar-dot-goals nav-label" title="Goals Metric"></span></button>
+    <button class="nav-btn" data-view="config_wow" title="Ways of Working & Goals"><span class="left"><span class="nav-icon">⚙️</span><span class="nav-label">Ways of Working & Goals</span></span><span class="pillar-dot pillar-dot-wow nav-label" title="WoW"></span></button>
+    <button class="nav-btn" data-view="config_deliverables" title="Deliverables & Jira Import (Delivery Metric)"><span class="left"><span class="nav-icon">📥</span><span class="nav-label">Deliverables & Jira Import</span></span><span class="pillar-dot pillar-dot-delivery nav-label" title="Delivery Metric"></span></button>
 
     <div class="sidebar-footer">
+      <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-soft);margin-bottom:5px;">Metric Pillars</div>
+      <div class="sidebar-metric-key">
+        <div class="sidebar-metric-key-row"><span class="pillar-dot pillar-dot-wow"></span><span><strong>WoW</strong> · Practices &amp; Stage RAG</span></div>
+        <div class="sidebar-metric-key-row"><span class="pillar-dot pillar-dot-delivery"></span><span><strong>Delivery</strong> · Epics &amp; Flow (TTE/TTM)</span></div>
+        <div class="sidebar-metric-key-row"><span class="pillar-dot pillar-dot-goals"></span><span><strong>Goals</strong> · Quarterly Targets</span></div>
+      </div>
       <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--text-soft);margin-bottom:5px;">Appearance</div>
       <div class="theme-switcher" id="themeSwitcher">
         <button class="theme-btn" data-theme-pref="system" onclick="setThemePreference('system')">🖥 System</button>
@@ -566,7 +682,7 @@
   <div class="qj-modal" role="dialog" aria-label="Quick Jump">
     <div class="qj-head">
       <span>🔍</span>
-      <input type="text" id="quickJumpInput" placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or OKR..." oninput="renderQuickJumpResults()" />
+      <input type="text" id="quickJumpInput" placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or Goal..." oninput="renderQuickJumpResults()" />
       <button class="btn btn-ghost btn-xs" onclick="closeQuickJump()">Esc</button>
     </div>
     <div class="qj-list" id="quickJumpList"></div>
@@ -619,29 +735,29 @@ const LEVEL_INFO = {
   portfolio: {
     id: 'portfolio', tier: 'Level 1', label: 'Portfolio', tagClass: 'lvl-portfolio',
     jiraType: 'Portfolio Epic',
-    purpose: 'Sets multi-quarter strategic investment themes, capital allocation, and enterprise outcome OKRs.',
-    kpiRole: 'Sets quarterly TTM & TTE Goals and Minimum Expected baseline OKRs.',
+    purpose: 'Sets multi-quarter strategic investment themes, capital allocation, and enterprise outcome Goals.',
+    kpiRole: 'Sets quarterly TTM & TTE Goals and Minimum Expected baseline targets.',
     governance: '6 Standard Blueprint roles — includes Portfolio PMO Lead who reviews blueprint deviations & escalates to COO.'
   },
   lab: {
     id: 'lab', tier: 'Level 2', label: 'Journey Lab', tagClass: 'lvl-lab',
     jiraType: 'Business Epic',
-    purpose: 'Owns end-to-end customer journeys, cross-domain discovery, and journey outcome OKRs.',
-    kpiRole: 'Sets quarterly Journey Lab TTM & TTE Goals and Minimum Expected OKRs.',
+    purpose: 'Owns end-to-end customer journeys, cross-domain discovery, and journey outcome Goals.',
+    kpiRole: 'Sets quarterly Journey Lab TTM & TTE Goals and Minimum Expected targets.',
     governance: '5 Standard Blueprint roles — deviations reviewed by parent Portfolio PMO & escalated to COO.'
   },
   domain: {
     id: 'domain', tier: 'Level 3', label: 'Domain', tagClass: 'lvl-domain',
     jiraType: 'Capability',
     purpose: 'Owns cohesive product/platform capabilities, service contracts, reliability budgets, and cross-squad slicing.',
-    kpiRole: 'Sets Domain OKRs aligned upward to Journey Lab OKRs and inherits TTM & TTE targets.',
+    kpiRole: 'Sets Domain Goals aligned upward to Journey Lab Goals and inherits TTM & TTE targets.',
     governance: '5 Standard Blueprint roles — deviations reviewed by Portfolio PMO & escalated to COO.'
   },
   squad: {
     id: 'squad', tier: 'Level 4', label: 'Squad', tagClass: 'lvl-squad',
     jiraType: 'Feature',
     purpose: 'Cross-functional delivery team executing continuous discovery, thin slicing, build, verification & safe canary release.',
-    kpiRole: 'Sets Squad OKRs mapped to Domain/Lab OKRs and tracks against parent TTM & TTE targets.',
+    kpiRole: 'Sets Squad Goals mapped to Domain/Lab Goals and tracks against parent TTM & TTE targets.',
     governance: '6 Standard Blueprint roles — deviations reviewed by Portfolio PMO & escalated to COO.'
   }
 };
@@ -668,7 +784,7 @@ document.addEventListener('mouseover', (e) => {
       <span class="tt-jira">Jira: ${info.jiraType}</span>
     </div>
     <div class="tt-row"><strong>Focus:</strong> ${info.purpose}</div>
-    <div class="tt-row"><strong>OKRs:</strong> ${info.kpiRole}</div>
+    <div class="tt-row"><strong>Goals:</strong> ${info.kpiRole}</div>
     <div class="tt-row"><strong>Operating Model:</strong> ${info.governance}</div>
   `;
   tt.style.display = 'block';
@@ -906,8 +1022,9 @@ const state = {
   kpiOnlyOrphans: false,
   trendsStageFilter: 'all', // 'all' | stageId
   deliveryReviewFilter: 'all', // 'all' | 'in_flight' | 'at_risk' | 'missing_outcome'
-  somViewMode: 'roster', // 'roster' | 'queue'
+  somViewMode: 'roster', // 'roster' | 'blueprint' | 'queue'
   somQueueFilter: 'action_needed', // 'action_needed' | 'all'
+  blueprintRoles: JSON.parse(JSON.stringify(BLUEPRINT_ROLES)),
   onboardingOnlyActiveStages: false,
   pendingLessonBanner: null,
   sidebarCollapsed: false,
@@ -1581,8 +1698,11 @@ function getParentPortfolioPmo(level, unit) {
   const pf = getLineageFor(level, unit).portfolio;
   return pf ? `${pf.blueprintAssignments?.pf_pmo || 'Unassigned PMO'} (${pf.name})` : 'Unassigned PMO';
 }
+function getBlueprintRoles(level) {
+  return (state.blueprintRoles && state.blueprintRoles[level]) ? state.blueprintRoles[level] : BLUEPRINT_ROLES[level];
+}
 function getEffectiveRolesForUnit(level, unit) {
-  const base = BLUEPRINT_ROLES[level].map(r => ({ id: r.id, name: r.name, isBlueprint: true, isPmo: r.isPmo, holder: unit.blueprintAssignments?.[r.id] || '', status: 'blueprint' }));
+  const base = getBlueprintRoles(level).map(r => ({ id: r.id, name: r.name, isBlueprint: true, isPmo: r.isPmo, holder: unit.blueprintAssignments?.[r.id] || '', status: 'blueprint' }));
   const custom = (unit.nonBlueprintRoles || []).map(nr => ({ id: nr.id, name: nr.roleName, isBlueprint: false, holder: nr.holder || '', status: nr.status, justification: nr.justification, pmoNote: nr.pmoNote }));
   return [...base, ...custom];
 }
@@ -1674,6 +1794,41 @@ function computeStageRagMap(level, ratings) {
     out[s.id] = { ...dist, rag: dominantRagFromDist(dist) };
   });
   return out;
+}
+const METRIC_PILLARS = {
+  wow: {
+    icon: '🧭',
+    label: 'WoW Metric',
+    short: 'WoW',
+    desc: 'Ways of Working practice & stage healthcheck RAGs',
+  },
+  delivery: {
+    icon: '📦',
+    label: 'Delivery Metric',
+    short: 'Delivery',
+    desc: 'Work item delivery, schedule & flow cycle times (TTE / TTM)',
+  },
+  goals: {
+    icon: '🎯',
+    label: 'Goals Metric',
+    short: 'Goals',
+    desc: 'Quarterly target attainment & strategic outcomes',
+  },
+};
+function metricPillHtml(pillar, customLabel) {
+  const m = METRIC_PILLARS[pillar] || METRIC_PILLARS.wow;
+  const text = customLabel || m.label;
+  return `<span class="metric-pill metric-pill-${pillar}" title="${m.label}: ${m.desc}">${m.icon} ${text}</span>`;
+}
+function metricLegendBarHtml(pillars) {
+  const list = pillars && pillars.length ? pillars : ['goals', 'delivery', 'wow'];
+  return `<div class="metric-legend-bar" aria-label="Metric Pillar Key">
+    <span class="ml-title">Metric Key:</span>
+    ${list.map(p => {
+      const m = METRIC_PILLARS[p];
+      return `<span class="metric-legend-item">${metricPillHtml(p)} <span>${m.desc}</span></span>`;
+    }).join('')}
+  </div>`;
 }
 function ragBadgeHtml(rag, label, title) {
   const statusWord = rag === 'green' ? 'Green' : rag === 'amber' ? 'Amber' : 'Red';
@@ -2340,15 +2495,21 @@ function renderPortfolio() {
       </div>
     </div>
 
+    ${metricLegendBarHtml(['wow', 'delivery'])}
+
     <div class="card" style="overflow-x:auto;">
       <table class="data-table">
         <thead>
           <tr>
-            <th style="min-width:320px;">Guiding Team Hierarchy</th>
-            ${STAGES.map(st => `<th>${st.code}</th>`).join('')}
-            <th>TTE</th>
-            <th>TTM</th>
-            <th>Inspect</th>
+            <th rowspan="2" style="min-width:320px;vertical-align:bottom;">Guiding Team Hierarchy</th>
+            <th colspan="7" class="th-group-wow">🧭 WoW Metrics · Standard Stage Healthchecks</th>
+            <th colspan="2" class="th-group-delivery">📦 Delivery Metrics · Flow</th>
+            <th rowspan="2" style="vertical-align:bottom;">Inspect</th>
+          </tr>
+          <tr>
+            ${STAGES.map(st => `<th class="th-sub-wow">${st.code}</th>`).join('')}
+            <th class="th-sub-delivery">TTE</th>
+            <th class="th-sub-delivery">TTM</th>
           </tr>
         </thead>
         <tbody>${rowsHtml.join('')}</tbody>
@@ -2403,6 +2564,7 @@ function renderOrgConfigurator() {
                   <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('portfolio','${pf.id}','som')">Roster</button>
                   <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('portfolio','${pf.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('portfolio','${pf.id}')">Edit</button>
+                  ${state.portfolios.length > 1 ? `<button class="btn btn-ghost btn-xs" style="color:var(--red-text);" onclick="deleteOrgUnit('portfolio','${pf.id}')">Delete</button>` : ''}
                 </div>
               </div>
             `;
@@ -2431,6 +2593,7 @@ function renderOrgConfigurator() {
                   <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('lab','${lab.id}','som')">Roster</button>
                   <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('lab','${lab.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('lab','${lab.id}')">Edit</button>
+                  <button class="btn btn-ghost btn-xs" style="color:var(--red-text);" onclick="deleteOrgUnit('lab','${lab.id}')">Delete</button>
                 </div>
               </div>
             `;
@@ -2459,6 +2622,7 @@ function renderOrgConfigurator() {
                   <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('domain','${dom.id}','som')">Roster</button>
                   <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('domain','${dom.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('domain','${dom.id}')">Edit</button>
+                  <button class="btn btn-ghost btn-xs" style="color:var(--red-text);" onclick="deleteOrgUnit('domain','${dom.id}')">Delete</button>
                 </div>
               </div>
             `;
@@ -2487,6 +2651,7 @@ function renderOrgConfigurator() {
                   <button class="btn btn-primary btn-xs" onclick="state.somViewMode='roster'; setScope('squad','${sq.id}','som')">Roster</button>
                   <button class="btn btn-secondary btn-xs" onclick="openTeamHealthcheck('squad','${sq.id}')">Healthcheck</button>
                   <button class="btn btn-secondary btn-xs" onclick="openOrgDrawer('squad','${sq.id}')">Edit</button>
+                  <button class="btn btn-ghost btn-xs" style="color:var(--red-text);" onclick="deleteOrgUnit('squad','${sq.id}')">Delete</button>
                 </div>
               </div>
             `;
@@ -2533,10 +2698,47 @@ function advanceDeviationForUnit(level, unitId, devId, nextStatus) {
   showToast(`Updated "${d.roleName}" (${unit.name}) governance status.`);
 }
 
+function updateBlueprintRoleField(level, roleId, field, value) {
+  const list = getBlueprintRoles(level);
+  const role = list.find(r => r.id === roleId);
+  if (!role) return;
+  const trimmed = (value || '').trim();
+  if (!trimmed) { render(); return; }
+  role[field] = trimmed;
+  render();
+  showToast(`Updated ${LEVEL_INFO[level].label} blueprint role.`);
+}
+function addBlueprintRole(level) {
+  const nameEl = document.getElementById(`newBpName_${level}`);
+  const shortEl = document.getElementById(`newBpShort_${level}`);
+  const name = (nameEl?.value || '').trim();
+  if (!name) { showToast('Enter a role name to add to the blueprint.'); return; }
+  const short = (shortEl?.value || '').trim() || name.slice(0, 14);
+  const list = getBlueprintRoles(level);
+  list.push({ id: `${level}_bp_${Date.now()}`, name, short });
+  render();
+  showToast(`Added "${name}" to ${LEVEL_INFO[level].label} Default Blueprint.`);
+}
+function removeBlueprintRole(level, roleId) {
+  const list = getBlueprintRoles(level);
+  if (list.length <= 1) { showToast('Each level must retain at least one blueprint role.'); return; }
+  const target = list.find(r => r.id === roleId);
+  if (!target) return;
+  if (typeof window.confirm === 'function' && !window.confirm(`Remove "${target.name}" from the ${LEVEL_INFO[level].label} Default Role Blueprint?`)) return;
+  state.blueprintRoles[level] = list.filter(r => r.id !== roleId);
+  render();
+  showToast(`Removed "${target.name}" from ${LEVEL_INFO[level].label} Default Blueprint.`);
+}
+function resetLevelBlueprintRoles(level) {
+  state.blueprintRoles[level] = JSON.parse(JSON.stringify(BLUEPRINT_ROLES[level]));
+  render();
+  showToast(`Restored factory default roles for ${LEVEL_INFO[level].label}.`);
+}
+
 function renderSom() {
   const ctx = resolveFocusedContext();
   const { level, unit } = ctx;
-  const bpRoles = BLUEPRINT_ROLES[level];
+  const bpRoles = getBlueprintRoles(level);
   const deviations = unit.nonBlueprintRoles || [];
   const pmoLabel = getParentPortfolioPmo(level, unit);
   const allScopedDevs = getScopedAllDeviations();
@@ -2546,19 +2748,63 @@ function renderSom() {
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">${state.somViewMode === 'queue' ? `Role Deviation Governance Queue — ${getScopeDisplayName()}` : `Role Blueprint & Roster — ${unit.name} ${levelTag(level)}`}</h1>
-        <p class="page-desc">Configure who fills each <strong>Standard Operating Model Blueprint Role</strong> and govern <strong>Non-Blueprint Role Deviations</strong> (reviewed by Portfolio <strong>PMO</strong> → escalated to <strong>COO</strong>).</p>
+        <h1 class="page-title">${state.somViewMode === 'queue' ? `Role Deviation Governance Queue — ${getScopeDisplayName()}` : state.somViewMode === 'blueprint' ? 'Default Role Blueprints (All Levels)' : `Role Blueprint & Roster — ${unit.name} ${levelTag(level)}`}</h1>
+        <p class="page-desc">Configure the <strong>Default Role Blueprint</strong> per org level, assign who fills each role on a team roster, and govern <strong>Non-Blueprint Role Deviations</strong> (Portfolio <strong>PMO</strong> → <strong>COO</strong>).</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div class="seg">
           <button class="${state.somViewMode==='roster'?'active':''}" onclick="state.somViewMode='roster'; render();">🏛️ Team Roster</button>
+          <button class="${state.somViewMode==='blueprint'?'active':''}" onclick="state.somViewMode='blueprint'; render();">📐 Default Blueprints</button>
           <button class="${state.somViewMode==='queue'?'active':''}" onclick="state.somViewMode='queue'; render();">⚖️ Deviation Queue (${actionNeededDevs.length} pending)</button>
         </div>
         ${state.somViewMode === 'roster' ? `<button class="btn btn-primary btn-sm" onclick="openAddDeviationDrawer()">+ Request Non-Blueprint Role</button>` : ''}
       </div>
     </div>
 
-    ${state.somViewMode === 'queue' ? `
+    ${state.somViewMode === 'blueprint' ? `
+      <div class="two-col">
+        ${['portfolio', 'lab', 'domain', 'squad'].map(lv => {
+          const roles = getBlueprintRoles(lv);
+          return `
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${levelTag(lv)}
+                  <h2 class="card-title" style="margin:0;">${LEVEL_INFO[lv].label} Default Blueprint</h2>
+                  <span class="badge badge-standard">${roles.length} roles</span>
+                </div>
+                <button class="btn btn-ghost btn-xs" onclick="resetLevelBlueprintRoles('${lv}')" title="Restore factory defaults for ${LEVEL_INFO[lv].label}">↺ Reset Defaults</button>
+              </div>
+              <p class="card-sub" style="margin-bottom:10px;">Applied automatically to every ${LEVEL_INFO[lv].label}'s Team Roster, RACI matrix, Playbooks, and QBR Blueprint Fill Rate.</p>
+              <table class="data-table" style="margin-bottom:12px;">
+                <thead><tr><th>Role Name</th><th style="width:120px;">Short Label</th><th style="width:44px;"></th></tr></thead>
+                <tbody>
+                  ${roles.map(r => `
+                    <tr>
+                      <td>
+                        <input type="text" style="width:100%;font-size:12.5px;padding:4px 7px;" value="${r.name.replace(/"/g, '&quot;')}" onchange="updateBlueprintRoleField('${lv}','${r.id}','name',this.value)" />
+                        ${r.isPmo ? '<div style="font-size:10.5px;color:var(--violet);font-weight:700;margin-top:2px;">🏛️ Portfolio PMO Governance Role</div>' : ''}
+                      </td>
+                      <td>
+                        <input type="text" style="width:100%;font-size:12px;padding:4px 7px;" value="${(r.short || '').replace(/"/g, '&quot;')}" onchange="updateBlueprintRoleField('${lv}','${r.id}','short',this.value)" />
+                      </td>
+                      <td style="text-align:right;">
+                        ${roles.length > 1 && !r.isPmo ? `<button class="btn btn-ghost btn-xs" style="color:var(--red-text);" title="Remove role" onclick="removeBlueprintRole('${lv}','${r.id}')">✕</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+                <input type="text" id="newBpName_${lv}" placeholder="New ${LEVEL_INFO[lv].label} role name..." style="flex:1;min-width:160px;font-size:12.5px;" />
+                <input type="text" id="newBpShort_${lv}" placeholder="Short label" style="width:110px;font-size:12.5px;" />
+                <button class="btn btn-primary btn-xs" onclick="addBlueprintRole('${lv}')">+ Add Role</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : state.somViewMode === 'queue' ? `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -2805,8 +3051,8 @@ function buildKpiAlignmentTreeHtml(allTargets, quarter, isFutureQuarter) {
       <div class="card" style="margin-bottom:16px;border-left:4px solid var(--amber);background:var(--amber-bg);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div>
-            <h2 class="card-title" style="margin:0;color:var(--amber-text);">⚠️ Unmapped / Orphan OKRs (${orphans.length})</h2>
-            <p class="card-sub" style="margin:2px 0 0;color:var(--text-muted);">These Journey Lab, Domain, or Squad OKRs have no parent OKR mapping for <strong>${quarter}</strong>. Map them below to complete vertical alignment.</p>
+            <h2 class="card-title" style="margin:0;color:var(--amber-text);">⚠️ Unmapped / Orphan Goals (${orphans.length})</h2>
+            <p class="card-sub" style="margin:2px 0 0;color:var(--text-muted);">These Journey Lab, Domain, or Squad Goals have no parent Goal mapping for <strong>${quarter}</strong>. Map them below to complete vertical alignment.</p>
           </div>
         </div>
         <div class="stack" style="gap:7px;">
@@ -2818,24 +3064,24 @@ function buildKpiAlignmentTreeHtml(allTargets, quarter, isFutureQuarter) {
                 <span style="font-size:12.5px;font-weight:600;">${o.k.name}</span>
               </div>
               <select style="font-size:11.5px;padding:4px 7px;max-width:280px;" onchange="updateKpiParentMap('${o.rec.id}', ${o.idx}, this.value)">
-                <option value="">— Map to Parent OKR —</option>
+                <option value="">— Map to Parent Goal —</option>
                 ${o.parentInfo.items.map(p => `<option value="${p.id}">↑ ${p.ownerName}: ${p.code} — ${p.name.slice(0, 28)}</option>`).join('')}
               </select>
             </div>
           `).join('')}
         </div>
       </div>
-    ` : `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--green);"><strong style="color:var(--green-text);">✓ 100% Vertical Alignment:</strong> Every Journey Lab, Domain, and Squad OKR in scope maps cleanly to a parent OKR for ${quarter}.</div>`}
+    ` : `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--green);"><strong style="color:var(--green-text);">✓ 100% Vertical Alignment:</strong> Every Journey Lab, Domain, and Squad Goal in scope maps cleanly to a parent Goal for ${quarter}.</div>`}
 
     ${!state.kpiOnlyOrphans ? `
       <div class="card">
         <div style="margin-bottom:12px;">
-          <h2 class="card-title" style="margin:0;">🌳 OKR Alignment Cascade — ${quarter}</h2>
-          <p class="card-sub" style="margin:2px 0 0;">Visualizing how Portfolio OKRs cascade down to Journey Labs, Domains, and Squads.</p>
+          <h2 class="card-title" style="margin:0;">🌳 Goal Alignment Cascade — ${quarter}</h2>
+          <p class="card-sub" style="margin:2px 0 0;">Visualizing how Portfolio Goals cascade down to Journey Labs, Domains, and Squads.</p>
         </div>
         ${portfolioRoots.length
           ? portfolioRoots.map(r => renderTreeBranch(r, 0)).join('')
-          : `<div style="padding:18px;text-align:center;color:var(--text-soft);">No Portfolio-level root OKRs in current scope.</div>`}
+          : `<div style="padding:18px;text-align:center;color:var(--text-soft);">No Portfolio-level root Goals in current scope.</div>`}
       </div>
     ` : ''}
   `;
@@ -2873,8 +3119,9 @@ function renderKpis() {
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Quarterly OKRs & Alignment — ${state.activeQuarter} ${isFutureQuarter ? '<span class="badge badge-custom" style="font-size:11px;vertical-align:middle;">Future Planning</span>' : ''}</h1>
-        <p class="page-desc">Configure quarterly OKR targets and vertical parent alignment for the <strong>current quarter and up to 5 quarters in advance</strong>. To capture KPI actuals and commentary, use <strong>Inspect & Adapt › Results Healthcheck</strong>.</p>
+        <div style="margin-bottom:4px;">${metricPillHtml('goals')}</div>
+        <h1 class="page-title">Quarterly Goals &amp; Alignment — ${state.activeQuarter} ${isFutureQuarter ? '<span class="badge badge-custom" style="font-size:11px;vertical-align:middle;">Future Planning</span>' : ''}</h1>
+        <p class="page-desc">Configure quarterly Goal targets and vertical parent alignment for the <strong>current quarter and up to 5 quarters in advance</strong>. To capture actuals and commentary, use <strong>Inspect &amp; Adapt › Goals Healthcheck</strong>.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;">
@@ -2893,7 +3140,7 @@ function renderKpis() {
           <button class="${state.kpiViewMode==='table'?'active':''}" onclick="state.kpiViewMode='table'; render();">📋 Team Tables</button>
           <button class="${state.kpiViewMode==='tree'?'active':''}" onclick="state.kpiViewMode='tree'; render();">🌳 Alignment Tree</button>
         </div>
-        <button class="btn ${state.kpiOnlyOrphans?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiOnlyOrphans=!state.kpiOnlyOrphans; render();" style="${orphanCount > 0 && !state.kpiOnlyOrphans ? 'border-color:var(--amber);color:var(--amber-text);' : ''}">⚠️ Orphan OKRs (${orphanCount})</button>
+        <button class="btn ${state.kpiOnlyOrphans?'btn-primary':'btn-secondary'} btn-sm" onclick="state.kpiOnlyOrphans=!state.kpiOnlyOrphans; render();" style="${orphanCount > 0 && !state.kpiOnlyOrphans ? 'border-color:var(--amber);color:var(--amber-text);' : ''}">⚠️ Orphan Goals (${orphanCount})</button>
       </div>
       ${state.kpiViewMode === 'table' ? `
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -2928,15 +3175,15 @@ function renderKpis() {
                   <span style="font-size:12px;font-weight:500;color:var(--text-soft);">· ${parentTrail}</span>
                 </h2>
               </div>
-              <button class="btn btn-primary btn-xs" onclick="openAddKpiDrawer('${ownerType}','${owner.id}')">+ Add OKR to ${owner.name}</button>
+              <button class="btn btn-primary btn-xs" onclick="openAddKpiDrawer('${ownerType}','${owner.id}')">+ Add Goal to ${owner.name}</button>
             </div>
 
             ${displayItems.length ? `
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>OKR / Key Result</th>
-                    ${ownerType !== 'portfolio' ? '<th>Maps to Parent OKR</th>' : '<th>Child Alignment</th>'}
+                    <th>Goal / Metric</th>
+                    ${ownerType !== 'portfolio' ? '<th>Maps to Parent Goal</th>' : '<th>Child Alignment</th>'}
                     <th>Goal (Aspirational)</th>
                     <th>Min Expected</th>
                     <th>${isFutureQuarter ? 'Quarter Status' : 'Current Actual'}</th>
@@ -2958,7 +3205,7 @@ function renderKpis() {
                           <div style="font-weight:700;">${k.name} ${k.builtIn ? '<span class="badge badge-approved" style="font-size:9.5px;margin-left:4px;">Required</span>' : ''} ${isOrphan ? '<span class="badge rag-amber" style="font-size:9.5px;margin-left:4px;">Unmapped</span>' : ''}</div>
                           <div style="font-size:11px;color:var(--text-soft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;">
                             <span>${k.code} · ${k.direction === 'lower' ? '↓ Lower is better' : '↑ Higher is better'}</span>
-                            ${alignedChildren.length && ownerType !== 'portfolio' ? `<span>· <span style="color:var(--primary);font-weight:700;">↓ ${alignedChildren.length} child OKR${alignedChildren.length===1?'':'s'} mapped</span></span>` : ''}
+                            ${alignedChildren.length && ownerType !== 'portfolio' ? `<span>· <span style="color:var(--primary);font-weight:700;">↓ ${alignedChildren.length} child Goal${alignedChildren.length===1?'':'s'} mapped</span></span>` : ''}
                             ${okrDocLinkHtml(k.docUrl)}
                           </div>
                         </td>
@@ -2969,8 +3216,8 @@ function renderKpis() {
                               ${parentInfo.items.map(p => `<option value="${p.id}" ${k.parentKpiRef === p.id ? 'selected' : ''}>↑ ${p.ownerName}: ${p.code} — ${p.name.slice(0, 26)}</option>`).join('')}
                             </select>
                           ` : (alignedChildren.length
-                              ? `<span class="badge badge-custom" title="${alignedChildren.map(c => c.ownerName + ': ' + c.kpiName).join('\\n')}">↓ ${alignedChildren.length} aligned child OKR${alignedChildren.length===1?'':'s'}</span>`
-                              : `<span style="font-size:11.5px;color:var(--text-soft);">No child OKRs mapped yet</span>`)}
+                              ? `<span class="badge badge-custom" title="${alignedChildren.map(c => c.ownerName + ': ' + c.kpiName).join('\\n')}">↓ ${alignedChildren.length} aligned child Goal${alignedChildren.length===1?'':'s'}</span>`
+                              : `<span style="font-size:11.5px;color:var(--text-soft);">No child Goals mapped yet</span>`)}
                         </td>
                         <td><input type="number" step="0.5" style="width:76px;font-weight:700;color:var(--green-text);" value="${k.goal}" onchange="updateKpiValue('${rec.id}',${idx},'goal',this.value)" /> <span style="font-size:11.5px;color:var(--text-soft);">${k.unit}</span></td>
                         <td><input type="number" step="0.5" style="width:76px;font-weight:700;color:var(--amber-text);" value="${k.minExpected}" onchange="updateKpiValue('${rec.id}',${idx},'minExpected',this.value)" /> <span style="font-size:11.5px;color:var(--text-soft);">${k.unit}</span></td>
@@ -2978,23 +3225,23 @@ function renderKpis() {
                           ${isFutureQuarter
                             ? `<span style="color:var(--text-soft);font-size:12px;">—</span>`
                             : (act !== null && act !== ''
-                                ? `<strong>${formatKpiVal(act, k.unit)}</strong> ${isAuto ? (isOverride ? '<span class="badge rag-amber" style="font-size:9px;margin-left:3px;" title="Manually overridden in Results Healthcheck">✎ Override</span>' : '<span class="badge badge-standard" style="font-size:9px;margin-left:3px;" title="Auto-derived from live telemetry">⚡ Live</span>') : ''}`
+                                ? `<strong>${formatKpiVal(act, k.unit)}</strong> ${isAuto ? (isOverride ? '<span class="badge rag-amber" style="font-size:9px;margin-left:3px;" title="Manually overridden in Goals Healthcheck">✎ Override</span>' : '<span class="badge badge-standard" style="font-size:9px;margin-left:3px;" title="Auto-derived from live telemetry">⚡ Live</span>') : ''}`
                                 : `<span style="color:var(--text-soft);font-size:12px;">—</span>`)}
                         </td>
                         <td>${isFutureQuarter ? '<span class="badge badge-standard">Planned</span>' : (st ? ragBadgeHtml(st.rag, st.label) : '<span class="badge badge-standard">Unmeasured</span>')}</td>
                         <td style="white-space:nowrap;">
                           <button class="btn btn-ghost btn-xs" title="${k.docUrl ? 'Edit methodology documentation link' : 'Add methodology documentation link'}" onclick="openEditKpiDocDrawer('${rec.id}', ${idx})">${k.docUrl ? '🔗✎' : '+ 🔗'}</button>
-                          ${!k.builtIn ? `<button class="btn btn-ghost btn-xs" title="Remove OKR" onclick="deleteKpiItem('${rec.id}',${idx})">✕</button>` : ''}
+                          ${!k.builtIn ? `<button class="btn btn-ghost btn-xs" title="Remove Goal" onclick="deleteKpiItem('${rec.id}',${idx})">✕</button>` : ''}
                         </td>
                       </tr>
                     `;
                   }).join('')}
                 </tbody>
               </table>
-            ` : `<div style="padding:16px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:8px;font-size:12.5px;">No additional ${LEVEL_INFO[ownerType].label} OKRs added for ${state.activeQuarter} yet (inherits parent TTM/TTE targets). Click <strong>+ Add OKR</strong> to add one and map it to a parent OKR.</div>`}
+            ` : `<div style="padding:16px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:8px;font-size:12.5px;">No additional ${LEVEL_INFO[ownerType].label} Goals added for ${state.activeQuarter} yet (inherits parent TTM/TTE targets). Click <strong>+ Add Goal</strong> to add one and map it to a parent Goal.</div>`}
           </div>
         `;
-      }).join('') || `<div class="card" style="text-align:center;padding:24px;color:var(--green-text);font-weight:600;">✓ All non-Portfolio OKRs in scope are mapped to a parent OKR for ${state.activeQuarter}!</div>`}
+      }).join('') || `<div class="card" style="text-align:center;padding:24px;color:var(--green-text);font-weight:600;">✓ All non-Portfolio Goals in scope are mapped to a parent Goal for ${state.activeQuarter}!</div>`}
     </div>`}
   `;
 }
@@ -3003,12 +3250,12 @@ function renderKpis() {
 function updateKpiValue(recId, idx, field, val) {
   const rec = state.quarterlyKpis.find(k => k.id === recId); if (!rec) return;
   rec.items[idx][field] = val === '' ? null : parseFloat(val);
-  render(); showToast('Updated Quarterly OKR — reflected app-wide!');
+  render(); showToast('Updated Quarterly Goal — reflected app-wide!');
 }
 function updateKpiParentMap(recId, idx, parentKpiId) {
   const rec = state.quarterlyKpis.find(k => k.id === recId); if (!rec) return;
   rec.items[idx].parentKpiRef = parentKpiId || null;
-  render(); showToast(parentKpiId ? 'Mapped OKR to parent target!' : 'Cleared parent OKR mapping.');
+  render(); showToast(parentKpiId ? 'Mapped Goal to parent target!' : 'Cleared parent Goal mapping.');
 }
 function deleteKpiItem(recId, idx) {
   const rec = state.quarterlyKpis.find(k => k.id === recId); if (!rec) return;
@@ -3016,16 +3263,16 @@ function deleteKpiItem(recId, idx) {
   rec.items.splice(idx, 1);
   // Clear dangling child links
   state.quarterlyKpis.forEach(r => r.items.forEach(it => { if (it.parentKpiRef === removedId) it.parentKpiRef = null; }));
-  render(); showToast('Removed OKR.');
+  render(); showToast('Removed Goal.');
 }
 
 function openAddKpiDrawer(ownerType, ownerId) {
   const owner = getUnitsForLevel(ownerType).find(u => u.id === ownerId);
   const parentInfo = getParentKpiOptions(ownerType, ownerId, state.activeQuarter);
-  document.getElementById('drawerKicker').textContent = `QUARTERLY OKRs · ${state.activeQuarter} · ${LEVEL_INFO[ownerType].label.toUpperCase()}`;
-  document.getElementById('drawerTitle').textContent = `Add OKR to ${owner.name}`;
+  document.getElementById('drawerKicker').textContent = `QUARTERLY GOALS · ${state.activeQuarter} · ${LEVEL_INFO[ownerType].label.toUpperCase()}`;
+  document.getElementById('drawerTitle').textContent = `Add Goal to ${owner.name}`;
   document.getElementById('drawerBody').innerHTML = `
-    <div class="form-field"><label>OKR / Key Result Name</label><input type="text" id="akName" placeholder="e.g., Automated Test Pass Rate / Checkout Conversion Lift" /></div>
+    <div class="form-field"><label>Goal Name</label><input type="text" id="akName" placeholder="e.g., Automated Test Pass Rate / Checkout Conversion Lift" /></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <div class="form-field"><label>Short Code</label><input type="text" id="akCode" placeholder="e.g., CONV" /></div>
       <div class="form-field"><label>Unit</label><input type="text" id="akUnit" value="%" /></div>
@@ -3040,36 +3287,36 @@ function openAddKpiDrawer(ownerType, ownerId) {
     </div>
     <div class="form-field">
       <label>Measurement Methodology & Documentation URL (Optional)</label>
-      <input type="url" id="akDocUrl" placeholder="https://docs.example.com/okrs/measurement-methodology" />
-      <div class="form-hint">Link to documentation detailing the measurement methodology, formula, data sources, and caveats for this OKR.</div>
+      <input type="url" id="akDocUrl" placeholder="https://docs.example.com/goals/measurement-methodology" />
+      <div class="form-hint">Link to documentation detailing the measurement methodology, formula, data sources, and caveats for this Goal.</div>
     </div>
     ${ownerType !== 'portfolio' ? `
       <div class="form-field" style="background:var(--violet-soft);border:1px solid var(--violet-bold);border-radius:8px;padding:12px;">
-        <label style="color:var(--violet);">↑ Map Back to Parent Level OKR</label>
+        <label style="color:var(--violet);">↑ Map Back to Parent Level Goal</label>
         <select id="akParent">
           <option value="">— Unmapped (Standalone) —</option>
           ${parentInfo.items.map(p => `<option value="${p.id}">[${LEVEL_INFO[p.ownerLevel].label}: ${p.ownerName}] ${p.code} — ${p.name} (Goal: ${p.goal}${p.unit})</option>`).join('')}
         </select>
-        <div class="form-hint">Links this ${LEVEL_INFO[ownerType].label} OKR upward so leaders can trace alignment to parent targets.</div>
+        <div class="form-hint">Links this ${LEVEL_INFO[ownerType].label} Goal upward so leaders can trace alignment to parent targets.</div>
       </div>
     ` : ''}
   `;
   document.getElementById('drawerFooter').innerHTML = `
     <button class="btn btn-secondary" onclick="closeDrawer()">Cancel</button>
-    <button class="btn btn-primary" onclick="saveNewKpi('${ownerType}','${ownerId}')">Add Quarterly OKR</button>
+    <button class="btn btn-primary" onclick="saveNewKpi('${ownerType}','${ownerId}')">Add Quarterly Goal</button>
   `;
   document.getElementById('drawerBackdrop').classList.add('open');
 }
 
 function saveNewKpi(ownerType, ownerId) {
   const name = document.getElementById('akName').value.trim();
-  if (!name) { showToast('Please enter an OKR name.'); return; }
+  if (!name) { showToast('Please enter a Goal name.'); return; }
   const rec = ensureKpiRecord(ownerType, ownerId, state.activeQuarter);
   const actualRaw = document.getElementById('akActual').value;
   const docUrl = normalizeDocUrl(document.getElementById('akDocUrl')?.value);
   rec.items.push({
     id: 'k_' + Date.now(),
-    code: (document.getElementById('akCode').value.trim() || 'OKR').toUpperCase(),
+    code: (document.getElementById('akCode').value.trim() || 'GOAL').toUpperCase(),
     name,
     unit: document.getElementById('akUnit').value.trim() || '%',
     direction: document.getElementById('akDir').value,
@@ -3080,20 +3327,20 @@ function saveNewKpi(ownerType, ownerId) {
     docUrl: docUrl || null
   });
   closeDrawer(); render();
-  showToast(`Added "${name}" to ${state.activeQuarter} OKRs!`);
+  showToast(`Added "${name}" to ${state.activeQuarter} Goals!`);
 }
 
 function openEditKpiDocDrawer(recId, idx) {
   const rec = state.quarterlyKpis.find(k => k.id === recId);
   if (!rec || !rec.items[idx]) return;
   const k = rec.items[idx];
-  document.getElementById('drawerKicker').textContent = `OKR METHODOLOGY DOCUMENTATION · ${k.code}`;
+  document.getElementById('drawerKicker').textContent = `GOAL METHODOLOGY DOCUMENTATION · ${k.code}`;
   document.getElementById('drawerTitle').textContent = k.name;
   document.getElementById('drawerBody').innerHTML = `
     <div class="form-field">
       <label>Measurement Methodology & Documentation URL</label>
-      <input type="url" id="editKpiDocUrl" value="${(k.docUrl || '').replace(/"/g, '&quot;')}" placeholder="https://docs.example.com/okrs/measurement-methodology" />
-      <div class="form-hint">Provide a link to the Confluence page, metric spec, or dashboard guide explaining how this OKR is measured and calculated. Leave blank to remove the link.</div>
+      <input type="url" id="editKpiDocUrl" value="${(k.docUrl || '').replace(/"/g, '&quot;')}" placeholder="https://docs.example.com/goals/measurement-methodology" />
+      <div class="form-hint">Provide a link to the Confluence page, metric spec, or dashboard guide explaining how this Goal is measured and calculated. Leave blank to remove the link.</div>
     </div>
   `;
   document.getElementById('drawerFooter').innerHTML = `
@@ -3109,7 +3356,7 @@ function saveKpiDocUrl(recId, idx) {
   const url = normalizeDocUrl(document.getElementById('editKpiDocUrl')?.value);
   rec.items[idx].docUrl = url || null;
   closeDrawer(); render();
-  showToast(url ? 'Saved OKR methodology documentation link!' : 'Removed OKR documentation link.');
+  showToast(url ? 'Saved Goal methodology documentation link!' : 'Removed Goal documentation link.');
 }
 
 // ==================== WAYS OF WORKING: RACI GRID, ONBOARDING & AUDIT ====================
@@ -3137,7 +3384,7 @@ function buildRaciGridHtml(level, unit, editable) {
       <table class="pdlc-table">
         <thead>
           <tr class="span-row">
-            <th style="text-align:left;padding-left:12px;color:var(--text-soft);">${isDefault ? 'PDLC FLOW SPANS' : 'OKR FLOW SPANS'}</th>
+            <th style="text-align:left;padding-left:12px;color:var(--text-soft);">${isDefault ? 'PDLC FLOW SPANS' : 'GOAL FLOW SPANS'}</th>
             <th colspan="2" style="color:var(--text-soft);">Upstream Demand</th>
             <th colspan="3" class="span-ttm">${isDefault ? '⏱️ Time to Market (TTM) Span — IDEATE + READY + IN PROGRESS' : `⏱️ TTM: <strong>${hc.ttmDays}d</strong> ${ragBadgeHtml(ttmSt.rag, ttmSt.label)} <span style="font-weight:500;margin-left:4px;">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</span>`}</th>
             <th colspan="2" style="color:var(--text-soft);">Verification & Value</th>
@@ -3365,15 +3612,19 @@ function renderHealthcheck() {
 
   return `
     <div class="page-header">
-      <div><h1 class="page-title">Ways of Working Healthcheck — ${unit.name} ${levelTag(level)}</h1><p class="page-desc">Assessing <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks strictly for <strong>${unit.name}</strong> (child teams excluded). Capture RAG ratings, evidence notes on Amber/Red items, and concrete improvement actions to close the Inspect → Adapt loop.</p></div>
+      <div>
+        <div style="margin-bottom:4px;">${metricPillHtml('wow')}</div>
+        <h1 class="page-title">Ways of Working Healthcheck — ${unit.name} ${levelTag(level)}</h1>
+        <p class="page-desc">Assessing <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks strictly for <strong>${unit.name}</strong> (child teams excluded). Capture RAG ratings, evidence notes on Amber/Red items, and concrete improvement actions to close the Inspect → Adapt loop.</p>
+      </div>
       <button class="btn btn-primary" onclick="saveDraftHealthcheck()">💾 Save Healthcheck & Actions</button>
     </div>
 
-    <div class="card" style="margin-bottom:16px;background:var(--primary-soft);border-color:var(--primary);">
+    <div class="card metric-section-wow" style="margin-bottom:16px;background:var(--pillar-wow-bg);border-color:var(--pillar-wow);">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:12px;">
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
           <div>
-            <div style="font-size:10.5px;font-weight:800;color:var(--primary);text-transform:uppercase;">📊 Standard Checks RAG Distribution (Charted)</div>
+            <div style="font-size:10.5px;font-weight:800;color:var(--pillar-wow-text);text-transform:uppercase;">🧭 WoW Standard Checks RAG Distribution (Charted)</div>
             <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               ${ragDistLozengesHtml(stdDist)}
               ${greenDelta !== 0 ? ragBadgeHtml(greenDelta > 0 ? 'green' : 'red', `${greenDelta > 0 ? '+' : ''}${greenDelta}% vs prev`) : `<span style="font-size:11px;color:var(--text-soft);font-weight:600;">Matches ${latest.recordedAt}</span>`}
@@ -3782,7 +4033,7 @@ function buildTrendChartSvg(td) {
         <circle cx="${rx}" cy="${pad.top + plotH}" r="4" fill="${dotCol}" stroke="${cStroke}" stroke-width="1.4" />
         <rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cBlueBg}" stroke="${dotCol}" stroke-width="1" />
         <text x="${px + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cBlueTxt}">📦 ${w.key}</text>
-        <title>Resolved ${w.resolutionDate}: ${w.key} — ${w.title} (Click to open Delivery Review)</title>
+        <title>Delivered ${w.resolutionDate}: ${w.key} — ${w.title} (Click to open Delivery Review)</title>
       </g>`;
     }).join('') : ''}
     <!-- X-Axis Date + Consistent ADS RAG Lozenges Underneath Each Point -->
@@ -3873,29 +4124,39 @@ function renderTrends() {
       </div>
     </div>
 
+    ${metricLegendBarHtml(['wow', 'delivery'])}
+
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div>
+      <div class="kpi-card metric-wow">
+        <div class="kpi-card-head"><div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div>${metricPillHtml('wow')}</div>
         <div style="margin:8px 0 6px;">${ragDistLozengesHtml(dLatest)}</div>
         <div class="kpi-meta">${dLatest.green} Green · ${dLatest.amber} Amber · ${dLatest.red} Red (${dLatest.total} checks${isAggregated ? ' across ' + targetUnits.length + ' ' + ragLevelLabel + 's' : ''})</div>
       </div>
-      <div class="kpi-card"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div><div class="kpi-value">${latestPt ? latestPt.ttmDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</div><div class="kpi-meta">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</div></div>
-      <div class="kpi-card"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div><div class="kpi-value">${latestPt ? latestPt.tteDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</div><div class="kpi-meta">Goal ≤${kpi.tte.goal}d · Min ≤${kpi.tte.minExpected}d</div></div>
-      <div class="kpi-card">
-        <div class="kpi-label">${dFirst ? 'Improvement (First → Latest)' : 'Checks at Green'}</div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-value">${latestPt ? latestPt.ttmDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</div>
+        <div class="kpi-meta">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</div>
+      </div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-value">${latestPt ? latestPt.tteDays + 'd' : '—'} ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</div>
+        <div class="kpi-meta">Goal ≤${kpi.tte.goal}d · Min ≤${kpi.tte.minExpected}d</div>
+      </div>
+      <div class="kpi-card metric-wow">
+        <div class="kpi-card-head"><div class="kpi-label">${dFirst ? 'Improvement (First → Latest)' : 'Checks at Green'}</div>${metricPillHtml('wow')}</div>
         <div class="kpi-value">${dFirst ? `${ragBadgeHtml(greenShift >= 0 ? 'green' : 'red', (greenShift >= 0 ? '+' : '') + greenShift + '% Green')}` : `${dLatest.green} <span style="font-size:14px;font-weight:500;color:var(--text-soft);">/ ${dLatest.total}</span>`}</div>
         <div class="kpi-meta">${dFirst ? `Red checks: ${dFirst.red} → ${dLatest.red} (${redShift <= 0 ? redShift : '+' + redShift}) since ${firstPt.periodLabel}` : 'Record another healthcheck to track improvement'}</div>
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:16px;">
+    <div class="card metric-section-wow" style="margin-bottom:16px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <h2 class="card-title" style="margin:0;">${ragLevelLabel}-Level RAG % Improvement Over Time${stageTitleTag} + TTM / TTE & Milestones</h2>
         <div style="display:flex;gap:14px;font-size:12px;font-weight:600;flex-wrap:wrap;">
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.ttm?'checked':''} onchange="state.chartToggles.ttm=this.checked; render();"> <span style="color:var(--primary);font-weight:700;">TTM & Targets</span></label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.tte?'checked':''} onchange="state.chartToggles.tte=this.checked; render();"> <span style="color:var(--cyan);font-weight:700;">TTE & Targets</span></label>
           <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.versions?'checked':''} onchange="state.chartToggles.versions=this.checked; render();"> <span style="color:var(--violet);font-weight:700;">WoW Versions</span></label>
-          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.resolvedItems?'checked':''} onchange="state.chartToggles.resolvedItems=this.checked; render();"> <span>Resolved ${LEVEL_INFO[ragLevel].jiraType}s (${resolvedItems.length})</span></label>
+          <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" ${state.chartToggles.resolvedItems?'checked':''} onchange="state.chartToggles.resolvedItems=this.checked; render();"> <span>Delivered ${LEVEL_INFO[ragLevel].jiraType}s (${resolvedItems.length})</span></label>
         </div>
       </div>
       <!-- STAGE DRILLDOWN FILTER -->
@@ -3909,7 +4170,7 @@ function renderTrends() {
       <!-- CHART KEY / LEGEND -->
       <div style="margin-top:12px;padding:10px 12px;background:var(--bg-canvas);border:1px solid var(--border);border-radius:var(--radius);display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px 16px;font-size:11.5px;color:var(--text-muted);">
         <div>
-          <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">RAG Healthcheck Distribution</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">${metricPillHtml('wow')}<span style="font-weight:700;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">RAG Distribution</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${ragBadgeHtml('green', 'Green')} <span>High quality</span>
             ${ragBadgeHtml('amber', 'Amber')} <span>Partial / risk</span>
@@ -3917,16 +4178,16 @@ function renderTrends() {
           </div>
         </div>
         <div>
-          <div style="font-weight:700;color:var(--primary);margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">TTM — Time to Market (Blue)</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">${metricPillHtml('delivery', 'Delivery · TTM')}<span style="font-weight:700;color:var(--primary);font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">Time to Market</span></div>
           <div><span style="display:inline-block;width:18px;border-top:2px solid var(--primary);vertical-align:middle;margin-right:5px;"></span>Actual days · <span style="display:inline-block;width:16px;border-top:1.5px dotted var(--primary);vertical-align:middle;margin:0 4px;"></span>Goal · <span style="display:inline-block;width:16px;border-top:1.5px dashed var(--primary);opacity:0.6;vertical-align:middle;margin:0 4px;"></span>Min</div>
         </div>
         <div>
-          <div style="font-weight:700;color:var(--cyan);margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">TTE — Time to Elaborate (Teal)</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">${metricPillHtml('delivery', 'Delivery · TTE')}<span style="font-weight:700;color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">Time to Elaborate</span></div>
           <div><span style="display:inline-block;width:18px;border-top:2px dashed var(--cyan);vertical-align:middle;margin-right:5px;"></span>Actual days · <span style="display:inline-block;width:16px;border-top:1.5px dotted var(--cyan);vertical-align:middle;margin:0 4px;"></span>Goal · <span style="display:inline-block;width:16px;border-top:1.5px dashed var(--cyan);opacity:0.6;vertical-align:middle;margin:0 4px;"></span>Min</div>
         </div>
         <div>
-          <div style="font-weight:700;color:var(--text);margin-bottom:4px;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">Timeline Milestones</div>
-          <div><span style="color:var(--violet);font-weight:700;">🏷️ WoW Version</span> (click for details) · <strong>📦 Resolved Item</strong> (green = on time, red = late; click for Delivery Review)</div>
+          <div style="font-weight:700;color:var(--text);margin-bottom:5px;font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">Timeline Milestones</div>
+          <div><span style="color:var(--pillar-wow-text);font-weight:700;">🏷️ WoW Version</span> (WoW change) · <span style="color:var(--pillar-delivery-text);font-weight:700;">📦 Delivered Item</span> (Delivery · green = on time, red = late)</div>
         </div>
       </div>
 
@@ -3939,8 +4200,8 @@ function renderTrends() {
 
       ${state.chartToggles.resolvedItems ? `
         <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:11.5px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Resolved ${LEVEL_INFO[ragLevel].jiraType}s (Click to open Delivery Review):</span>
-          ${resolvedItems.length ? resolvedItems.map(w => `<button class="btn btn-ghost btn-xs" style="background:var(--primary-soft);color:var(--primary-text-soft);font-weight:700;" onclick="openDeliveryReviewForItem('${w.id}')">📦 ${w.key}: ${w.title.slice(0,28)}${w.title.length>28?'…':''} (${w.resolutionDate}) ↗</button>`).join('') : `<span style="font-size:12px;color:var(--text-soft);">No resolved ${LEVEL_INFO[ragLevel].jiraType}s with a Resolution Date logged for this selection yet.</span>`}
+          <span style="font-size:11.5px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Delivered ${LEVEL_INFO[ragLevel].jiraType}s (Click to open Delivery Review):</span>
+          ${resolvedItems.length ? resolvedItems.map(w => `<button class="btn btn-ghost btn-xs" style="background:var(--primary-soft);color:var(--primary-text-soft);font-weight:700;" onclick="openDeliveryReviewForItem('${w.id}')">📦 ${w.key}: ${w.title.slice(0,28)}${w.title.length>28?'…':''} (${w.resolutionDate}) ↗</button>`).join('') : `<span style="font-size:12px;color:var(--text-soft);">No delivered ${LEVEL_INFO[ragLevel].jiraType}s with a Resolution Date logged for this selection yet.</span>`}
         </div>
       ` : ''}
     </div>
@@ -4111,6 +4372,7 @@ function renderCompare() {
   return `
     <div class="page-header">
       <div>
+        <div style="margin-bottom:4px;">${metricPillHtml('wow')}</div>
         <h1 class="page-title">Community of Practice — Peer Benchmarking ${levelTag(level)}</h1>
         <p class="page-desc">Comparing <strong>${peers.length} ${LEVEL_INFO[level].label}${peers.length === 1 ? '' : 's'}</strong> ${scopeContextLabel} (strictly <strong>${LEVEL_INFO[level].label}-level</strong> Ways of Working checks) to spot approved procedures worth adopting or peers applying the same procedure more effectively.</p>
       </div>
@@ -4363,21 +4625,21 @@ function kpiPillHtml(kpiId, isPrimary) {
   const k = findKpiById(kpiId);
   if (!k) return '';
   if (isPrimary) {
-    return `<span class="badge" style="background:var(--primary-soft);color:var(--primary-text-soft);" title="Primary OKR · ${k.ownerName} (${LEVEL_INFO[k.ownerType].label}): ${k.name}">★ ${k.code}</span>`;
+    return `<span class="badge" style="background:var(--primary-soft);color:var(--primary-text-soft);" title="Primary Goal · ${k.ownerName} (${LEVEL_INFO[k.ownerType].label}): ${k.name}">★ ${k.code}</span>`;
   }
-  return `<span class="badge badge-standard" title="Secondary OKR · ${k.ownerName} (${LEVEL_INFO[k.ownerType].label}): ${k.name}">${k.code}</span>`;
+  return `<span class="badge badge-standard" title="Secondary Goal · ${k.ownerName} (${LEVEL_INFO[k.ownerType].label}): ${k.name}">${k.code}</span>`;
 }
 
 function scheduleStatusBadge(item) {
   if (item.resolutionDate) {
     if (item.dueDate && item.resolutionDate > item.dueDate) {
       const diff = Math.round((new Date(item.resolutionDate) - new Date(item.dueDate)) / 86400000);
-      return `<span class="badge rag-red" title="Resolved ${diff}d after Due Date (${item.dueDate})">Resolved +${diff}d Late</span>`;
+      return `<span class="badge rag-red" title="Delivered ${diff}d after Due Date (${item.dueDate})">Delivered +${diff}d Late</span>`;
     }
     if (item.targetEnd && item.resolutionDate > item.targetEnd) {
-      return `<span class="badge rag-amber" title="Resolved before Due Date (${item.dueDate || '—'}), after Target End (${item.targetEnd})">Resolved · Past Target</span>`;
+      return `<span class="badge rag-amber" title="Delivered before Due Date (${item.dueDate || '—'}), after Target End (${item.targetEnd})">Delivered · Past Target</span>`;
     }
-    return `<span class="badge rag-green" title="Resolved on/before Target End & Due Date">✓ Resolved On Time</span>`;
+    return `<span class="badge rag-green" title="Delivered on/before Target End & Due Date">✓ Delivered On Time</span>`;
   }
   if (item.dueDate && item.dueDate < '2026-11-19') {
     return `<span class="badge rag-red">Overdue · Due ${item.dueDate}</span>`;
@@ -4510,7 +4772,7 @@ function buildDeliveryHierarchyRows(mode) {
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 ${deliveryLevelTag(w.level)}
                 <code style="font-size:11px;color:var(--text-soft);">${w.key}</code>
-                <strong style="cursor:pointer;" onclick="${mode==='review' ? `state.selectedWorkItemId='${w.id}'; render();` : `startWorkItemCheck('${w.id}')`}">${w.title}</strong>
+                <strong style="cursor:pointer;" onclick="${mode==='review' ? `state.selectedWorkItemId='${w.id}'; render();` : mode==='admin' ? `openEditWorkItemDrawer('${w.id}')` : `startWorkItemCheck('${w.id}')`}">${w.title}</strong>
                 ${stageStatusBadgeHtml(w.currentStage)}
                 ${hasKids ? `<span style="font-size:11px;color:var(--text-soft);font-weight:500;">(${kids.length} ${childLevelPlural(w.level)})</span>` : ''}
               </div>
@@ -4520,13 +4782,13 @@ function buildDeliveryHierarchyRows(mode) {
         </td>
         <td>
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
-            ${primKpi || '<span style="font-size:11px;color:var(--text-soft);">No primary OKR</span>'}
+            ${primKpi || '<span style="font-size:11px;color:var(--text-soft);">No primary Goal</span>'}
             ${secKpis}
           </div>
         </td>
         <td style="font-size:11.5px;white-space:nowrap;">
           <div><span style="color:var(--text-soft);">Target:</span> <span style="font-family:var(--mono);">${w.targetStart || '—'} → ${w.targetEnd || '—'}</span></div>
-          <div><span style="color:var(--text-soft);">Due:</span> <strong style="font-family:var(--mono);">${w.dueDate || '—'}</strong> · <span style="color:var(--text-soft);">Resolved:</span> <strong style="font-family:var(--mono);">${w.resolutionDate || 'In Flight'}</strong></div>
+          <div><span style="color:var(--text-soft);">Due:</span> <strong style="font-family:var(--mono);">${w.dueDate || '—'}</strong> · <span style="color:var(--text-soft);">Delivered:</span> <strong style="font-family:var(--mono);">${w.resolutionDate || 'In Flight'}</strong></div>
           <div style="margin-top:3px;">${scheduleStatusBadge(w)}</div>
         </td>
         <td>
@@ -4546,7 +4808,9 @@ function buildDeliveryHierarchyRows(mode) {
         <td style="white-space:nowrap;">
           ${mode === 'review'
             ? `<button class="btn ${isSelected ? 'btn-primary' : 'btn-secondary'} btn-xs" onclick="state.selectedWorkItemId='${w.id}'; render();">Inspect</button>`
-            : `<div style="display:flex;gap:4px;"><button class="btn btn-primary btn-xs" onclick="startWorkItemCheck('${w.id}')">✅ Healthcheck</button><button class="btn btn-ghost btn-xs" onclick="openEditWorkItemDrawer('${w.id}')" title="Edit status, dates & OKRs">✎</button></div>`}
+            : mode === 'admin'
+              ? `<div style="display:flex;gap:4px;"><button class="btn btn-secondary btn-xs" onclick="openEditWorkItemDrawer('${w.id}')" title="Edit deliverable">✎ Edit</button><button class="btn btn-ghost btn-xs" style="color:var(--red-text);" onclick="deleteWorkItem('${w.id}')" title="Delete deliverable">🗑️</button><button class="btn btn-ghost btn-xs" onclick="openDeliveryReviewForItem('${w.id}')" title="Inspect in Delivery Reviews">Inspect ↗</button></div>`
+              : `<button class="btn btn-primary btn-xs" onclick="startWorkItemCheck('${w.id}')">✅ Healthcheck</button>`}
         </td>
       </tr>
     `);
@@ -4579,11 +4843,11 @@ function buildDeliveryHierarchyRows(mode) {
         </td>
         <td>
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
-            ${pfPrimaryKpis.map(k => kpiPillHtml(k.id, true)).join('') || '<span style="font-size:11px;color:var(--text-soft);">Portfolio OKRs</span>'}
+            ${pfPrimaryKpis.map(k => kpiPillHtml(k.id, true)).join('') || '<span style="font-size:11px;color:var(--text-soft);">Portfolio Goals</span>'}
           </div>
         </td>
         <td style="font-size:11.5px;color:var(--text-muted);">
-          <strong>${resolvedCnt}</strong> of <strong>${allPfItems.length}</strong> items resolved
+          <strong>${resolvedCnt}</strong> of <strong>${allPfItems.length}</strong> items delivered
         </td>
         <td style="font-size:11.5px;color:var(--text-soft);">Expand to inspect stage RAG</td>
         <td><span class="badge badge-standard">Portfolio Rollup</span></td>
@@ -4762,14 +5026,14 @@ function openNewWorkItemDrawer(editItemId) {
     </div>
 
     <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
-      <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-bottom:4px;">Owning Team OKR Alignment (1 Primary + Multiple Secondary)</div>
+      <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-bottom:4px;">Owning Team Goal Alignment (1 Primary + Multiple Secondary)</div>
       <div id="nwiOkrScopeHint" style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;"></div>
       <div class="form-field">
-        <label>Primary OKR</label>
+        <label>Primary Goal</label>
         <select id="nwiPrimaryKpi"></select>
       </div>
       <div class="form-field">
-        <label>Secondary OKRs (Select Multiple)</label>
+        <label>Secondary Goals (Select Multiple)</label>
         <div id="nwiSecKpisWrap" style="max-height:135px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:8px;background:var(--bg-canvas);display:flex;flex-direction:column;gap:5px;"></div>
       </div>
     </div>
@@ -4810,18 +5074,18 @@ function refreshNewWorkItemOkrOptions(preselectPrimary, preselectSecondaries) {
   const secSet = new Set(preselectSecondaries || []);
   const hint = document.getElementById('nwiOkrScopeHint');
   if (hint) {
-    hint.innerHTML = `Restricted strictly to OKRs owned by <strong>${unit?.name || 'selected team'}</strong> (${LEVEL_INFO[lvl].label}).`;
+    hint.innerHTML = `Restricted strictly to Goals owned by <strong>${unit?.name || 'selected team'}</strong> (${LEVEL_INFO[lvl].label}).`;
   }
   const primEl = document.getElementById('nwiPrimaryKpi');
   if (primEl) {
-    primEl.innerHTML = `<option value="">— Select Primary OKR —</option>` +
+    primEl.innerHTML = `<option value="">— Select Primary Goal —</option>` +
       teamOkrs.map(k => `<option value="${k.id}" ${preselectPrimary===k.id?'selected':''}>${k.code} — ${k.name}</option>`).join('');
   }
   const secWrap = document.getElementById('nwiSecKpisWrap');
   if (secWrap) {
     secWrap.innerHTML = teamOkrs.length
       ? teamOkrs.map(k => `<label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;cursor:pointer;margin:0;"><input type="checkbox" class="nwi-sec-kpi" value="${k.id}" ${secSet.has(k.id)?'checked':''} /><span><strong>${k.code}</strong> · ${k.name}</span></label>`).join('')
-      : `<div style="font-size:12px;color:var(--text-soft);">No OKRs configured for ${unit?.name || 'this team'} yet. Add them under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</div>`;
+      : `<div style="font-size:12px;color:var(--text-soft);">No Goals configured for ${unit?.name || 'this team'} yet. Add them under <strong>Configure & Govern › Quarterly Goals & Alignment</strong>.</div>`;
   }
 }
 
@@ -4860,7 +5124,7 @@ function saveWorkItemDrawer(editId, launchCheck) {
         else if (!it.stageRag[st.id]) it.stageRag[st.id] = 'amber';
       });
     }
-    closeDrawer(); render(); showToast(`Updated ${key} stage status, dates & team OKR alignment.`);
+    closeDrawer(); render(); showToast(`Updated ${key} stage status, dates & team Goal alignment.`);
     return;
   }
 
@@ -4919,9 +5183,9 @@ function openWorkItemDetailDrawer(itemId) {
     </div>
 
     <div class="sop-box" style="margin-bottom:12px;">
-      <h4>Owning Team OKR Alignment (${unit?.name || '—'})</h4>
-      <div style="margin-bottom:6px;font-size:12px;"><span style="color:var(--text-soft);">Primary OKR:</span> ${kpiPillHtml(item.primaryKpiId, true) || '—'} ${findKpiById(item.primaryKpiId)?.name || ''}</div>
-      <div style="font-size:12px;"><span style="color:var(--text-soft);">Secondary OKRs:</span> ${(item.secondaryKpiIds || []).length ? item.secondaryKpiIds.map(id => kpiPillHtml(id, false)).join(' ') : 'None'}</div>
+      <h4>Owning Team Goal Alignment (${unit?.name || '—'})</h4>
+      <div style="margin-bottom:6px;font-size:12px;"><span style="color:var(--text-soft);">Primary Goal:</span> ${kpiPillHtml(item.primaryKpiId, true) || '—'} ${findKpiById(item.primaryKpiId)?.name || ''}</div>
+      <div style="font-size:12px;"><span style="color:var(--text-soft);">Secondary Goals:</span> ${(item.secondaryKpiIds || []).length ? item.secondaryKpiIds.map(id => kpiPillHtml(id, false)).join(' ') : 'None'}</div>
     </div>
 
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -4961,8 +5225,9 @@ function renderWorkItemCheckRunner(item) {
   return `
     <div class="page-header">
       <div>
+        <div style="margin-bottom:4px;">${metricPillHtml('delivery')}</div>
         <h1 class="page-title">✅ Delivery Healthcheck — ${item.key}: ${item.title} ${deliveryLevelTag(item.level)}</h1>
-        <p class="page-desc">Owned by <strong>${unit?.name}</strong> (${LEVEL_INFO[item.level].label} · Version: <strong>${item.versionName}</strong>). Set the deliverable's <strong>Current Stage Status</strong> below: only stages up to that status are editable, while upcoming stages remain visible in read-only preview. OKRs are restricted strictly to <strong>${unit?.name}</strong>'s OKRs.</p>
+        <p class="page-desc">Owned by <strong>${unit?.name}</strong> (${LEVEL_INFO[item.level].label} · Version: <strong>${item.versionName}</strong>). Set the deliverable's <strong>Current Stage Status</strong> below: only stages up to that status are editable, while upcoming stages remain visible in read-only preview. Goals are restricted strictly to <strong>${unit?.name}</strong>'s Goals.</p>
       </div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-secondary" onclick="cancelWorkItemCheck()">Cancel</button>
@@ -4971,7 +5236,7 @@ function renderWorkItemCheckRunner(item) {
     </div>
 
     <!-- Live Check Summary + Deliverable Stage Status + Schedule Dates -->
-    <div class="card" style="margin-bottom:16px;background:var(--primary-soft);border-color:var(--primary);">
+    <div class="card metric-section-delivery" style="margin-bottom:16px;background:var(--pillar-delivery-bg);border-color:var(--pillar-delivery);">
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(165px, 1fr));gap:12px;align-items:end;margin-bottom:12px;">
         <div class="form-field" style="margin:0;">
           <label>Deliverable Stage Status (Gates Checks Below)</label>
@@ -4989,9 +5254,9 @@ function renderWorkItemCheckRunner(item) {
             <option value="missed" ${d.outcomeRating==='missed'?'selected':''}>✕ Missed Outcome</option>
           </select>
         </div>
-        <div class="form-field" style="margin:0;"><label>Primary OKR (${unit?.name || 'Owning Team'})</label>
+        <div class="form-field" style="margin:0;"><label>Primary Goal (${unit?.name || 'Owning Team'})</label>
           <select onchange="state.draftWiCheck.primaryKpiId=this.value; state.draftWiCheck.secondaryKpiIds=(state.draftWiCheck.secondaryKpiIds||[]).filter(id=>id!==this.value); render();">
-            <option value="">— Select Team Primary OKR —</option>
+            <option value="">— Select Team Primary Goal —</option>
             ${teamOkrs.map(k => `<option value="${k.id}" ${d.primaryKpiId===k.id?'selected':''}>${k.code} · ${k.name}</option>`).join('')}
           </select>
         </div>
@@ -5016,15 +5281,15 @@ function renderWorkItemCheckRunner(item) {
 
     <!-- Owning Team Secondary OKRs Selector -->
     <div class="card" style="margin-bottom:16px;">
-      <div style="font-size:12px;font-weight:700;color:var(--text-soft);text-transform:uppercase;margin-bottom:4px;">Secondary OKRs Owned by ${unit?.name || 'Owning Team'}</div>
-      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Only OKRs defined against <strong>${unit?.name}</strong> (${LEVEL_INFO[item.level].label}) are eligible for this deliverable.</div>
+      <div style="font-size:12px;font-weight:700;color:var(--text-soft);text-transform:uppercase;margin-bottom:4px;">Secondary Goals Owned by ${unit?.name || 'Owning Team'}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">Only Goals defined against <strong>${unit?.name}</strong> (${LEVEL_INFO[item.level].label}) are eligible for this deliverable.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${teamOkrs.length
           ? teamOkrs.map(k => {
               const isPrim = d.primaryKpiId === k.id;
-              return `<label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;cursor:${isPrim?'not-allowed':'pointer'};background:var(--bg-canvas);${isPrim?'opacity:0.5;':''}" title="${isPrim ? 'Already selected as Primary OKR' : ''}"><input type="checkbox" ${!isPrim && (d.secondaryKpiIds||[]).includes(k.id)?'checked':''} ${isPrim?'disabled':''} onchange="toggleDraftSecondaryKpi('${k.id}', this.checked)" /><strong>${k.code}</strong> <span style="color:var(--text-soft);">${k.name}${isPrim?' (Primary)':''}</span></label>`;
+              return `<label style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--border);border-radius:var(--radius);font-size:12px;cursor:${isPrim?'not-allowed':'pointer'};background:var(--bg-canvas);${isPrim?'opacity:0.5;':''}" title="${isPrim ? 'Already selected as Primary Goal' : ''}"><input type="checkbox" ${!isPrim && (d.secondaryKpiIds||[]).includes(k.id)?'checked':''} ${isPrim?'disabled':''} onchange="toggleDraftSecondaryKpi('${k.id}', this.checked)" /><strong>${k.code}</strong> <span style="color:var(--text-soft);">${k.name}${isPrim?' (Primary)':''}</span></label>`;
             }).join('')
-          : `<span style="font-size:12px;color:var(--text-soft);">No OKRs configured for ${unit?.name} yet — add them under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</span>`}
+          : `<span style="font-size:12px;color:var(--text-soft);">No Goals configured for ${unit?.name} yet — add them under <strong>Configure & Govern › Quarterly Goals & Alignment</strong>.</span>`}
       </div>
     </div>
 
@@ -5109,14 +5374,16 @@ function renderWorkItems() {
   const headerHtml = `
     <div class="page-header">
       <div>
+        <div style="margin-bottom:4px;">${metricPillHtml('delivery')}</div>
         <h1 class="page-title">Delivery Reviews (Portfolio › Portfolio Epic › Business Epic › Capability › Feature)</h1>
-        <p class="page-desc">Structured around the delivery ownership hierarchy: each <strong>Portfolio</strong> lists its <strong>Portfolio Epics</strong>, expanding into child <strong>Business Epics</strong>, <strong>Capabilities</strong>, and <strong>Features</strong>. To run a check or log a new delivered item, use <strong>Inspect & Adapt › Delivery Healthcheck</strong>.</p>
+        <p class="page-desc">Read-first review of the delivery ownership hierarchy: each <strong>Portfolio</strong> lists its <strong>Portfolio Epics</strong>, expanding into child <strong>Business Epics</strong>, <strong>Capabilities</strong>, and <strong>Features</strong>. To create, edit, delete, or import Jira CSV deliverables, use <strong>Configure &amp; Govern › Deliverables &amp; Jira Import</strong>.</p>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="collapseAllReviewNodes()">Collapse All</button>
         <button class="btn btn-secondary btn-sm" onclick="expandAllReviewNodes()">Expand All</button>
       </div>
     </div>
+    ${metricLegendBarHtml(['delivery', 'goals'])}
   `;
 
   const scopedSet = getScopedDeliveryWorkItemSet();
@@ -5153,15 +5420,15 @@ function renderWorkItems() {
     ${filterBarHtml}
 
     <!-- HIERARCHICAL DELIVERY TREE (MATCHES DELIVERY ROLLUP!) -->
-    <div class="card" style="overflow-x:auto;margin-bottom:18px;">
+    <div class="card metric-section-delivery" style="overflow-x:auto;margin-bottom:18px;">
       <table class="data-table">
         <thead>
           <tr>
             <th style="min-width:340px;">Delivered Item Hierarchy (${visibleCount} in scope)</th>
-            <th style="min-width:170px;">Primary & Secondary OKRs</th>
-            <th style="min-width:210px;">Schedule & Resolution</th>
-            <th style="min-width:140px;">Stage RAG & Flow</th>
-            <th>Outcome</th>
+            <th class="th-group-goals" style="min-width:170px;text-align:left;">🎯 Goals · Primary & Secondary</th>
+            <th class="th-group-delivery" style="min-width:210px;text-align:left;">📦 Delivery · Schedule & Resolution</th>
+            <th class="th-group-delivery" style="min-width:140px;text-align:left;">📦 Delivery · Stage RAG & Flow</th>
+            <th class="th-group-delivery" style="text-align:left;">📦 Outcome</th>
             <th>Inspect</th>
           </tr>
         </thead>
@@ -5192,8 +5459,8 @@ function renderWorkItems() {
 
         <!-- Schedule Dates & Owning Team OKR Alignment Strip -->
         <div class="two-col" style="margin-bottom:14px;">
-          <div class="sop-box">
-            <h4>Schedule & Resolution Dates</h4>
+          <div class="sop-box" style="border-left:3px solid var(--pillar-delivery);">
+            <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Schedule & Resolution Dates</span>${metricPillHtml('delivery')}</h4>
             <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;font-size:12px;">
               <div><div style="color:var(--text-soft);font-size:10.5px;text-transform:uppercase;font-weight:700;">Target Start</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;">${item.targetStart || '—'}</div></div>
               <div><div style="color:var(--text-soft);font-size:10.5px;text-transform:uppercase;font-weight:700;">Target End</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;">${item.targetEnd || '—'}</div></div>
@@ -5201,13 +5468,13 @@ function renderWorkItems() {
               <div><div style="color:var(--text-soft);font-size:10.5px;text-transform:uppercase;font-weight:700;">Resolution Date</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;">${item.resolutionDate || 'In Flight'}</div></div>
             </div>
           </div>
-          <div class="sop-box">
-            <h4>Owning Team OKR Alignment (${unit?.name || '—'})</h4>
+          <div class="sop-box" style="border-left:3px solid var(--pillar-goals);">
+            <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Owning Team Alignment (${unit?.name || '—'})</span>${metricPillHtml('goals')}</h4>
             <div style="font-size:12px;margin-bottom:6px;">
-              <strong style="color:var(--text-soft);">Primary OKR:</strong> ${kpiPillHtml(item.primaryKpiId, true) || '—'} ${primaryKpiObj ? `<span>${primaryKpiObj.name}</span>` : ''}
+              <strong style="color:var(--text-soft);">Primary Goal:</strong> ${kpiPillHtml(item.primaryKpiId, true) || '—'} ${primaryKpiObj ? `<span>${primaryKpiObj.name}</span>` : ''}
             </div>
             <div style="font-size:12px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-              <strong style="color:var(--text-soft);">Secondary OKRs:</strong>
+              <strong style="color:var(--text-soft);">Secondary Goals:</strong>
               ${(item.secondaryKpiIds || []).length ? item.secondaryKpiIds.map(id => kpiPillHtml(id, false)).join('') : '<span style="color:var(--text-soft);">None linked</span>'}
             </div>
           </div>
@@ -5310,12 +5577,13 @@ function renderRunDeliveryReview() {
     <div class="page-header">
       <div>
         <h1 class="page-title">Delivery Healthcheck (Portfolio › Portfolio Epic › Business Epic › Capability › Feature)</h1>
-        <p class="page-desc">Expand each <strong>Portfolio</strong> into its owned <strong>Portfolio Epics › Business Epics › Capabilities › Features</strong> to run a stage-gated delivery healthcheck (only stages up to the deliverable's status are editable; upcoming stages stay visible but locked), update dates & <strong>Owning Team OKRs</strong>, and record <strong>Outcomes & Lessons Learnt</strong>.</p>
+        <p class="page-desc">Expand each <strong>Portfolio</strong> into its owned <strong>Portfolio Epics › Business Epics › Capabilities › Features</strong> to run a stage-gated delivery healthcheck (only stages up to the deliverable's status are editable; upcoming stages stay visible but locked), update dates & <strong>Owning Team Goals</strong>, and record <strong>Outcomes & Lessons Learnt</strong>.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button class="btn btn-secondary btn-sm" onclick="collapseAllReviewNodes()">Collapse All</button>
         <button class="btn btn-secondary btn-sm" onclick="expandAllReviewNodes()">Expand All</button>
-        <button class="btn btn-primary btn-sm" onclick="openNewWorkItemDrawer()">+ New Delivered Item</button>
+        <button class="btn btn-secondary btn-sm" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
       </div>
     </div>
 
@@ -5324,7 +5592,7 @@ function renderRunDeliveryReview() {
         <thead>
           <tr>
             <th style="min-width:340px;">Delivered Item Hierarchy (${visibleCount} in scope)</th>
-            <th style="min-width:170px;">Primary & Secondary OKRs</th>
+            <th style="min-width:170px;">Primary & Secondary Goals</th>
             <th style="min-width:210px;">Schedule & Resolution</th>
             <th style="min-width:140px;">Stage RAG & Flow</th>
             <th>Outcome</th>
@@ -5472,8 +5740,9 @@ function renderResultsHealthcheck() {
   return `
     <div class="page-header">
       <div>
-        <h1 class="page-title">Results Healthcheck — ${q}</h1>
-        <p class="page-desc">Capture and review <strong>KPI actuals against team OKRs</strong> across the <strong>current quarter and previous 3 quarters</strong>. System-derived flow metrics (<code>TTM</code>, <code>TTE</code>, <code>Q-GREEN</code>) show <strong>⚡ Live</strong> unless explicitly overridden.</p>
+        <div style="margin-bottom:4px;">${metricPillHtml('goals')}</div>
+        <h1 class="page-title">Goals Healthcheck — ${q}</h1>
+        <p class="page-desc">Capture and review <strong>Goal actuals against team targets</strong> across the <strong>current quarter and previous 3 quarters</strong>. System-derived flow metrics (<code>TTM</code>, <code>TTE</code>, <code>Q-GREEN</code>) show <strong>⚡ Live</strong> unless explicitly overridden.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;">
@@ -5492,23 +5761,23 @@ function renderResultsHealthcheck() {
 
     <!-- SUMMARY METRIC CARDS -->
     <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">OKR Attainment (${q})</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${q})</div>${metricPillHtml('goals')}</div>
         <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml({ green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}</div>
-        <div class="kpi-meta">${stats.measured} measured OKRs (${stats.greenPct}% Met/Exceeded · ${stats.amberPct}% Min Met · ${stats.redPct}% Below Min)</div>
+        <div class="kpi-meta">${stats.measured} measured Goals (${stats.greenPct}% Met/Exceeded · ${stats.amberPct}% Min Met · ${stats.redPct}% Below Min)</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">KPIs Captured</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">Goals Captured</div>${metricPillHtml('goals')}</div>
         <div class="kpi-value">${stats.measured} <span style="font-size:14px;font-weight:500;color:var(--text-soft);">/ ${stats.total}</span></div>
-        <div class="kpi-meta">${stats.total - stats.measured === 0 ? 'All OKRs have recorded KPI values' : `${stats.total - stats.measured} awaiting KPI value`}</div>
+        <div class="kpi-meta">${stats.total - stats.measured === 0 ? 'All Goals have recorded values' : `${stats.total - stats.measured} awaiting value`}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Quarter-over-Quarter</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">Quarter-over-Quarter</div>${metricPillHtml('goals')}</div>
         <div class="kpi-value">${deltaGoals !== null ? ragBadgeHtml(deltaGoals >= 0 ? 'green' : 'red', `${deltaGoals >= 0 ? '+' : ''}${deltaGoals} Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`) : '<span style="font-size:15px;color:var(--text-soft);">Baseline</span>'}</div>
         <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.green} → ${stats.green} · Below Min: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Telemetry & Snapshot Status</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">Telemetry & Snapshot Status</div>${metricPillHtml('goals')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 6px;">
           <span class="badge badge-standard">⚡ ${autoLiveCount} Live Auto</span>
           ${overrideCount > 0 ? `<span class="badge rag-amber">✎ ${overrideCount} Override${overrideCount===1?'':'s'}</span>` : `<span class="badge rag-green">0 Overrides</span>`}
@@ -5550,7 +5819,7 @@ function renderResultsHealthcheck() {
               </h2>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 ${teamStats.measured ? `<span class="badge rag-green">${teamStats.green}G</span><span class="badge rag-amber">${teamStats.amber}A</span><span class="badge rag-red">${teamStats.red}R</span>` : ''}
-                <span class="badge badge-standard">${rec.items.length} OKR${rec.items.length===1?'':'s'} · ${q}</span>
+                <span class="badge badge-standard">${rec.items.length} Goal${rec.items.length===1?'':'s'} · ${q}</span>
               </div>
             </div>
 
@@ -5558,8 +5827,8 @@ function renderResultsHealthcheck() {
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th style="min-width:220px;">OKR / Key Result</th>
-                    <th>OKR Targets</th>
+                    <th style="min-width:220px;">Goal / Metric</th>
+                    <th>Goal Targets</th>
                     <th style="min-width:170px;">KPI Value (${q})</th>
                     <th>4-Quarter Trend</th>
                     <th>Attainment</th>
@@ -5616,7 +5885,7 @@ function renderResultsHealthcheck() {
                   }).join('')}
                 </tbody>
               </table>
-            ` : `<div style="padding:14px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No OKRs defined for ${owner.name} in ${q}. Configure OKRs under <strong>Configure & Govern › Quarterly OKRs & Alignment</strong>.</div>`)}
+            ` : `<div style="padding:14px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No Goals defined for ${owner.name} in ${q}. Configure Goals under <strong>Configure & Govern › Quarterly Goals & Alignment</strong>.</div>`)}
           </div>
         `;
       }).join('')}
@@ -5728,7 +5997,7 @@ function computeQbrData(selectedQ) {
   const execOkrRows = okrRows.filter(r => r.ownerType === 'portfolio' || r.ownerType === 'lab');
   const okrScopeMode = canToggleExecOkrs ? (state.qbrOkrScope === 'all' ? 'all' : 'exec') : 'all';
   const activeOkrRows = (canToggleExecOkrs && okrScopeMode === 'exec') ? execOkrRows : okrRows;
-  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab OKRs' : 'All Scoped Org Levels';
+  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab Goals' : 'All Scoped Org Levels';
 
   // Aggregate 6-quarter OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum) from activeOkrRows
   const trajectorySeries = all6Quarters.map((qLabel, idx) => {
@@ -5852,7 +6121,7 @@ function computeQbrData(selectedQ) {
 
   // Operating model fill & deviation stats across scoped org targets
   allTargets.forEach(({ ownerType, owner }) => {
-    const bpRoles = BLUEPRINT_ROLES[ownerType] || [];
+    const bpRoles = getBlueprintRoles(ownerType) || [];
     bpTotal += bpRoles.length;
     bpRoles.forEach(r => { if ((owner.blueprintAssignments?.[r.id] || '').trim()) bpFilled++; });
     (owner.nonBlueprintRoles || []).forEach(d => {
@@ -5909,7 +6178,7 @@ function computeQbrData(selectedQ) {
 function buildQbrOkrTrendSvg(qbr, forceLight) {
   const dark = forceLight ? false : isDarkTheme();
   const series = qbr.trajectorySeries;
-  const W = 920, H = 295, pad = { top: 36, right: 32, bottom: 72, left: 52 };
+  const W = 920, H = 315, pad = { top: 56, right: 32, bottom: 72, left: 52 };
   const plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
   const maxTotal = Math.max(4, ...series.map(p => p.total));
   const step = maxTotal <= 10 ? 2 : maxTotal <= 25 ? 5 : 10;
@@ -5921,14 +6190,14 @@ function buildQbrOkrTrendSvg(qbr, forceLight) {
 
   const cGrid = dark ? '#38414a' : '#dcdfe4';
   const cAxis = dark ? '#8c9bab' : '#626f86';
-  const cText = dark ? '#b6c2cf' : '#172b4d';
+  const cText = dark ? '#dee4ea' : '#172b4d';
   const cBlue = dark ? '#579dff' : '#0c66e4';
   const cBlueSoft = dark ? '#1c2b41' : '#e9f2ff';
   const cPurp = dark ? '#9f8fef' : '#6e5dc6';
   const cPurpSoft = dark ? '#2b273f' : '#f3f0ff';
   const cGrnFill = dark ? '#1f845a' : '#22a06b';
   const cAmbFill = dark ? '#cf9f02' : '#e2b203';
-  const cRedFill = dark ? '#c9372c' : '#e34935';
+  const cRedFill = dark ? '#c9372c' : '#e2483d';
   const cGrnBg = dark ? '#1c3329' : '#dcfff1';
   const cGrnTxt = dark ? '#7ee2b8' : '#216e4e';
   const cAmbBg = dark ? '#332e1b' : '#fff7d6';
@@ -5939,20 +6208,26 @@ function buildQbrOkrTrendSvg(qbr, forceLight) {
   const yTicks = [];
   for (let v = 0; v <= yMax; v += step) yTicks.push(v);
 
+  const curColX = pad.left + slotW * 3;
   const projStartX = pad.left + slotW * 4;
+  const projWidth = W - pad.right - projStartX;
+  const projCenterX = projStartX + projWidth / 2;
   const curX = xCenter(3);
 
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+    <!-- Current Quarter Column Shading -->
+    <rect x="${curColX}" y="${pad.top}" width="${slotW}" height="${plotH}" fill="${cBlueSoft}" fill-opacity="0.42" />
     <!-- Projected Horizon Shading (+1Q, +2Q) -->
-    <rect x="${projStartX}" y="${pad.top}" width="${W - pad.right - projStartX}" height="${plotH}" fill="${cPurpSoft}" fill-opacity="0.58" />
-    <text x="${(projStartX + W - pad.right) / 2}" y="${pad.top + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="${cPurp}" letter-spacing="0.05em">2-QUARTER PROJECTION</text>
+    <rect x="${projStartX}" y="${pad.top}" width="${projWidth}" height="${plotH}" fill="${cPurpSoft}" fill-opacity="0.58" />
 
-    <!-- Y-Axis Gridlines (OKR Counts) -->
+    <!-- Y-Axis Gridlines (Goal Counts) -->
     ${yTicks.map(v => `<line x1="${pad.left}" y1="${yVal(v)}" x2="${W - pad.right}" y2="${yVal(v)}" stroke="${cGrid}" stroke-dasharray="${v===0?'0':'3 3'}" /><text x="${pad.left - 10}" y="${yVal(v) + 4}" text-anchor="end" font-size="10.5" font-weight="600" fill="${cAxis}">${v}</text>`).join('')}
 
-    <!-- Current Quarter Highlight Badge -->
-    <rect x="${curX - 38}" y="6" width="76" height="18" rx="3" fill="${cBlueSoft}" stroke="${cBlue}" />
-    <text x="${curX}" y="18.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cBlue}">CURRENT</text>
+    <!-- Column Header Badges — dedicated top band well above bars & Goal counts -->
+    <rect x="${curX - 38}" y="8" width="76" height="20" rx="3" fill="${cBlueSoft}" stroke="${cBlue}" />
+    <text x="${curX}" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cBlue}" letter-spacing="0.04em">CURRENT</text>
+    <rect x="${projCenterX - 80}" y="8" width="160" height="20" rx="3" fill="${cPurpSoft}" stroke="${cPurp}" />
+    <text x="${projCenterX}" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cPurp}" letter-spacing="0.05em">2-QUARTER PROJECTION</text>
 
     <!-- Stacked Count Bars -->
     ${series.map((p, i) => {
@@ -5980,7 +6255,7 @@ function buildQbrOkrTrendSvg(qbr, forceLight) {
         ${aH >= 15 ? `<text x="${cx}" y="${aTop + aH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#172b4d">${p.amber}</text>` : ''}
         ${rH >= 15 ? `<text x="${cx}" y="${rTop + rH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.red}</text>` : ''}
 
-        <text x="${cx}" y="${rTop - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.isProjected ? cPurp : cAxis}">${p.total} OKRs</text>
+        <text x="${cx}" y="${rTop - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.isProjected ? cPurp : cAxis}">${p.total} Goals</text>
         <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${p.isCurrent ? cBlue : cText}">${p.quarter}</text>
         <text x="${cx}" y="${pad.top + plotH + 32}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${p.isProjected ? cPurp : cAxis}">${subLbl}</text>
 
@@ -6004,7 +6279,7 @@ function renderQbr() {
     <div class="page-header">
       <div>
         <h1 class="page-title">Quarterly Business Review — ${qbr.quarter}</h1>
-        <p class="page-desc">Executive summary for <strong>${qbr.scopeName}</strong>: OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum) across 3 historical quarters & 2 projected quarters, Business Epics completed vs. due & unresolved this quarter, and Ways of Working RAG counts & percentages.</p>
+        <p class="page-desc">Executive summary for <strong>${qbr.scopeName}</strong>: Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum) across 3 historical quarters &amp; 2 projected quarters, Business Epics delivered vs. due &amp; undelivered this quarter, and Ways of Working RAG counts &amp; percentages.</p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:5px 10px;">
@@ -6021,45 +6296,50 @@ function renderQbr() {
       </div>
     </div>
 
+    ${metricLegendBarHtml(['goals', 'delivery', 'wow'])}
+
     <!-- EXECUTIVE HEADLINE STRIP -->
     <div class="kpi-grid">
-      <div class="kpi-card" style="border-top:3px solid var(--primary);">
-        <div class="kpi-label">OKR Attainment (${qbr.quarter})</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${qbr.quarter})</div>${metricPillHtml('goals')}</div>
         <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml(curPt)}</div>
-        <div class="kpi-meta">${curPt.total} measured OKRs (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
+        <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
       </div>
-      <div class="kpi-card" style="border-top:3px solid var(--violet);">
-        <div class="kpi-label">2-Quarter OKR Projection (${qbr.projQuarters[1]})</div>
+      <div class="kpi-card metric-goals">
+        <div class="kpi-card-head"><div class="kpi-label">2-Quarter Goal Projection (${qbr.projQuarters[1]})</div>${metricPillHtml('goals')}</div>
         <div style="margin:8px 0 6px;">${okrAttainmentCountsHtml(proj2Pt)}</div>
         <div class="kpi-meta">Projected from 4-quarter trend (${projGoalDelta >= 0 ? '+' : ''}${projGoalDelta} Goal${Math.abs(projGoalDelta)===1?'':'s'} Met/Exceeded vs. ${qbr.quarter})</div>
       </div>
-      <div class="kpi-card" style="border-top:3px solid var(--green);">
-        <div class="kpi-label">Business Epics (${qbr.quarter})</div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">Business Epics (${qbr.quarter})</div>${metricPillHtml('delivery')}</div>
         <div class="kpi-value" style="gap:6px;">
-          <span>${qbr.completedBusEpics.length}</span> ${ragBadgeHtml('green', 'Resolved')}
-          <span style="margin-left:4px;">${qbr.dueUnresolvedBusEpics.length}</span> ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Unresolved')}
+          <span>${qbr.completedBusEpics.length}</span> ${ragBadgeHtml('green', 'Delivered')}
+          <span style="margin-left:4px;">${qbr.dueUnresolvedBusEpics.length}</span> ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}
         </div>
-        <div class="kpi-meta">${qbr.completedBusEpics.length} with Resolution Date in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} with Due Date in ${qbr.quarter} & no Resolution Date</div>
+        <div class="kpi-meta">${qbr.completedBusEpics.length} delivered (Resolution Date in ${qbr.quarter}) · ${qbr.dueUnresolvedBusEpics.length} due without Resolution Date</div>
       </div>
-      <div class="kpi-card" style="border-top:3px solid var(--cyan);">
-        <div class="kpi-label">Ways of Working Health (${qbr.quarter})</div>
+      <div class="kpi-card metric-wow">
+        <div class="kpi-card-head"><div class="kpi-label">Ways of Working Health (${qbr.quarter})</div>${metricPillHtml('wow')}</div>
         <div style="margin:7px 0 5px;">${ragDistLozengesHtml(qbr.wowOverall)}</div>
         <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'}) · TTE <strong>${qbr.wowOverall.avgTte}d</strong> · TTM <strong>${qbr.wowOverall.avgTtm}d</strong></div>
       </div>
     </div>
 
-    <!-- SECTION 01: OKR DELIVERY, 3-QUARTER TRENDS & 2-QUARTER PROJECTION -->
-    <div class="card" style="margin-bottom:18px;">
+    <!-- SECTION 01: GOAL DELIVERY, 3-QUARTER TRENDS & 2-QUARTER PROJECTION -->
+    <div class="card metric-section-goals" style="margin-bottom:18px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
         <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--primary);">Section 01 · Strategic Results</div>
-          <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">OKR Attainment Counts — 3-Quarter History, Current Quarter & 2-Quarter Projection</h2>
-          <p class="card-sub" style="margin:0;">Headline cards, 6-quarter stacked chart, and scorecard table below all reconcile to the exact same <strong>${qbr.okrRows.length} OKRs</strong> (<strong>${qbr.okrScopeLabel}</strong>).</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-goals-text);">Section 01 · Strategic Goals</span>
+            ${metricPillHtml('goals')}
+          </div>
+          <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Goal Attainment Counts — 3-Quarter History, Current Quarter &amp; 2-Quarter Projection</h2>
+          <p class="card-sub" style="margin:0;">Headline cards, 6-quarter stacked chart, and scorecard table below all reconcile to the exact same <strong>${qbr.okrRows.length} Goals</strong> (<strong>${qbr.okrScopeLabel}</strong>).</p>
         </div>
         <div style="display:flex;gap:8px;font-size:11.5px;color:var(--text-muted);flex-wrap:wrap;align-items:center;">
           ${qbr.canToggleExecOkrs ? `
-            <div class="seg" style="margin-right:4px;" title="Choose whether QBR OKR totals, chart, and scorecard reflect Portfolio & Journey Lab OKRs or all org levels">
-              <button class="${qbr.okrScopeMode==='exec'?'active':''}" onclick="state.qbrOkrScope='exec'; render();">Portfolio &amp; Lab OKRs (${qbr.execOkrCount})</button>
+            <div class="seg" style="margin-right:4px;" title="Choose whether QBR Goal totals, chart, and scorecard reflect Portfolio & Journey Lab Goals or all org levels">
+              <button class="${qbr.okrScopeMode==='exec'?'active':''}" onclick="state.qbrOkrScope='exec'; render();">Portfolio &amp; Lab Goals (${qbr.execOkrCount})</button>
               <button class="${qbr.okrScopeMode==='all'?'active':''}" onclick="state.qbrOkrScope='all'; render();">All Org Levels (${qbr.allOkrCount})</button>
             </div>
           ` : ''}
@@ -6075,7 +6355,7 @@ function renderQbr() {
         <table class="data-table">
           <thead>
             <tr>
-              <th style="min-width:220px;">Team & OKR (${qbr.okrRows.length})</th>
+              <th style="min-width:220px;">Team &amp; Goal (${qbr.okrRows.length})</th>
               <th>Target (Goal / Min)</th>
               ${qbr.histQuarters.slice(0, 3).map(qh => `<th style="text-align:center;">${qh}</th>`).join('')}
               <th style="text-align:center;background:var(--primary-soft);color:var(--primary-text-soft);">${qbr.quarter} (Current)</th>
@@ -6087,7 +6367,7 @@ function renderQbr() {
               <tr>
                 <td>
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${levelTag(row.ownerType)} <strong>${row.ownerName}</strong></div>
-                  <div style="font-size:12px;margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span><strong>${row.code}</strong> · ${row.name}</span> ${okrDocLinkHtml(row.docUrl)}</div>
+                  <div style="font-size:12px;margin-top:2px;color:var(--text-muted);">${row.name}</div>
                 </td>
                 <td style="font-size:11.5px;white-space:nowrap;">
                   <div><span style="color:var(--green-text);font-weight:700;">Goal:</span> ${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.goal, row.unit)}</div>
@@ -6105,27 +6385,30 @@ function renderQbr() {
                   </td>
                 `).join('')}
               </tr>
-            `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-soft);padding:18px;">No OKRs in current scope.</td></tr>'}
+            `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-soft);padding:18px;">No Goals in current scope.</td></tr>'}
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- SECTION 02: BUSINESS EPICS COMPLETED & DUE UNRESOLVED IN QUARTER -->
-    <div class="card" style="margin-bottom:18px;">
+    <!-- SECTION 02: BUSINESS EPICS DELIVERED & DUE UNDELIVERED IN QUARTER -->
+    <div class="card metric-section-delivery" style="margin-bottom:18px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--green-text);">Section 02 · Quarter Delivery Outcomes</div>
-          <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Business Epics in ${qbr.quarter} — Completed vs. Due & Unresolved</h2>
-          <p class="card-sub" style="margin:0;">Counts Business Epics with a <strong>Resolution Date in ${qbr.quarter}</strong> alongside Business Epics whose <strong>Due Date is in ${qbr.quarter} with no Resolution Date set</strong>, grouped by <strong>Portfolio › Portfolio Epic</strong>.</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-delivery-text);">Section 02 · Quarter Delivery Outcomes</span>
+            ${metricPillHtml('delivery')}
+          </div>
+          <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Business Epics in ${qbr.quarter} — Delivered vs. Due &amp; Undelivered</h2>
+          <p class="card-sub" style="margin:0;">Counts Business Epics delivered with a <strong>Resolution Date in ${qbr.quarter}</strong> alongside Business Epics whose <strong>Due Date is in ${qbr.quarter} with no Resolution Date set</strong>, grouped by <strong>Portfolio › Portfolio Epic</strong>.</p>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          ${ragBadgeHtml('green', `${qbr.completedBusEpics.length} Completed (Resolved in ${qbr.quarter})`)}
-          ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', `${qbr.dueUnresolvedBusEpics.length} Due in ${qbr.quarter} (No Resolution Date)`)}
+          ${ragBadgeHtml('green', `${qbr.completedBusEpics.length} Delivered in ${qbr.quarter}`)}
+          ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', `${qbr.dueUnresolvedBusEpics.length} Due · Undelivered`)}
         </div>
       </div>
 
-      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--green-text);margin-bottom:8px;">1. Completed Business Epics — Resolution Date in ${qbr.quarter} (${qbr.completedBusEpics.length})</div>
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--green-text);margin-bottom:8px;">1. Delivered Business Epics — Resolution Date in ${qbr.quarter} (${qbr.completedBusEpics.length})</div>
       ${qbr.deliveryGroups.length ? `
         <div class="stack" style="gap:14px;">
           ${qbr.deliveryGroups.map(grp => `
@@ -6134,7 +6417,7 @@ function renderQbr() {
                 <div style="display:flex;align-items:center;gap:8px;">
                   ${levelTag('portfolio')} <strong style="font-size:14.5px;">${grp.portfolio.name}</strong>
                 </div>
-                <span class="badge rag-green">${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0)} Business Epic${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0) === 1 ? '' : 's'} Completed</span>
+                <span class="badge rag-green">${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0)} Business Epic${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0) === 1 ? '' : 's'} Delivered</span>
               </div>
               <div style="padding:12px 14px;display:flex;flex-direction:column;gap:12px;">
                 ${grp.epics.map(peGrp => `
@@ -6142,17 +6425,15 @@ function renderQbr() {
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                         ${deliveryLevelTag('portfolio')}
-                        <code style="font-size:11.5px;color:var(--text-soft);">${peGrp.portfolioEpic.key}</code>
                         <strong style="font-size:13.5px;">${peGrp.portfolioEpic.title}</strong>
                       </div>
-                      ${peGrp.portfolioEpic.primaryKpiId ? kpiPillHtml(peGrp.portfolioEpic.primaryKpiId, true) : ''}
                     </div>
                     <table class="data-table" style="background:var(--surface);">
                       <thead>
                         <tr>
-                          <th style="min-width:230px;">Completed Business Epic</th>
-                          <th>Owning Lab & Primary OKR</th>
-                          <th>Resolved Date</th>
+                          <th style="min-width:230px;">Delivered Business Epic</th>
+                          <th>Owning Lab</th>
+                          <th>Delivered</th>
                           <th>TTE / TTM</th>
                           <th>Measured Outcome</th>
                         </tr>
@@ -6167,13 +6448,11 @@ function renderQbr() {
                             <td>
                               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                 ${deliveryLevelTag('lab')}
-                                <code style="font-size:11px;color:var(--text-soft);">${be.key}</code>
-                                <a href="#" onclick="event.preventDefault(); openDeliveryReviewForItem('${be.id}')" style="font-weight:700;color:var(--primary);text-decoration:none;">${be.title} ↗</a>
+                                <a href="#" onclick="event.preventDefault(); openDeliveryReviewForItem('${be.id}')" style="font-weight:700;color:var(--primary);text-decoration:none;">${be.title}</a>
                               </div>
                             </td>
                             <td>
                               <div style="font-size:12px;font-weight:600;">${lab?.name || '—'}</div>
-                              <div style="margin-top:3px;">${kpiPillHtml(be.primaryKpiId, true) || ''}</div>
                             </td>
                             <td style="white-space:nowrap;">
                               <div style="font-family:var(--mono);font-size:12px;font-weight:700;">${be.resolutionDate}</div>
@@ -6210,7 +6489,7 @@ function renderQbr() {
                 <div style="display:flex;align-items:center;gap:8px;">
                   ${levelTag('portfolio')} <strong style="font-size:14px;">${grp.portfolio.name}</strong>
                 </div>
-                <span class="badge rag-amber">${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0)} Due · Unresolved</span>
+                <span class="badge rag-amber">${grp.epics.reduce((a, e) => a + e.businessEpics.length, 0)} Due · Undelivered</span>
               </div>
               <div style="padding:10px 14px;display:flex;flex-direction:column;gap:10px;">
                 ${grp.epics.map(peGrp => `
@@ -6218,16 +6497,14 @@ function renderQbr() {
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                         ${deliveryLevelTag('portfolio')}
-                        <code style="font-size:11.5px;color:var(--text-soft);">${peGrp.portfolioEpic.key}</code>
                         <strong style="font-size:13px;">${peGrp.portfolioEpic.title}</strong>
                       </div>
-                      ${peGrp.portfolioEpic.primaryKpiId ? kpiPillHtml(peGrp.portfolioEpic.primaryKpiId, true) : ''}
                     </div>
                     <table class="data-table" style="background:var(--surface);">
                       <thead>
                         <tr>
-                          <th style="min-width:230px;">Due Business Epic (Unresolved)</th>
-                          <th>Owning Lab & Primary OKR</th>
+                          <th style="min-width:230px;">Due Business Epic (Undelivered)</th>
+                          <th>Owning Lab</th>
                           <th>Current Stage</th>
                           <th>Due Date</th>
                           <th>Progress & Status</th>
@@ -6240,13 +6517,11 @@ function renderQbr() {
                             <td>
                               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                                 ${deliveryLevelTag('lab')}
-                                <code style="font-size:11px;color:var(--text-soft);">${be.key}</code>
-                                <a href="#" onclick="event.preventDefault(); openDeliveryReviewForItem('${be.id}')" style="font-weight:700;color:var(--primary);text-decoration:none;">${be.title} ↗</a>
+                                <a href="#" onclick="event.preventDefault(); openDeliveryReviewForItem('${be.id}')" style="font-weight:700;color:var(--primary);text-decoration:none;">${be.title}</a>
                               </div>
                             </td>
                             <td>
                               <div style="font-size:12px;font-weight:600;">${lab?.name || '—'}</div>
-                              <div style="margin-top:3px;">${kpiPillHtml(be.primaryKpiId, true) || ''}</div>
                             </td>
                             <td style="white-space:nowrap;">${stageStatusBadgeHtml(be.currentStage)}</td>
                             <td style="white-space:nowrap;">
@@ -6267,13 +6542,16 @@ function renderQbr() {
             </div>
           `).join('')}
         </div>
-      ` : `<div style="padding:16px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No unresolved Business Epics have a Due Date in <strong>${qbr.quarter}</strong> for the selected scope.</div>`}
+      ` : `<div style="padding:16px;text-align:center;color:var(--text-soft);border:1px dashed var(--border-strong);border-radius:var(--radius);font-size:12.5px;">No undelivered Business Epics have a Due Date in <strong>${qbr.quarter}</strong> for the selected scope.</div>`}
     </div>
 
     <!-- SECTION 03: CURRENT QUARTER WAYS OF WORKING HEALTHCHECK OVERVIEW (BY PORTFOLIO · AGGREGATE OF JOURNEY LAB CHECKS) -->
-    <div class="card">
+    <div class="card metric-section-wow">
       <div style="margin-bottom:14px;">
-        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--violet);">Section 03 · Execution Health & Operating Model</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-wow-text);">Section 03 · Execution Health & Operating Model</span>
+          ${metricPillHtml('wow')}
+        </div>
         <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
         <p class="card-sub" style="margin:0;">Broken down by <strong>Portfolio</strong>, showing the aggregated <strong>Journey Lab</strong> level standard checks (direct Green, Amber & Red counts and percentages across <strong>${qbr.wowOverall.labCount}</strong> Journey Lab${qbr.wowOverall.labCount === 1 ? '' : 's'}, <strong>${qbr.wowOverall.total}</strong> checks total).</p>
       </div>
@@ -6370,21 +6648,29 @@ function buildQbrPresentationHtml(qbr) {
     --blue: #0c66e4; --blue-bg: #e9f2ff; --blue-txt: #0055cc;
     --purp: #6e5dc6; --purp-bg: #f3f0ff; --purp-txt: #5e4db2;
     --green: #1f845a; --green-bg: #dcfff1; --green-txt: #216e4e;
-    --amber: #b38600; --amber-bg: #fff7d6; --amber-txt: #7f5f01;
+    --amber: #cf9f02; --amber-bg: #fff7d6; --amber-txt: #7f5f01;
     --red: #c9372c; --red-bg: #ffeceb; --red-txt: #ae2e24;
-    --teal: #227d9b; --teal-bg: #e7f9ff;
+    --teal: #227d9b; --teal-bg: #c6edfb;
+    --p-wow: #6e5dc6; --p-wow-pill: #5e4db2;
+    --p-delivery: #227d9b; --p-delivery-pill: #206a83;
+    --p-goals: #ae4787; --p-goals-pill: #ae4787;
+    --btn-primary-txt: #ffffff;
     --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   [data-theme="dark"] {
-    --bg: #101214; --slide-bg: #1d2125; --surface: #22272b; --border: #38414a;
-    --text: #b6c2cf; --muted: #9fadbc; --soft: #8c9bab;
+    --bg: #161a1d; --slide-bg: #1d2125; --surface: #22272b; --border: #38414a;
+    --text: #dee4ea; --muted: #9fadbc; --soft: #8c9bab;
     --blue: #579dff; --blue-bg: #1c2b41; --blue-txt: #85b8ff;
-    --purp: #9f8fef; --purp-bg: #2b273f; --purp-txt: #b8acf6;
+    --purp: #9f8fef; --purp-bg: #352c63; --purp-txt: #dfd8fd;
     --green: #4bce97; --green-bg: #1c3329; --green-txt: #7ee2b8;
     --amber: #f5cd47; --amber-bg: #332e1b; --amber-txt: #f5cd47;
     --red: #f87168; --red-bg: #42221f; --red-txt: #fd9891;
-    --teal: #6cc3e0; --teal-bg: #16323d;
+    --teal: #6cc3e0; --teal-bg: #164555;
+    --p-wow: #b8acf6; --p-wow-pill: #6e5dc6;
+    --p-delivery: #6cc3e0; --p-delivery-pill: #206a83;
+    --p-goals: #f797d2; --p-goals-pill: #ae4787;
+    --btn-primary-txt: #1d2125;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
@@ -6412,6 +6698,10 @@ function buildQbrPresentationHtml(qbr) {
   .loz-blue { background: var(--blue-bg); color: var(--blue-txt); }
   .loz-purp { background: var(--purp-bg); color: var(--purp-txt); }
   .loz-neutral { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .mpill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; color: #ffffff; border: 1.5px solid transparent; white-space: nowrap; }
+  .mpill-wow { background: var(--p-wow-pill); border-color: var(--p-wow); }
+  .mpill-delivery { background: var(--p-delivery-pill); border-color: var(--p-delivery); }
+  .mpill-goals { background: var(--p-goals-pill); border-color: var(--p-goals); }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--soft); padding: 8px 10px; border-bottom: 2px solid var(--border); }
   td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -6428,7 +6718,7 @@ function buildQbrPresentationHtml(qbr) {
   .ctrl-group { display: flex; align-items: center; gap: 8px; }
   .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 3px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
   .btn:hover { background: var(--blue-bg); color: var(--blue-txt); border-color: var(--blue); }
-  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary { background: var(--blue); color: var(--btn-primary-txt); border-color: var(--blue); }
   .progress-bar { position: fixed; bottom: 50px; left: 0; height: 3px; background: var(--blue); transition: width 0.2s ease; }
   .title-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
   .title-hero h1 { font-size: 46px; margin: 0 0 10px; letter-spacing: -0.025em; }
@@ -6448,25 +6738,25 @@ function buildQbrPresentationHtml(qbr) {
     <div class="title-hero">
       <div class="slide-kicker">PDLC Compass · Executive Quarterly Business Review</div>
       <h1>Quarterly Business Review — ${qbr.quarter}</h1>
-      <p>Strategic OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum), completed vs. due & unresolved Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
+      <p>Strategic Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum), delivered vs. due &amp; undelivered Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
       <div class="kpi-row">
-        <div class="kpi-box" style="border-top:4px solid var(--blue);">
-          <div class="kpi-lbl">OKR Attainment (${qbr.quarter})</div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
           ${okrCounts(curPt)}
-          <div class="kpi-meta">${curPt.total} measured OKRs (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
+          <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
         </div>
-        <div class="kpi-box" style="border-top:4px solid var(--purp);">
-          <div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
           ${okrCounts(proj2Pt)}
-          <div class="kpi-meta">2-quarter forward OKR count projection</div>
+          <div class="kpi-meta">2-quarter forward Goal count projection</div>
         </div>
-        <div class="kpi-box" style="border-top:4px solid var(--green);">
-          <div class="kpi-lbl">Business Epics (${qbr.quarter})</div>
-          <div class="kpi-val" style="font-size:26px;">${qbr.completedBusEpics.length} ${loz('green', 'Resolved')} ${qbr.dueUnresolvedBusEpics.length} ${loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Unresolved')}</div>
-          <div class="kpi-meta">${qbr.completedBusEpics.length} resolved in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} without resolution date</div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-delivery);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
+          <div class="kpi-val" style="font-size:26px;">${qbr.completedBusEpics.length} ${loz('green', 'Delivered')} ${qbr.dueUnresolvedBusEpics.length} ${loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}</div>
+          <div class="kpi-meta">${qbr.completedBusEpics.length} delivered in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} without Resolution Date</div>
         </div>
-        <div class="kpi-box" style="border-top:4px solid var(--teal);">
-          <div class="kpi-lbl">Ways of Working Health</div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-wow);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW Metric</span></div>
           <div style="margin:10px 0 8px;">${ragDist(qbr.wowOverall)}</div>
           <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'})</div>
         </div>
@@ -6475,23 +6765,23 @@ function buildQbrPresentationHtml(qbr) {
     <div class="slide-footer"><span>PDLC Compass · ${qbr.scopeName}</span><span>Use ← → keys or Space to navigate · Press F for Fullscreen</span><span>Slide 1 / 6</span></div>
   </section>
 
-  <!-- SLIDE 2: OKR TRAJECTORY (-3Q TO +2Q) -->
+  <!-- SLIDE 2: GOAL TRAJECTORY (-3Q TO +2Q) -->
   <section class="slide">
-    <div class="slide-kicker">01 · Strategic Results Trajectory</div>
-    <h2 class="slide-title">OKR Attainment Counts — 3-Quarter Trend & 2-Quarter Projection</h2>
-    <p class="slide-sub">Counts of OKRs at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <h2 class="slide-title">Goal Attainment Counts — 3-Quarter Trend &amp; 2-Quarter Projection</h2>
+    <p class="slide-sub">Counts of Goals at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
     <div style="background:#ffffff;border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-bottom:16px;">${chartSvg}</div>
     <div class="two-col">
       <div class="panel">
         <h3>Key Trajectory Highlights</h3>
         <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
           <li><strong>Goals Met / Exceeded</strong> moved from <strong>${qbr.trajectorySeries[0].green}</strong> (${qbr.histQuarters[0]}) to <strong>${curPt.green}</strong> in <strong>${qbr.quarter}</strong>.</li>
-          <li>Currently <strong>${curPt.amber}</strong> OKRs are at <strong>Minimums Met</strong> and <strong>${curPt.red}</strong> are <strong>Below Minimum</strong> (out of ${curPt.total} measured).</li>
+          <li>Currently <strong>${curPt.amber}</strong> Goals are at <strong>Minimums Met</strong> and <strong>${curPt.red}</strong> are <strong>Below Minimum</strong> (out of ${curPt.total} measured).</li>
           <li>4-quarter trend projects <strong>${qbr.trajectorySeries[4].green}</strong> Goals Met/Exceeded in ${qbr.projQuarters[0]} and <strong>${proj2Pt.green}</strong> by ${qbr.projQuarters[1]} (${proj2Pt.red} Below Minimum).</li>
         </ul>
       </div>
       <div class="panel">
-        <h3>Quarter-by-Quarter OKR Counts</h3>
+        <h3>Quarter-by-Quarter Goal Counts</h3>
         <table>
           <thead><tr><th>Quarter</th><th>Goals Met/Exceeded</th><th>Minimums Met</th><th>Below Min</th><th>Status</th></tr></thead>
           <tbody>
@@ -6503,48 +6793,48 @@ function buildQbrPresentationHtml(qbr) {
     <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 2 / 6</span></div>
   </section>
 
-  <!-- SLIDE 3: OKR SCORECARD TABLE -->
+  <!-- SLIDE 3: GOAL SCORECARD TABLE -->
   <section class="slide">
-    <div class="slide-kicker">01 · Quarterly OKR Scorecard</div>
-    <h2 class="slide-title">OKR Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
-    <p class="slide-sub">Actual KPI values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} OKRs reconciled with Slides 1–2).</p>
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <h2 class="slide-title">Goal Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
+    <p class="slide-sub">Actual values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} Goals reconciled with Slides 1–2).</p>
     <table>
       <thead>
         <tr>
-          <th>Team & OKR</th>
+          <th>Team &amp; Goal</th>
           <th>Goal / Min</th>
           ${qbr.histQuarters.slice(0,3).map(qh => `<th style="text-align:center;">${qh}</th>`).join('')}
-          <th style="text-align:center;">${qbr.quarter}</th>
-          ${qbr.projQuarters.map(qp => `<th style="text-align:center;">${qp} Proj</th>`).join('')}
+          <th style="text-align:center;background:var(--blue-bg);color:var(--blue-txt);">${qbr.quarter} (Current)</th>
+          ${qbr.projQuarters.map(qp => `<th style="text-align:center;background:var(--purp-bg);color:var(--purp-txt);">${qp} (Proj.)</th>`).join('')}
         </tr>
       </thead>
       <tbody>
         ${slideOkrRows.map(row => `<tr>
-          <td><strong>${row.ownerName}</strong> · ${row.code} <span style="color:var(--soft);">(${row.name})</span></td>
+          <td><strong>${row.ownerName}</strong><div style="font-size:11.5px;color:var(--soft);margin-top:2px;">${row.name}</div></td>
           <td style="font-family:var(--mono);font-size:11.5px;">${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.goal, row.unit)} / ${formatKpiVal(row.minExpected, row.unit)}</td>
           ${row.histVals.slice(0,3).map(hv => `<td style="text-align:center;font-family:var(--mono);">${formatKpiVal(hv.val, row.unit)}</td>`).join('')}
-          <td style="text-align:center;"><strong>${formatKpiVal(row.current.val, row.unit)}</strong> ${row.current.rag ? loz(row.current.rag, row.current.label) : ''}</td>
-          ${row.projVals.map(pv => `<td style="text-align:center;"><strong>${formatKpiVal(pv.val, row.unit)}</strong> ${pv.rag ? loz(pv.rag, pv.label) : ''}</td>`).join('')}
+          <td style="text-align:center;background:var(--blue-bg);"><strong>${formatKpiVal(row.current.val, row.unit)}</strong> ${row.current.rag ? loz(row.current.rag, row.current.label) : ''}</td>
+          ${row.projVals.map(pv => `<td style="text-align:center;background:var(--purp-bg);"><strong>${formatKpiVal(pv.val, row.unit)}</strong> ${pv.rag ? loz(pv.rag, pv.label) : ''}</td>`).join('')}
         </tr>`).join('')}
       </tbody>
     </table>
-    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} OKRs in ${qbr.okrScopeLabel} (+${extraOkrCount} additional Domain/Squad OKRs included in Slides 1–2 totals).</div>` : ''}
+    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} Goals in ${qbr.okrScopeLabel} (+${extraOkrCount} additional Domain/Squad Goals included in Slides 1–2 totals).</div>` : ''}
     <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 3 / 6</span></div>
   </section>
 
-  <!-- SLIDE 4: COMPLETED & DUE UNRESOLVED BUSINESS EPICS GROUPED BY PORTFOLIO & PORTFOLIO EPIC -->
+  <!-- SLIDE 4: DELIVERED & DUE UNDELIVERED BUSINESS EPICS GROUPED BY PORTFOLIO & PORTFOLIO EPIC -->
   <section class="slide">
-    <div class="slide-kicker">02 · Quarter Delivery Outcomes</div>
-    <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Completed · ${qbr.dueUnresolvedBusEpics.length} Due & Unresolved</h2>
-    <p class="slide-sub">Business Epics resolved in ${qbr.quarter} alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
+    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
+    <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
+    <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
     ${qbr.deliveryGroups.length ? qbr.deliveryGroups.map(grp => `
       <div style="margin-bottom:12px;">
-        <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px;">${loz('blue', 'Portfolio')} ${grp.portfolio.name} ${loz('green', 'Resolved')}</div>
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px;">${loz('blue', 'Portfolio')} ${grp.portfolio.name} ${loz('green', 'Delivered')}</div>
         ${grp.epics.map(peGrp => `
           <div style="border:1px solid var(--border);border-radius:4px;padding:9px 12px;margin-bottom:7px;background:var(--surface);">
-            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${loz('purp', 'Portfolio Epic')} <code>${peGrp.portfolioEpic.key}</code> · ${peGrp.portfolioEpic.title}</div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${loz('purp', 'Portfolio Epic')} ${peGrp.portfolioEpic.title}</div>
             <table>
-              <thead><tr><th>Completed Business Epic</th><th>Owning Lab</th><th>Resolved</th><th>TTE / TTM</th><th>Measured Outcome</th></tr></thead>
+              <thead><tr><th>Delivered Business Epic</th><th>Owning Lab</th><th>Delivered</th><th>TTE / TTM</th><th>Measured Outcome</th></tr></thead>
               <tbody>
                 ${peGrp.businessEpics.map(be => {
                   const lab = state.journeyLabs.find(l => l.id === be.unitId);
@@ -6552,7 +6842,7 @@ function buildQbrPresentationHtml(qbr) {
                   const ttm = +((be.durations.ideate || 0) + (be.durations.ready || 0) + (be.durations.in_progress || 0)).toFixed(1);
                   const kpi = getTtmTteTargets('lab', be.unitId);
                   return `<tr>
-                    <td><strong>${be.key}</strong> · ${be.title}</td>
+                    <td><strong>${be.title}</strong></td>
                     <td>${lab?.name || '—'}</td>
                     <td style="font-family:var(--mono);white-space:nowrap;">${be.resolutionDate}</td>
                     <td style="white-space:nowrap;">${loz(evaluateKpiStatus(tte, kpi.tte).rag, 'TTE ' + tte + 'd')} ${loz(evaluateKpiStatus(ttm, kpi.ttm).rag, 'TTM ' + ttm + 'd')}</td>
@@ -6564,7 +6854,7 @@ function buildQbrPresentationHtml(qbr) {
           </div>
         `).join('')}
       </div>
-    `).join('') : `<div class="panel" style="margin-bottom:10px;">No Business Epics resolved during ${qbr.quarter} in this scope.</div>`}
+    `).join('') : `<div class="panel" style="margin-bottom:10px;">No Business Epics delivered during ${qbr.quarter} in this scope.</div>`}
     ${qbr.dueUnresolvedBusEpics.length ? `
       <div class="panel" style="border-left:4px solid var(--amber);">
         <h3>Due in ${qbr.quarter} — Resolution Date Not Set (${qbr.dueUnresolvedBusEpics.length})</h3>
@@ -6575,8 +6865,8 @@ function buildQbrPresentationHtml(qbr) {
               const lab = state.journeyLabs.find(l => l.id === be.unitId);
               const pe = state.workItems.find(w => w.id === be.parentWorkItemId);
               return `<tr>
-                <td><strong>${be.key}</strong> · ${be.title}</td>
-                <td>${pe ? `<code>${pe.key}</code> · ${pe.title}` : '—'}</td>
+                <td><strong>${be.title}</strong></td>
+                <td>${pe ? pe.title : '—'}</td>
                 <td>${lab?.name || '—'}</td>
                 <td>${loz('blue', (be.currentStage || 'in_progress').toUpperCase().replace('_',' '))}</td>
                 <td style="font-family:var(--mono);white-space:nowrap;">${be.dueDate}</td>
@@ -6591,7 +6881,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 5: WAYS OF WORKING HEALTHCHECK OVERVIEW (BY PORTFOLIO · AGGREGATE OF JOURNEY LAB CHECKS) -->
   <section class="slide">
-    <div class="slide-kicker">03 · Execution Health & Operating Model</div>
+    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health & Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW Metric</span></div>
     <h2 class="slide-title">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
     <p class="slide-sub">Broken down by Portfolio — aggregating Journey Lab level standard checks (${qbr.wowOverall.labCount} Journey Lab${qbr.wowOverall.labCount===1?'':'s'}, ${qbr.wowOverall.total} checks total).</p>
     ${qbr.portfolioWowGroups.map(pfGrp => `
@@ -6643,7 +6933,7 @@ function buildQbrPresentationHtml(qbr) {
         <h3>Strongest PDLC Stages & Delivery Wins</h3>
         <ul style="margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.6;">
           ${strongStages.map(st => `<li><strong>${st.stage.code}</strong>: ${loz('green', st.greenPct + '%')} Green · ${loz('amber', st.amberPct + '%')} Amber · ${loz('red', st.redPct + '%')} Red (${st.green}G · ${st.amber}A · ${st.red}R).</li>`).join('')}
-          <li><strong>${qbr.completedBusEpics.length}</strong> Business Epics completed in ${qbr.quarter} (${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} still awaiting resolution).</li>
+          <li><strong>${qbr.completedBusEpics.length}</strong> Business Epics delivered in ${qbr.quarter} (${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} still awaiting delivery).</li>
         </ul>
         <h3>Stages Requiring Leadership Focus</h3>
         <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
@@ -6659,7 +6949,7 @@ function buildQbrPresentationHtml(qbr) {
         </ul>
         <h3>Recommended Approach Updates from Delivered Epics</h3>
         <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">
-          ${recUpdates.length ? recUpdates.map(r => `<li><strong>${r.key}</strong> (${r.title}): ${r.rec}</li>`).join('') : '<li>Continue scaling approved SOPs via Community of Practice peer benchmarking.</li>'}
+          ${recUpdates.length ? recUpdates.map(r => `<li><strong>${r.title}:</strong> ${r.rec}</li>`).join('') : '<li>Continue scaling approved SOPs via Community of Practice peer benchmarking.</li>'}
         </ul>
       </div>
     </div>
@@ -6771,6 +7061,305 @@ function saveOrgEntity(type, id) {
   }
   closeDrawer(); render(); showToast(`Saved ${name}.`);
 }
+function deleteOrgUnit(level, unitId) {
+  if (level === 'portfolio' && state.portfolios.length <= 1) {
+    showToast('Cannot delete the final remaining Portfolio.');
+    return;
+  }
+  const unit = getUnitsForLevel(level).find(u => u.id === unitId);
+  if (!unit) return;
+  if (!confirm(`Delete ${LEVEL_INFO[level].label} "${unit.name}" and any descendant teams, Goals, healthchecks, and owned deliverables?`)) return;
+
+  const remPf = new Set(level === 'portfolio' ? [unitId] : []);
+  const remLab = new Set(level === 'lab' ? [unitId] : state.journeyLabs.filter(l => remPf.has(l.portfolioId)).map(l => l.id));
+  const remDom = new Set(level === 'domain' ? [unitId] : state.domains.filter(d => remLab.has(d.labId)).map(d => d.id));
+  const remSq = new Set(level === 'squad' ? [unitId] : state.squads.filter(s => remDom.has(s.domainId)).map(s => s.id));
+  const isRem = (lv, id) => (lv === 'portfolio' && remPf.has(id)) || (lv === 'lab' && remLab.has(id)) || (lv === 'domain' && remDom.has(id)) || (lv === 'squad' && remSq.has(id));
+
+  state.portfolios = state.portfolios.filter(p => !remPf.has(p.id));
+  state.journeyLabs = state.journeyLabs.filter(l => !remLab.has(l.id));
+  state.domains = state.domains.filter(d => !remDom.has(d.id));
+  state.squads = state.squads.filter(s => !remSq.has(s.id));
+  state.healthchecks = state.healthchecks.filter(h => !isRem(h.level, h.unitId));
+  state.customChecks = state.customChecks.filter(c => !isRem(c.level, c.unitId));
+  state.quarterlyKpis = state.quarterlyKpis.filter(k => !isRem(k.ownerType, k.ownerId));
+  state.approachVersions = state.approachVersions.filter(v => !isRem(v.level, v.unitId));
+  state.improvementActions = state.improvementActions.filter(a => !isRem(a.level, a.unitId));
+  const removedWiIds = new Set(state.workItems.filter(w => isRem(w.level, w.unitId)).map(w => w.id));
+  state.workItems = state.workItems.filter(w => !removedWiIds.has(w.id)).map(w => removedWiIds.has(w.parentWorkItemId) ? { ...w, parentWorkItemId: null } : w);
+
+  if (remPf.has(state.scope.portfolioId)) state.scope = { portfolioId: 'all', labId: 'all', domainId: 'all', squadId: 'all' };
+  else if (remLab.has(state.scope.labId)) state.scope = { ...state.scope, labId: 'all', domainId: 'all', squadId: 'all' };
+  else if (remDom.has(state.scope.domainId)) state.scope = { ...state.scope, domainId: 'all', squadId: 'all' };
+  else if (remSq.has(state.scope.squadId)) state.scope = { ...state.scope, squadId: 'all' };
+
+  render();
+  showToast(`Deleted ${LEVEL_INFO[level].label} "${unit.name}".`);
+}
+
+function deleteWorkItem(itemId) {
+  const item = state.workItems.find(w => w.id === itemId);
+  if (!item) return;
+  if (!confirm(`Delete deliverable "${item.key}: ${item.title}"? Child deliverables will remain intact as standalone items.`)) return;
+  state.workItems = state.workItems
+    .filter(w => w.id !== itemId)
+    .map(w => w.parentWorkItemId === itemId ? { ...w, parentWorkItemId: null } : w);
+  if (state.selectedWorkItemId === itemId) state.selectedWorkItemId = state.workItems[0]?.id || null;
+  render();
+  showToast(`Deleted deliverable ${item.key}.`);
+}
+
+// ==================== JIRA CSV IMPORT WITH INTERACTIVE COLUMN MAPPING ====================
+const JIRA_CSV_FIELDS = [
+  { field: 'key', label: 'Issue Key', required: true, hint: 'e.g., Issue key (PUR-88)' },
+  { field: 'title', label: 'Title / Summary', required: true, hint: 'e.g., Summary' },
+  { field: 'issueType', label: 'Issue Type (Tier)', hint: 'Portfolio Epic / Business Epic / Capability / Feature' },
+  { field: 'currentStage', label: 'Stage / Status', hint: 'Maps Jira status to INTAKE..RELEASED' },
+  { field: 'parentKey', label: 'Parent Key / Epic Link', hint: 'Links 1-N parent deliverable by Jira key' },
+  { field: 'teamName', label: 'Owning Team', hint: 'Matches Portfolio, Lab, Domain, or Squad name' },
+  { field: 'targetStart', label: 'Target Start Date', hint: 'YYYY-MM-DD' },
+  { field: 'targetEnd', label: 'Target End Date', hint: 'YYYY-MM-DD' },
+  { field: 'dueDate', label: 'Due Date', hint: 'YYYY-MM-DD' },
+  { field: 'resolutionDate', label: 'Resolution Date', hint: 'Completed date (marks Delivered)' },
+  { field: 'outcome', label: 'Measured Outcome', hint: 'Outcome summary' },
+  { field: 'lessons', label: 'Lessons Learnt', hint: 'Retrospective lessons' }
+];
+const SAMPLE_JIRA_CSV_TEXT = `Issue key,Summary,Issue Type,Status,Parent key,Owning Team,Target start,Target end,Due date,Resolved,Outcome,Lessons
+PF-25,"Global Instant Checkout Expansion",Portfolio Epic,In Progress,,Consumer Commerce Portfolio,2026-10-01,2026-12-20,2026-12-20,,"Expanding instant checkout across 3 regions","Early legal review avoided scope creep"
+PUR-88,"One-Click Guest Address Autofill",Business Epic,Released,PF-25,Purchase & Checkout Lab,2026-10-05,2026-11-12,2026-11-15,2026-11-11,"Checkout completion rose +3.1%","Prototype testing caught mobile keyboard overlap"
+PAY-310,"Saved Card Vault Token Refresh",Capability,Ready,PUR-88,Payments & Checkout Domain,2026-11-01,2026-12-10,2026-12-10,,,"Need automated contract mocks before build"`;
+let jiraCsvDraft = { text: '', headers: [], rows: [], mapping: {}, mode: 'upsert', defaultLevel: 'lab' };
+
+function parseJiraCsvText(text) {
+  const clean = (text || '').replace(/^\uFEFF/, '').trim();
+  if (!clean) return { headers: [], rows: [] };
+  const matrix = []; let row = []; let cell = ''; let inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], next = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else if (ch === '"') inQuotes = true;
+    else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+    else if (ch === '\r' && next === '\n') { row.push(cell.trim()); matrix.push(row); row = []; cell = ''; i++; }
+    else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); matrix.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  row.push(cell.trim());
+  if (row.some(c => c !== '')) matrix.push(row);
+  if (!matrix.length) return { headers: [], rows: [] };
+  const headers = matrix[0].map((h, idx) => h || `Column ${idx + 1}`);
+  const rows = matrix.slice(1).map(cols => {
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ''; });
+    return obj;
+  });
+  return { headers, rows };
+}
+
+function suggestJiraMapping(headers) {
+  const find = pats => { for (const p of pats) { const m = headers.find(h => p.test(h.trim())); if (m) return m; } return ''; };
+  return {
+    key: find([/^issue\s*key$/i, /^jira\s*key$/i, /^key$/i, /^id$/i]),
+    title: find([/^summary$/i, /^title$/i, /^name$/i]),
+    issueType: find([/^issue\s*type$/i, /^type$/i, /^level$/i, /^tier$/i]),
+    currentStage: find([/^status$/i, /^stage$/i, /^workflow/i]),
+    parentKey: find([/^parent\s*key$/i, /^parent/i, /^epic\s*link$/i]),
+    teamName: find([/^owning\s*team$/i, /^team$/i, /^squad$/i, /^component/i]),
+    targetStart: find([/^target\s*start/i, /^start\s*date$/i]),
+    targetEnd: find([/^target\s*end/i, /^end\s*date$/i]),
+    dueDate: find([/^due\s*date$/i, /^due$/i]),
+    resolutionDate: find([/^resolved$/i, /^resolution\s*date$/i, /^completed\s*date$/i]),
+    outcome: find([/^outcome/i, /^impact$/i]),
+    lessons: find([/^lesson/i, /^notes$/i])
+  };
+}
+
+function buildMockupJiraPreview() {
+  const existingByKey = new Map(state.workItems.map(w => [w.key.toUpperCase(), w]));
+  const normLevel = raw => {
+    const s = (raw || '').toLowerCase();
+    if (s.includes('portfolio')) return 'portfolio';
+    if (s.includes('business') || s === 'epic' || s.includes('lab')) return 'lab';
+    if (s.includes('capabil') || s.includes('domain')) return 'domain';
+    if (s.includes('feat') || s.includes('story') || s.includes('squad')) return 'squad';
+    return jiraCsvDraft.defaultLevel || 'lab';
+  };
+  const normStage = (raw, hasRes) => {
+    if (hasRes) return 'released';
+    const s = (raw || '').toLowerCase();
+    if (s.includes('release') || s.includes('closed') || s.includes('live')) return 'released';
+    if (s.includes('done') || s.includes('qa')) return 'done';
+    if (s.includes('progress') || s.includes('build') || s.includes('dev')) return 'in_progress';
+    if (s.includes('ready') || s.includes('refined')) return 'ready';
+    if (s.includes('ideat') || s.includes('discov')) return 'ideate';
+    if (s.includes('intake') || s.includes('triage')) return 'intake';
+    return 'backlog';
+  };
+  return jiraCsvDraft.rows.map((row, idx) => {
+    const get = f => jiraCsvDraft.mapping[f] ? (row[jiraCsvDraft.mapping[f]] || '').trim() : '';
+    const key = get('key').toUpperCase();
+    const title = get('title');
+    const level = normLevel(get('issueType'));
+    const resolutionDate = get('resolutionDate').slice(0, 10);
+    const currentStage = normStage(get('currentStage'), !!resolutionDate);
+    const units = getUnitsForLevel(level);
+    const tn = get('teamName').toLowerCase();
+    const matchedUnit = (tn && units.find(u => u.name.toLowerCase() === tn || u.name.toLowerCase().includes(tn))) || units[0];
+    const existing = key ? existingByKey.get(key) : null;
+    const error = !key ? 'Missing Issue Key' : !title ? 'Missing Title' : !matchedUnit ? 'No team' : null;
+    return {
+      rowNumber: idx + 2, key, title, level, unitId: matchedUnit?.id || '', unitName: matchedUnit?.name || '—',
+      currentStage, parentKey: get('parentKey').toUpperCase(),
+      targetStart: get('targetStart').slice(0, 10), targetEnd: get('targetEnd').slice(0, 10),
+      dueDate: get('dueDate').slice(0, 10), resolutionDate, outcome: get('outcome'), lessons: get('lessons'),
+      existingItemId: existing?.id || null, error
+    };
+  });
+}
+
+function loadMockupJiraCsv(rawText) {
+  jiraCsvDraft.text = rawText || '';
+  const parsed = parseJiraCsvText(rawText);
+  jiraCsvDraft.headers = parsed.headers;
+  jiraCsvDraft.rows = parsed.rows;
+  jiraCsvDraft.mapping = suggestJiraMapping(parsed.headers);
+  renderJiraCsvDrawerBody();
+}
+
+function handleMockupCsvFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => loadMockupJiraCsv(String(reader.result || ''));
+  reader.readAsText(file);
+}
+
+function renderJiraCsvDrawerBody() {
+  const preview = jiraCsvDraft.rows.length ? buildMockupJiraPreview() : [];
+  const importable = preview.filter(r => !r.error && !(jiraCsvDraft.mode === 'append' && r.existingItemId));
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="stack">
+      <div class="sop-box">
+        <h4>1. Upload Jira CSV or Paste CSV</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">📄 Choose .csv File<input type="file" accept=".csv,text/csv" style="display:none;" onchange="handleMockupCsvFile(this)" /></label>
+          <button class="btn btn-secondary btn-sm" onclick="loadMockupJiraCsv(SAMPLE_JIRA_CSV_TEXT)">Load Sample Jira CSV</button>
+          ${jiraCsvDraft.text ? `<button class="btn btn-ghost btn-sm" onclick="loadMockupJiraCsv('')">Clear</button>` : ''}
+        </div>
+        <textarea rows="4" style="width:100%;font-family:var(--mono);font-size:11.5px;" placeholder="Paste Jira CSV export here or click Load Sample Jira CSV..." onchange="loadMockupJiraCsv(this.value)">${jiraCsvDraft.text.replace(/</g,'&lt;')}</textarea>
+      </div>
+      ${jiraCsvDraft.headers.length ? `
+        <div class="sop-box">
+          <h4>2. Map CSV Columns to Work Item Fields</h4>
+          <div class="two-col" style="margin-bottom:10px;">
+            <div class="form-field" style="margin:0;"><label>Import Mode</label>
+              <select onchange="jiraCsvDraft.mode=this.value; renderJiraCsvDrawerBody();">
+                <option value="upsert" ${jiraCsvDraft.mode==='upsert'?'selected':''}>Upsert by Jira Key (Update existing)</option>
+                <option value="append" ${jiraCsvDraft.mode==='append'?'selected':''}>Append New Only (Skip existing)</option>
+              </select>
+            </div>
+            <div class="form-field" style="margin:0;"><label>Fallback Tier</label>
+              <select onchange="jiraCsvDraft.defaultLevel=this.value; renderJiraCsvDrawerBody();">
+                <option value="portfolio" ${jiraCsvDraft.defaultLevel==='portfolio'?'selected':''}>Portfolio Epic</option>
+                <option value="lab" ${jiraCsvDraft.defaultLevel==='lab'?'selected':''}>Business Epic</option>
+                <option value="domain" ${jiraCsvDraft.defaultLevel==='domain'?'selected':''}>Capability</option>
+                <option value="squad" ${jiraCsvDraft.defaultLevel==='squad'?'selected':''}>Feature</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+            ${JIRA_CSV_FIELDS.map(f => `<div class="form-field" style="margin:0;">
+              <label>${f.label}${f.required ? ' *' : ''}</label>
+              <select onchange="jiraCsvDraft.mapping['${f.field}']=this.value; renderJiraCsvDrawerBody();">
+                <option value="">— Do Not Map —</option>
+                ${jiraCsvDraft.headers.map(h => `<option value="${h.replace(/"/g,'&quot;')}" ${jiraCsvDraft.mapping[f.field]===h?'selected':''}>${h}</option>`).join('')}
+              </select>
+            </div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+      ${preview.length ? `
+        <div class="sop-box">
+          <h4>3. Live Preview (${preview.length} rows)</h4>
+          <div style="max-height:220px;overflow:auto;">
+            <table class="data-table">
+              <thead><tr><th>Key</th><th>Title</th><th>Tier</th><th>Team</th><th>Stage</th><th>Parent</th><th>Action</th></tr></thead>
+              <tbody>${preview.map(r => `<tr>
+                <td style="font-family:var(--mono);font-weight:700;">${r.key || '—'}</td>
+                <td>${r.title || '—'}</td>
+                <td>${levelTag(r.level)}</td>
+                <td style="font-size:11px;">${r.unitName}</td>
+                <td><span class="badge badge-standard">${r.currentStage.toUpperCase()}</span></td>
+                <td style="font-family:var(--mono);">${r.parentKey || '—'}</td>
+                <td>${r.error ? ragBadgeHtml('red', r.error) : (jiraCsvDraft.mode==='append' && r.existingItemId) ? '<span class="badge badge-standard">Skip</span>' : r.existingItemId ? ragBadgeHtml('amber', 'Update') : ragBadgeHtml('green', 'Create')}</td>
+              </tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+  document.getElementById('drawerFooter').innerHTML = `<button class="btn btn-secondary" onclick="closeDrawer()">Cancel</button><button class="btn btn-primary" ${importable.length===0?'disabled':''} onclick="applyMockupJiraCsvImport()">Import ${importable.length} Work Item${importable.length===1?'':'s'}</button>`;
+}
+
+function applyMockupJiraCsvImport() {
+  const preview = buildMockupJiraPreview().filter(r => !r.error);
+  const keyMap = new Map(state.workItems.map(w => [w.key.toUpperCase(), w]));
+  const parentLinks = new Map();
+  let created = 0, updated = 0;
+  preview.forEach((r, idx) => {
+    const existing = keyMap.get(r.key);
+    const maxIdx = getStageIndex(r.currentStage);
+    if (existing && jiraCsvDraft.mode === 'upsert') {
+      existing.title = r.title; existing.level = r.level; existing.unitId = r.unitId; existing.currentStage = r.currentStage;
+      existing.status = r.currentStage === 'released' ? 'Completed' : 'In Flight';
+      if (r.targetStart) existing.targetStart = r.targetStart; if (r.targetEnd) existing.targetEnd = r.targetEnd;
+      if (r.dueDate) existing.dueDate = r.dueDate;
+      existing.resolutionDate = r.currentStage === 'released' ? (r.resolutionDate || existing.resolutionDate || '2026-11-19') : '';
+      if (r.outcome) existing.outcome = r.outcome; if (r.lessons) existing.lessons = r.lessons;
+      if (r.parentKey) parentLinks.set(existing.id, r.parentKey);
+      updated++;
+      return;
+    }
+    if (existing && jiraCsvDraft.mode === 'append') return;
+    const stageRag = {};
+    STAGES.forEach((st, sIdx) => { stageRag[st.id] = sIdx <= maxIdx ? (sIdx < 2 ? 'green' : 'amber') : null; });
+    const checkRatings = {};
+    STANDARD_CHECKS.filter(c => c.level === r.level).forEach(c => { checkRatings[c.id] = stageRag[c.stageId] || 'amber'; });
+    const newItem = {
+      id: `wi_csv_${Date.now()}_${idx}`, level: r.level, unitId: r.unitId, parentWorkItemId: null,
+      key: r.key, title: r.title, versionName: 'Baseline Ways of Working', currentStage: r.currentStage,
+      status: r.currentStage === 'released' ? 'Completed' : 'In Flight', outcomeRating: r.currentStage === 'released' ? 'met' : 'on_track',
+      targetStart: r.targetStart, targetEnd: r.targetEnd, dueDate: r.dueDate,
+      resolutionDate: r.currentStage === 'released' ? (r.resolutionDate || '2026-11-19') : '',
+      primaryKpiId: null, secondaryKpiIds: [],
+      durations: { intake: 2, backlog: 3, ideate: maxIdx >= 2 ? 4 : 0, ready: maxIdx >= 3 ? 3 : 0, in_progress: maxIdx >= 4 ? 8 : 0, done: maxIdx >= 5 ? 1.5 : 0, released: maxIdx >= 6 ? 1 : 0 },
+      checkRatings, stageRag, outcome: r.outcome, lessons: r.lessons, recommendedApproachChange: '', checksHistory: []
+    };
+    state.workItems.unshift(newItem);
+    keyMap.set(r.key, newItem);
+    if (r.parentKey) parentLinks.set(newItem.id, r.parentKey);
+    created++;
+  });
+  parentLinks.forEach((pKey, childId) => {
+    const parent = keyMap.get(pKey);
+    const child = state.workItems.find(w => w.id === childId);
+    if (parent && child && parent.id !== child.id) child.parentWorkItemId = parent.id;
+  });
+  closeDrawer(); render();
+  showToast(`Imported ${created} created, ${updated} updated from Jira CSV.`);
+}
+
+function openJiraCsvImportDrawer() {
+  jiraCsvDraft = { text: '', headers: [], rows: [], mapping: {}, mode: 'upsert', defaultLevel: 'lab' };
+  document.getElementById('drawerKicker').textContent = 'JIRA CSV IMPORT · COLUMN MAPPING';
+  document.getElementById('drawerTitle').textContent = '📥 Import Work Items from Jira CSV';
+  document.querySelector('#drawerBackdrop .drawer').style.width = 'min(760px, 100vw)';
+  renderJiraCsvDrawerBody();
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
 function openSopDrawer(sopId, stageCode, docUrl) {
   const sop = SOPS[sopId] || SOPS.sop_intake_pm;
   document.getElementById('drawerKicker').textContent = `SOP · ${sop.code} · ${stageCode}`;
@@ -6779,7 +7368,11 @@ function openSopDrawer(sopId, stageCode, docUrl) {
   document.getElementById('drawerFooter').innerHTML = `<button class="btn btn-primary" onclick="closeDrawer()">Done</button>`;
   document.getElementById('drawerBackdrop').classList.add('open');
 }
-function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); }
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  const d = document.querySelector('#drawerBackdrop .drawer');
+  if (d) d.style.width = '';
+}
 document.getElementById('drawerBackdrop').addEventListener('click', e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); });
 document.getElementById('quickJumpBackdrop').addEventListener('click', e => { if (e.target.id === 'quickJumpBackdrop') closeQuickJump(); });
 
@@ -6795,11 +7388,12 @@ const QUICK_JUMP_VIEWS = [
   { id: 'workitems', icon: '📦', title: 'Delivery Reviews', sub: 'Review & Insights · Portfolio › Epic › Capability › Feature' },
   { id: 'healthcheck', icon: '🩺', title: 'Ways of Working Healthcheck', sub: 'Inspect & Adapt · Single-Team Standard Checks & Actions' },
   { id: 'run_review', icon: '✅', title: 'Delivery Healthcheck', sub: 'Inspect & Adapt · Stage-Gated Deliverable Assessment' },
-  { id: 'results_healthcheck', icon: '📊', title: 'Results Healthcheck', sub: 'Inspect & Adapt · Quarterly KPI Actuals & Snapshots' },
+  { id: 'results_healthcheck', icon: '📊', title: 'Goals Healthcheck', sub: 'Inspect & Adapt · Quarterly Goal Actuals & Snapshots' },
   { id: 'org', icon: '🏢', title: 'Organization Structure', sub: 'Configure & Govern · Portfolios, Labs, Domains & Squads' },
   { id: 'som', icon: '🏛️', title: 'Role Blueprint & Roster', sub: 'Configure & Govern · Roster & PMO→COO Deviation Queue' },
-  { id: 'kpis', icon: '🎯', title: 'Quarterly OKRs & Alignment', sub: 'Configure & Govern · Targets, Alignment Tree & Orphans' },
-  { id: 'config_wow', icon: '⚙️', title: 'Ways of Working & Goals', sub: 'Configure & Govern · Edit Procedures, RACI & Stage Goals' }
+  { id: 'kpis', icon: '🎯', title: 'Quarterly Goals & Alignment', sub: 'Configure & Govern · Targets, Alignment Tree & Orphans' },
+  { id: 'config_wow', icon: '⚙️', title: 'Ways of Working & Goals', sub: 'Configure & Govern · Edit Procedures, RACI & Stage Goals' },
+  { id: 'config_deliverables', icon: '📥', title: 'Deliverables & Jira Import', sub: 'Configure & Govern · Create, Edit, Delete & Import Jira CSV Deliverables' }
 ];
 let quickJumpItems = [];
 let quickJumpActiveIdx = 0;
@@ -6839,7 +7433,7 @@ function buildQuickJumpCatalog(query) {
       if (seenOkr.has(key)) return;
       seenOkr.add(key);
       out.push({
-        kind: 'OKR', icon: '🎯', title: `${k.code} · ${k.name}`, sub: `${u?.name || rec.ownerId} (${LEVEL_INFO[rec.ownerType].label}) · Quarterly OKRs`,
+        kind: 'Goal', icon: '🎯', title: `${k.code} · ${k.name}`, sub: `${u?.name || rec.ownerId} (${LEVEL_INFO[rec.ownerType].label}) · Quarterly Goals`,
         search: `${k.code} ${k.name} ${u?.name || ''}`.toLowerCase(),
         run: () => setScope(rec.ownerType, rec.ownerId, 'kpis')
       });
@@ -6911,7 +7505,7 @@ document.addEventListener('keydown', e => {
 // ==================== LOCAL STORAGE AUTO-PERSISTENCE & DEMO RESET ====================
 const STATE_STORAGE_KEY = 'pdlc-compass:state-v1';
 const PERSIST_KEYS = [
-  'portfolios', 'journeyLabs', 'domains', 'squads', 'stageGoals',
+  'portfolios', 'journeyLabs', 'domains', 'squads', 'blueprintRoles', 'stageGoals',
   'defaultStageProcedures', 'defaultWowVersionNames', 'quarterlyKpis',
   'healthchecks', 'customChecks', 'approachVersions', 'workItems',
   'improvementActions', 'resultsSnapshots'
@@ -6963,10 +7557,83 @@ function toggleSidebar() {
   }
 }
 
+function renderConfigDeliverables() {
+  const { rowsHtml, visibleCount, visibleItems } = buildDeliveryHierarchyRows('admin');
+  const pfEpics = visibleItems.filter(w => w.level === 'portfolio').length;
+  const busEpics = visibleItems.filter(w => w.level === 'lab').length;
+  const caps = visibleItems.filter(w => w.level === 'domain').length;
+  const feats = visibleItems.filter(w => w.level === 'squad').length;
+  const deliveredCnt = visibleItems.filter(w => !!w.resolutionDate).length;
+  const inFlightCnt = visibleItems.length - deliveredCnt;
+
+  return `
+    <div class="page-header">
+      <div>
+        <div style="margin-bottom:4px;">${metricPillHtml('delivery')}</div>
+        <h1 class="page-title">Deliverables &amp; Jira Import</h1>
+        <p class="page-desc">Create, edit, delete, and bulk-import deliverables from Jira CSV exports across the 4-tier delivery hierarchy (<strong>Portfolio Epic › Business Epic › Capability › Feature</strong>). Changes automatically update <strong>Delivery Reviews</strong>, <strong>Delivery Healthcheck</strong>, <strong>Ways of Working Improvement</strong>, and <strong>QBR</strong>.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-secondary btn-sm" onclick="collapseAllReviewNodes()">Collapse All</button>
+        <button class="btn btn-secondary btn-sm" onclick="expandAllReviewNodes()">Expand All</button>
+        <button class="btn btn-secondary btn-sm" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">Deliverables in Scope</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-value">${visibleItems.length}</div>
+        <div class="kpi-meta">${pfEpics} Portfolio Epics · ${busEpics} Business Epics · ${caps} Capabilities · ${feats} Features</div>
+      </div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">Delivered (Resolution Date Set)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-value">${deliveredCnt} ${ragBadgeHtml('green', 'Delivered')}</div>
+        <div class="kpi-meta">Plotted on Trends &amp; QBR Section 02</div>
+      </div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">In Flight</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-value">${inFlightCnt} ${ragBadgeHtml(inFlightCnt > 0 ? 'amber' : 'green', 'Active')}</div>
+        <div class="kpi-meta">Open deliverables awaiting Resolution Date</div>
+      </div>
+      <div class="kpi-card metric-delivery">
+        <div class="kpi-card-head"><div class="kpi-label">Bulk Ingestion</div>${metricPillHtml('delivery')}</div>
+        <div style="margin:8px 0 4px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-xs" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
+          <button class="btn btn-primary btn-xs" onclick="openNewWorkItemDrawer()">+ New Deliverable</button>
+        </div>
+        <div class="kpi-meta">RFC-4180 CSV parser with column mapping &amp; 1-N parent linking</div>
+      </div>
+    </div>
+
+    <div class="card metric-section-delivery" style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th rowSpan="2" style="min-width:320px;vertical-align:bottom;">Delivered Item Hierarchy (${visibleCount} items)</th>
+            <th class="th-group-goals">🎯 Goals Metric</th>
+            <th colSpan="2" class="th-group-delivery">📦 Delivery Metrics</th>
+            <th class="th-group-delivery">📦 Outcome</th>
+            <th rowSpan="2" style="vertical-align:bottom;">Manage</th>
+          </tr>
+          <tr>
+            <th class="th-sub-goals" style="min-width:170px;">Primary &amp; Secondary Goals</th>
+            <th class="th-sub-delivery">Schedule Dates</th>
+            <th class="th-sub-delivery">Stage RAG &amp; Flow</th>
+            <th class="th-sub-delivery">Outcome</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--text-soft);padding:24px;">No deliverables match the current scope. Click <strong>+ New Deliverable</strong> or <strong>📥 Import Jira CSV</strong> to add items.</td></tr>`}</tbody>
+      </table>
+    </div>
+  `;
+}
+
 // ==================== ROOT RENDER ====================
 const SINGLE_UNIT_VIEWS = new Set(['som']);
 const EXPLICIT_SINGLE_TEAM_VIEWS = new Set(['healthcheck', 'config_wow', 'grid', 'audit', 'onboarding']);
-const DELIVERY_VIEWS = new Set(['workitems', 'run_review']);
+const DELIVERY_VIEWS = new Set(['workitems', 'run_review', 'config_deliverables']);
 
 function render() {
   const root = document.getElementById('appContent');
@@ -6977,6 +7644,7 @@ function render() {
   else if (state.view === 'kpis') root.innerHTML = renderKpis();
   else if (state.view === 'grid') root.innerHTML = renderGrid();
   else if (state.view === 'config_wow') root.innerHTML = renderConfigWaysOfWorking();
+  else if (state.view === 'config_deliverables') root.innerHTML = renderConfigDeliverables();
   else if (state.view === 'onboarding') root.innerHTML = renderOnboarding();
   else if (state.view === 'audit') root.innerHTML = renderAudit();
   else if (state.view === 'trends') root.innerHTML = renderTrends();
@@ -7005,7 +7673,7 @@ function render() {
           : buildScopeBarInnerHtml();
     pageHeader.insertAdjacentElement('afterend', scopeBar);
 
-    if (SINGLE_UNIT_VIEWS.has(state.view) && !(state.view === 'som' && state.somViewMode === 'queue')) {
+    if (SINGLE_UNIT_VIEWS.has(state.view) && !(state.view === 'som' && (state.somViewMode === 'queue' || state.somViewMode === 'blueprint'))) {
       const noticeHtml = allScopeNoticeHtml(resolveFocusedContext());
       if (noticeHtml) {
         scopeBar.insertAdjacentHTML('afterend', noticeHtml);

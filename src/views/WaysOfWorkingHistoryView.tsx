@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '@/state/AppContext';
 import { resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, SingleTeamPickerCard } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const WaysOfWorkingHistoryView: React.FC = () => {
   const { state, openDrawer } = useApp();
@@ -12,6 +13,7 @@ export const WaysOfWorkingHistoryView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
             <h1 className="page-title">Ways of Working History</h1>
             <p className="page-desc">
               Select a level&apos;s <strong>Default Ways of Working</strong> or a specific team to inspect its chronological named version history and Before vs. After impact.
@@ -37,6 +39,7 @@ export const WaysOfWorkingHistoryView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Ways of Working History — {unit.name} <LevelTag level={level} />{' '}
             {isDefault && <span className="badge badge-approved">Standard Default</span>}

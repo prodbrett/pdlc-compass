@@ -181,7 +181,7 @@ export const RaciGrid: React.FC<{
   editable: boolean;
 }> = ({ level, unit, editable }) => {
   const { state, openDrawer } = useApp();
-  const roles = getEffectiveRolesForUnit(level, unit);
+  const roles = getEffectiveRolesForUnit(state, level, unit);
   const hc = !unit.isDefault ? getLatestHealthcheck(state, level, unit.id) : null;
   const smap = hc ? computeStageRagMap(level, hc.ratings) : null;
 

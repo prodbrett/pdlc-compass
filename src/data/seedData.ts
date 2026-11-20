@@ -1,5 +1,6 @@
 import type { AppState, OrgLevel, QuarterlyKpiRecord, RagScore, StageId } from '@/types/pdlc';
 import {
+  BLUEPRINT_ROLES,
   DEFAULT_STAGE_GOALS,
   QUARTERS,
   RESULTS_QUARTERS,
@@ -173,6 +174,12 @@ export function createInitialState(): AppState {
     deliveryReviewFilter: 'all',
     somViewMode: 'roster',
     somQueueFilter: 'action_needed',
+    blueprintRoles: {
+      portfolio: BLUEPRINT_ROLES.portfolio.map((r) => ({ ...r })),
+      lab: BLUEPRINT_ROLES.lab.map((r) => ({ ...r })),
+      domain: BLUEPRINT_ROLES.domain.map((r) => ({ ...r })),
+      squad: BLUEPRINT_ROLES.squad.map((r) => ({ ...r })),
+    },
     onboardingRoleId: null,
     onboardingOnlyActiveStages: false,
     pendingLessonBanner: null,

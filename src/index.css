@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --bg: #ffffff;
   --bg-canvas: #f7f8f9;
   --surface: #ffffff;
@@ -10,12 +11,23 @@
   --sidebar-active: #e9f2ff;
   --border: #dcdfe4;
   --border-strong: #8590a2;
+  --focus-ring: #388bff;
   --text: #172b4d;
   --text-muted: #44546f;
   --text-soft: #626f86;
+  --select-bg: #ffffff;
+  --select-text: #172b4d;
+  --select-hover-bg: #f7f8f9;
+  --select-option-bg: #ffffff;
+  --select-option-text: #172b4d;
+  --select-disabled-text: #8590a2;
   --primary: #0c66e4;
+  --primary-hover: #0055cc;
   --primary-soft: #e9f2ff;
   --primary-text-soft: #0055cc;
+  --primary-btn-text: #ffffff;
+  --toast-bg: #172b4d;
+  --toast-text: #ffffff;
   --violet: #5e4db2;
   --violet-bold: #6e5dc6;
   --violet-soft: #f3f0ff;
@@ -24,16 +36,39 @@
   --green: #1f845a;
   --green-bg: #dcfff1;
   --green-text: #216e4e;
-  --amber: #e2b203;
+  --green-border: #7ee2b8;
+  --amber: #cf9f02;
   --amber-bg: #fff7d6;
   --amber-text: #7f5f01;
+  --amber-border: #f5cd47;
   --red: #c9372c;
   --red-bg: #ffeceb;
   --red-text: #ae2e24;
+  --red-border: #fd9891;
   --row-pf-bg: #f7f8f9;
   --row-lab-bg: #ffffff;
-  --row-dom-bg: #fafbfc;
+  --row-dom-bg: #f7f8f9;
   --row-sq-bg: #ffffff;
+  /* 3-Pillar Metric Identity Tokens — Official Atlassian Design System (ADS) Accents
+     WoW: ADS Purple (P) · Delivery: ADS Teal (T) · Goals: ADS Magenta (M) */
+  --pillar-wow: #6e5dc6;              /* ADS Purple 700 */
+  --pillar-wow-pill-bg: #5e4db2;      /* ADS Purple 800 (6.9:1 white text) */
+  --pillar-wow-pill-text: #ffffff;
+  --pillar-wow-bg: #dfd8fd;           /* ADS Purple 200 */
+  --pillar-wow-border: #8270db;       /* ADS Purple 600 */
+  --pillar-wow-text: #352c63;         /* ADS Purple 1000 (9.3:1 on P200) */
+  --pillar-delivery: #227d9b;         /* ADS Teal 700 */
+  --pillar-delivery-pill-bg: #206a83; /* ADS Teal 800 (6.0:1 white text) */
+  --pillar-delivery-pill-text: #ffffff;
+  --pillar-delivery-bg: #c6edfb;      /* ADS Teal 200 */
+  --pillar-delivery-border: #2898bd;  /* ADS Teal 600 */
+  --pillar-delivery-text: #164555;    /* ADS Teal 1000 (8.7:1 on T200) */
+  --pillar-goals: #ae4787;            /* ADS Magenta 700 */
+  --pillar-goals-pill-bg: #ae4787;    /* ADS Magenta 700 (5.5:1 white text) */
+  --pillar-goals-pill-text: #ffffff;
+  --pillar-goals-bg: #fdd0ec;         /* ADS Magenta 200 */
+  --pillar-goals-border: #cd519d;     /* ADS Magenta 600 */
+  --pillar-goals-text: #50253f;       /* ADS Magenta 1000 (9.8:1 on M200) */
   --radius: 3px;
   --radius-card: 6px;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -50,30 +85,63 @@
   --sidebar-active: #1c2b41;
   --border: #38414a;
   --border-strong: #596773;
-  --text: #b6c2cf;
-  --text-muted: #9fadbc;
-  --text-soft: #8c9bab;
+  --focus-ring: #85b8ff;
+  --text: #dee4ea;
+  --text-muted: #b6c2cf;
+  --text-soft: #9fadbc;
+  --select-bg: #22272b;
+  --select-text: #dee4ea;
+  --select-hover-bg: #2c333a;
+  --select-option-bg: #22272b;
+  --select-option-text: #dee4ea;
+  --select-disabled-text: #738496;
   --primary: #579dff;
+  --primary-hover: #85b8ff;
   --primary-soft: #1c2b41;
   --primary-text-soft: #85b8ff;
+  --primary-btn-text: #1d2125;
+  --toast-bg: #dee4ea;
+  --toast-text: #1d2125;
   --violet: #b8acf6;
   --violet-bold: #9f8fef;
-  --violet-soft: #2b273f;
+  --violet-soft: #352c63;
   --cyan: #6cc3e0;
-  --cyan-soft: #1d303a;
+  --cyan-soft: #164555;
   --green: #4bce97;
   --green-bg: #1c3329;
   --green-text: #7ee2b8;
+  --green-border: #216e4e;
   --amber: #f5cd47;
   --amber-bg: #332e1b;
   --amber-text: #f5cd47;
+  --amber-border: #7f5f01;
   --red: #f87168;
   --red-bg: #42221f;
   --red-text: #fd9891;
+  --red-border: #ae2e24;
   --row-pf-bg: #22272b;
   --row-lab-bg: #1d2125;
-  --row-dom-bg: #20252a;
+  --row-dom-bg: #22272b;
   --row-sq-bg: #1d2125;
+  /* 3-Pillar Metric Identity Tokens — Official ADS Dark Mode Accents */
+  --pillar-wow: #9f8fef;              /* ADS Purple 400 */
+  --pillar-wow-pill-bg: #6e5dc6;      /* ADS Purple 700 (5.4:1 white text) */
+  --pillar-wow-pill-text: #ffffff;
+  --pillar-wow-bg: #352c63;           /* ADS Purple 1000 */
+  --pillar-wow-border: #b8acf6;       /* ADS Purple 300 */
+  --pillar-wow-text: #dfd8fd;         /* ADS Purple 200 (9.3:1 on P1000) */
+  --pillar-delivery: #6cc3e0;         /* ADS Teal 400 */
+  --pillar-delivery-pill-bg: #206a83; /* ADS Teal 800 (6.0:1 white text) */
+  --pillar-delivery-pill-text: #ffffff;
+  --pillar-delivery-bg: #164555;      /* ADS Teal 1000 */
+  --pillar-delivery-border: #6cc3e0;  /* ADS Teal 400 */
+  --pillar-delivery-text: #c6edfb;    /* ADS Teal 200 (8.7:1 on T1000) */
+  --pillar-goals: #e774bb;            /* ADS Magenta 400 */
+  --pillar-goals-pill-bg: #ae4787;    /* ADS Magenta 700 (5.5:1 white text) */
+  --pillar-goals-pill-text: #ffffff;
+  --pillar-goals-bg: #50253f;         /* ADS Magenta 1000 */
+  --pillar-goals-border: #f797d2;     /* ADS Magenta 300 */
+  --pillar-goals-text: #fdd0ec;       /* ADS Magenta 200 (9.8:1 on M1000) */
 }
 
 * { box-sizing: border-box; }
@@ -121,7 +189,7 @@ html, body {
 }
 
 .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-.brand-icon { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #0052cc, #2684ff); display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 13px; flex-shrink: 0; }
+.brand-icon { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #0c66e4, #1d7afc); display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 13px; flex-shrink: 0; }
 .sidebar-toggle { margin-left: auto; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: var(--radius); width: 26px; height: 26px; display: grid; place-items: center; cursor: pointer; }
 .nav-section { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-soft); padding: 12px 10px 4px; }
 .nav-btn {
@@ -164,7 +232,17 @@ html, body {
   margin-bottom: 18px;
 }
 .scope-node { display: inline-flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
-.scope-node select { border: none; background: transparent; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
+.scope-node select {
+  border: none;
+  background-color: transparent;
+  color: var(--select-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.scope-node select:hover { background-color: transparent; }
+.scope-node select:focus { box-shadow: none; background-color: transparent; outline: none; }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px 18px; }
 .card-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
@@ -173,12 +251,77 @@ html, body {
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
 .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; }
+.kpi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
 .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-soft); }
 .kpi-value { font-size: 22px; font-weight: 700; margin: 6px 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .kpi-meta { font-size: 11.5px; color: var(--text-muted); }
 
+/* 3-Pillar Visual Metric System — Official ADS Purple (WoW) · Teal (Delivery) · Magenta (Goals) */
+.metric-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em;
+  padding: 2px 8px; border-radius: 999px; border: 1.5px solid transparent;
+  white-space: nowrap; line-height: 1.35; vertical-align: middle;
+  box-shadow: 0 1px 2px rgba(9, 30, 66, 0.12);
+}
+.metric-pill-wow { background: var(--pillar-wow-pill-bg); color: var(--pillar-wow-pill-text); border-color: var(--pillar-wow); }
+.metric-pill-delivery { background: var(--pillar-delivery-pill-bg); color: var(--pillar-delivery-pill-text); border-color: var(--pillar-delivery); }
+.metric-pill-goals { background: var(--pillar-goals-pill-bg); color: var(--pillar-goals-pill-text); border-color: var(--pillar-goals); }
+
+.kpi-card.metric-wow { border-top: 4px solid var(--pillar-wow); }
+.kpi-card.metric-delivery { border-top: 4px solid var(--pillar-delivery); }
+.kpi-card.metric-goals { border-top: 4px solid var(--pillar-goals); }
+
+.card.metric-section-wow { border-left: 5px solid var(--pillar-wow); }
+.card.metric-section-delivery { border-left: 5px solid var(--pillar-delivery); }
+.card.metric-section-goals { border-left: 5px solid var(--pillar-goals); }
+
+.metric-legend-bar {
+  display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 14px;
+  background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius-card);
+  font-size: 11.5px; color: var(--text-muted);
+}
+.metric-legend-bar .ml-title {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-soft);
+}
+.metric-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+.data-table th.th-group-wow {
+  background: var(--pillar-wow-bg); color: var(--pillar-wow-text);
+  border-top: 3px solid var(--pillar-wow); border-bottom: 2px solid var(--pillar-wow-border);
+  text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+}
+.data-table th.th-group-delivery {
+  background: var(--pillar-delivery-bg); color: var(--pillar-delivery-text);
+  border-top: 3px solid var(--pillar-delivery); border-bottom: 2px solid var(--pillar-delivery-border);
+  text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+}
+.data-table th.th-group-goals {
+  background: var(--pillar-goals-bg); color: var(--pillar-goals-text);
+  border-top: 3px solid var(--pillar-goals); border-bottom: 2px solid var(--pillar-goals-border);
+  text-align: center; font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em;
+}
+.data-table th.th-sub-wow { border-bottom: 2px solid var(--pillar-wow-border); }
+.data-table th.th-sub-delivery { border-bottom: 2px solid var(--pillar-delivery-border); }
+.data-table th.th-sub-goals { border-bottom: 2px solid var(--pillar-goals-border); }
+
+.pillar-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.pillar-dot-wow { background: var(--pillar-wow); box-shadow: 0 0 0 2px var(--pillar-wow-bg); }
+.pillar-dot-delivery { background: var(--pillar-delivery); box-shadow: 0 0 0 2px var(--pillar-delivery-bg); }
+.pillar-dot-goals { background: var(--pillar-goals); box-shadow: 0 0 0 2px var(--pillar-goals-bg); }
+.sidebar-metric-key {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 8px 9px; margin-bottom: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  font-size: 11px; color: var(--text-muted);
+}
+.sidebar-metric-key-row { display: flex; align-items: center; gap: 7px; }
+.sidebar-metric-key-row strong { color: var(--text); font-weight: 700; }
+
 .btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; border-radius: var(--radius); padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--surface-subtle); color: var(--text); }
-.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary { background: var(--primary); color: var(--primary-btn-text); }
+.btn-primary:hover { background: var(--primary-hover); }
 .btn-secondary { background: var(--surface); border-color: var(--border); color: var(--text); }
 .btn-ghost { background: transparent; color: var(--text-muted); }
 .btn-danger { background: var(--red-bg); color: var(--red-text); border-color: var(--red); }
@@ -239,11 +382,46 @@ html, body {
 input[type="text"], input[type="url"], input[type="number"], input[type="date"], select, textarea {
   font-family: inherit;
   font-size: 13px;
-  color: var(--text);
-  background: var(--surface);
+  color: var(--select-text);
+  background-color: var(--select-bg);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: 6px 8px;
+  outline: none;
+  color-scheme: inherit;
+  transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+select {
+  cursor: pointer;
+}
+select:hover, input[type="text"]:hover, input[type="url"]:hover, input[type="number"]:hover, input[type="date"]:hover, textarea:hover {
+  background-color: var(--select-hover-bg);
+}
+select:focus, input[type="text"]:focus, input[type="url"]:focus, input[type="number"]:focus, input[type="date"]:focus, textarea:focus {
+  background-color: var(--select-bg);
+  border-color: var(--focus-ring);
+  box-shadow: inset 0 0 0 1px var(--focus-ring);
+}
+select:disabled, input:disabled, textarea:disabled {
+  opacity: 0.55;
+  color: var(--select-disabled-text);
+  cursor: not-allowed;
+}
+select option {
+  background-color: var(--select-option-bg);
+  color: var(--select-option-text);
+}
+select optgroup {
+  background-color: var(--bg-canvas);
+  color: var(--text-muted);
+  font-weight: 700;
+}
+select option:checked {
+  background-color: var(--primary-soft);
+  color: var(--primary-text-soft);
+}
+select option:disabled {
+  color: var(--select-disabled-text);
 }
 
 .rag-group { display: inline-flex; gap: 4px; }
@@ -268,10 +446,17 @@ input[type="text"], input[type="url"], input[type="number"], input[type="date"],
 .qj-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; border: none; background: transparent; color: var(--text); text-align: left; width: 100%; font-size: 13px; }
 .qj-item:hover, .qj-item.active { background: var(--primary-soft); color: var(--primary-text-soft); }
 
-.toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; background: #172b4d; color: #fff; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; border-left: 4px solid var(--primary); }
+.toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; background: var(--toast-bg); color: var(--toast-text); padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; border-left: 4px solid var(--primary); }
 .sop-box { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
 .sop-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-soft); }
 .doc-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-text-soft); text-decoration: none; }
 .theme-switcher { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
 .theme-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: var(--radius); padding: 4px 5px; font-size: 11px; font-weight: 600; cursor: pointer; }
 .theme-btn.active { background: var(--primary-soft); color: var(--primary-text-soft); border-color: var(--primary); }
+
+.chart-wrap { position: relative; width: 100%; overflow-x: auto; }
+.data-table th.qbr-col-current { text-align: center; background: var(--primary-soft); color: var(--primary-text-soft); }
+.data-table td.qbr-col-current { text-align: center; background: var(--primary-soft); }
+.data-table th.qbr-col-proj { text-align: center; background: var(--violet-soft); color: var(--violet); }
+.data-table td.qbr-col-proj { text-align: center; background: var(--violet-soft); }
+.data-table th.qbr-col-hist, .data-table td.qbr-col-hist { text-align: center; }

@@ -129,8 +129,12 @@ export function resolveSingleTeamSelection(
   return unit ? { level: selection.level, unit, isDefault: false } : null;
 }
 
-export function getEffectiveRolesForUnit(level: OrgLevel, unit: BaseOrgUnit): BlueprintRole[] {
-  const base = [...BLUEPRINT_ROLES[level]];
+export function getBlueprintRoles(state: AppState, level: OrgLevel): BlueprintRole[] {
+  return state.blueprintRoles?.[level] || BLUEPRINT_ROLES[level];
+}
+
+export function getEffectiveRolesForUnit(state: AppState, level: OrgLevel, unit: BaseOrgUnit): BlueprintRole[] {
+  const base = [...getBlueprintRoles(state, level)];
   if (!unit.isDefault) {
     (unit.nonBlueprintRoles || [])
       .filter((d) => d.status === 'approved_coo')

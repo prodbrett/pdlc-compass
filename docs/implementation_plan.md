@@ -2,71 +2,133 @@
 
 ## Goal Description
 
-Build **PDLC Compass**, a client-side web application (**React + Vite + TypeScript + Tailwind CSS**, browser `localStorage`, and **JSON import/export**) for Product Development teams, leaders, and Agile coaches to define, audit, measure, and continuously improve delivery across the **7 PDLC stages**:
+Build **PDLC Compass**, a client-side web application (**React + Vite + TypeScript + Tailwind CSS**, browser `localStorage`, **JSON import/export**, and **Jira CSV import**) for Product Development teams, leaders, and Agile coaches to define, audit, measure, and continuously improve delivery across the **7 PDLC stages**:
 
 `INTAKE` → `BACKLOG` → `IDEATE` → `READY` → `IN PROGRESS` → `DONE` → `RELEASED`
 
-The application organizes delivery around **two complementary hierarchies**—a **Team & Ways of Working hierarchy** (`Portfolios › Journey Labs › Domains › Squads`) and a **Delivery ownership hierarchy** (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)—structured cleanly across **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern** workspaces:
+The application organizes delivery around **two complementary hierarchies**—a **Team & Ways of Working hierarchy** (`Portfolios › Journey Labs › Domains › Squads`) and a **Delivery ownership hierarchy** (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)—structured cleanly across **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern** workspaces, with a unified **3-Pillar Metric Visual System** (`🧭 WoW Metric` · `📦 Delivery Metric` · `🎯 Goals Metric`) so leaders never confuse process health, delivery flow, and goal attainment.
 
-0. **Standard Operating Model (SOM), Multi-Level Teams, Jira Mapping & Quarterly OKRs (`Portfolios › Journey Labs › Domains › Squads`)**
+> [!NOTE]
+> **Terminology Standard**
+> - All user-facing references to OKRs and Results use **Goals** (e.g., *Quarterly Goals & Alignment*, *Goals Healthcheck*, *Primary Goal / Secondary Goals*, *Goal Alignment Cascade*).
+> - All user-facing delivery completion states use **Delivered / Undelivered** (e.g., *Delivered On Time*, *Delivered Late*, *Due · Undelivered*, *Delivered Items*), while preserving Jira's underlying **`Resolution Date`** field name for clarity and CSV mapping accuracy.
+
+---
+
+### Core Capabilities
+
+0. **Standard Operating Model (SOM), Multi-Level Teams, Jira Mapping & Quarterly Goals (`Portfolios › Journey Labs › Domains › Squads`)**
    - **Contextual `Selected Scope` Bar (Placed Under Page Title & Description)**: Uses `Portfolio › Journey Lab › Domain › Squad` on Team & Ways of Working screens and `Portfolio › Portfolio Epic › Business Epic › Capability › Feature` on Delivery screens (each offering `All` options + `Display All`).
-   - **Clean Level Labels with Contextual Hover Tooltips (No Inline Jira Chip Clutter)**: Every `Portfolio`, `Journey Lab`, `Domain`, and `Squad` badge displays a rich hover tooltip revealing its **Jira Issue Type** (`Portfolio Epic`, `Business Epic`, `Capability`, `Feature`), **guiding focus**, **OKR role**, and **Standard Operating Model blueprint & PMO→COO governance context**.
-   - **Standard Operating Model — Role Blueprints & Deviation Governance (`PMO → COO`)**:
-     - Each of the 4 levels has a **Standard Blueprint of roles** (with **Agile PMO Lead** explicitly part of the Portfolio-level team).
-     - Teams capture **who fills each blueprint role** (with Filled/Vacant visibility).
-     - Teams can add **Non-Blueprint Roles** as deviations from the Standard Operating Model; deviations automatically route to the parent **Portfolio PMO** for review and **escalation to the COO** for final approval (`Pending PMO Review` → `Escalated to COO` → `Approved (COO)` / `Rejected`).
-   - **Configurable High-Level Stage Goals**: Every `(Level × Stage)` pair (`4 Levels × 7 Stages = 28 goals`) has an editable high-level stage goal description surfaced on the RACI Grid, Onboarding Guide, and Healthchecks.
-   - Dedicated **Org Hierarchy & Teams Configurator** driven directly by the global `Selected Scope` bar (`Display All` shows the full 4-column org; selecting a parent scopes child columns strictly to that parent).
-   - **Quarterly OKRs & Alignment Manager (Set Against Every Org Level + Parent OKR Mapping)**:
-     - Quarter selector dynamically supports the **current quarter and up to 5 quarters in advance** (6 planning quarters total, e.g., `Q4 2026 (Current)` through `Q1 2028 (+5Q)`) and lives contextually inside the Quarterly OKRs screen (not cluttering unrelated screens like Rollup).
-     - Portfolios & Journey Labs always include required **TTM** and **TTE** OKRs, and **every level** (`Portfolio`, `Journey Lab`, `Domain`, `Squad`) defines its own quarterly OKRs—each with a **Quarterly Goal (aspirational target)**, **Minimum Expected Value**, direction, unit, and actual value.
-     - Child-level OKRs can be **mapped back to Parent Level OKRs** (both when creating an OKR and inline in the table), with parent OKRs displaying live **aligned child OKR counts** for top-down/bottom-up strategic traceability.
-     - Deliverables owned by a team in the org structure select their Primary & Secondary OKRs **strictly from the OKRs defined on that owning team**.
-     - Active quarterly TTM/TTE thresholds drive 3-tier attainment badges (*Goal Met / Exceeded* / *Minimum Met* / *Below Minimum*) and Trend Chart reference lines across the application, with executive and Results Healthcheck summaries reporting exact counts across those three buckets.
-   - **Hierarchical Rollup Dashboard (Collapsed by Default)**: Starts collapsed at the top **Portfolio** level (never auto-expanded to Squads) so users expand down level-by-level on demand (`▶` per row, plus `Expand All` / `Collapse All`).
+   - **Clean Level Labels with Contextual Hover Tooltips (No Inline Jira Chip Clutter)**: Every `Portfolio`, `Journey Lab`, `Domain`, and `Squad` badge displays a rich hover tooltip revealing its **Jira Issue Type** (`Portfolio Epic`, `Business Epic`, `Capability`, `Feature`), **guiding focus**, **Goal role**, and **Standard Operating Model blueprint & PMO→COO governance context**.
+   - **Standard Operating Model — Configurable Role Blueprints & Deviation Governance (`PMO → COO`)**:
+     - Each of the 4 levels (`Portfolio`, `Journey Lab`, `Domain`, `Squad`) has a **configurable Default Role Blueprint** persisted in `state.blueprintRoles` (with **Agile PMO Lead** explicitly part of the Portfolio-level blueprint).
+     - Governors manage default roles per level directly in **Role Blueprint & Roster › `📐 Default Blueprints`** (add new blueprint roles, edit role names/short labels inline, remove non-PMO roles with a 1-role minimum guard, or reset a level back to factory defaults)—propagating immediately to every team's **Team Roster**, **Ways of Working RACI Grid**, **Playbooks**, and **QBR Section 03 Blueprint Fill Rate**.
+     - Teams capture **who fills each blueprint role** (with Filled/Vacant visibility) in **`🏛️ Team Roster`**.
+     - Teams can add **Non-Blueprint Roles** as deviations from the Standard Operating Model; deviations automatically route to the parent **Portfolio PMO** for review and **escalation to the COO** for final approval (`Pending PMO Review` → `Escalated to COO` → `Approved (COO)` / `Rejected`) in **`⚖️ Deviation Queue`**.
+   - **Configurable High-Level Stage Goals**: Every `(Level × Stage)` pair (`4 Levels × 7 Stages = 28 goals`) has an editable high-level stage goal description surfaced on the RACI Grid, Onboarding Playbooks, and Healthchecks.
+   - **Dedicated Organization Structure Configurator (Full CRUD + Cascading Delete)**:
+     - Driven directly by the global `Selected Scope` bar (`Display All` shows the full 4-column org; selecting a parent scopes child columns strictly to that parent).
+     - Supports creating, editing, re-parenting, and **deleting teams (`deleteOrgUnit`)** at any level with a confirmation warning and cascading cleanup of descendant teams, owned deliverables, healthchecks, quarterly goals, role rosters, and blueprint deviations—while guarding against deleting the last remaining Portfolio.
+   - **Quarterly Goals & Alignment Manager (Set Against Every Org Level + Parent Goal Mapping)**:
+     - Quarter selector dynamically supports the **current quarter and up to 5 quarters in advance** (6 planning quarters total, e.g., `Q4 2026 (Current)` through `Q1 2028 (+5Q)`) and lives contextually inside the Quarterly Goals screen.
+     - Portfolios & Journey Labs always include required built-in **TTM** and **TTE** Goals (protected from accidental deletion), and **every level** (`Portfolio`, `Journey Lab`, `Domain`, `Squad`) defines its own quarterly Goals—each with a **Quarterly Goal (aspirational target)**, **Minimum Expected Value**, direction, unit, optional methodology doc URL, and actual value.
+     - Non-built-in Goals can be **deleted (`deleteKpiItem`)** with automatic cleanup of dangling child `parentKpiRef` links and deliverable `primaryKpiId` / `secondaryKpiIds` references.
+     - Child-level Goals can be **mapped back to Parent Level Goals** (both when creating a Goal and inline in the table), with parent Goals displaying live **aligned child Goal counts** and an **Orphan Goals** filter for vertical strategic traceability.
+     - Deliverables owned by a team in the org structure select their Primary & Secondary Goals **strictly from the Goals defined on that owning team**.
+     - Active quarterly TTM/TTE thresholds drive 3-tier attainment badges (*Goal Met / Exceeded* / *Minimum Met* / *Below Minimum*) and Trend Chart reference lines across the application, with QBR and Goals Healthcheck summaries reporting exact counts across those three buckets.
+   - **Hierarchical Delivery Rollup Dashboard (Collapsed by Default)**: Starts collapsed at the top **Portfolio** level (never auto-expanded to Squads) so users expand down level-by-level on demand (`▶` per row, plus `Expand All` / `Collapse All`).
 
 1. **Ways of Working (Document, Onboard & Audit)**
    - **Decluttered RACI Role × Stage Grid** (`7 Stages` × `Team Roles`):
      - Each stage column header surfaces the active **Named Procedure / Approach** (`Standard` or `Self-Defined`), its **External Documentation Link**, and its linked in-app **SOP Document**.
      - Each `Role × Stage` square displays a crisp **RACI badge (`A`, `R`, `C`, `I`, or `—`)** plus a short 1-line responsibility note.
      - **Single-Accountable Enforcement**: Strictly enforces **exactly one Accountable (`A`) role per `(Stage, Procedure)`** (assigning `A` to a new role automatically demotes the previous `A` to `R` and blocks saving if `A` count ≠ 1).
-   - **Named Approach Versioning (Never Numbered)**: Every time an approach is updated, a new **named version** (e.g., `"Discovery Trio Rollout"`, `"Thin-Slicing Reset"`) is recorded with effective date, author, and change summary—providing a full **Audit Log** and feeding key-date markers directly onto the longitudinal trend chart.
-   - **Team Onboarding View**: Role-filtered walkthrough for new team members showing their exact responsibilities, active approaches, and linked SOP checklists across all 7 stages (exportable as Markdown).
+   - **Named Approach Versioning (Never Numbered)**: Every time an approach is updated, a new **named version** (e.g., `"Discovery Trio Rollout"`, `"Thin-Slicing Reset"`) is recorded with effective date, author, and change summary—providing a full **Ways of Working History** and feeding key-date markers directly onto the longitudinal trend chart.
+   - **Role-Filtered Playbooks View**: Walkthrough for new team members showing their exact responsibilities, active approaches, and linked SOP checklists across all 7 stages (exportable as Markdown).
    - **Stage Success Metrics & Quality Measures Registry**: Define standard success metrics per stage—including built-in **Time to Elaborate (TTE)** (`IDEATE`) and **Time to Market (TTM)** (`IDEATE + READY + IN PROGRESS`)—and weighted **Quality Measures** with High vs. Low quality criteria.
 
 2. **Quality Healthchecks, Flow Trends & Community of Practice (RAG Scoring & Benchmarking)**
    - **Level-Specific Standard + Custom RAG Healthchecks**:
-     - Each `(Level × Stage)` includes **3–4 Standard Healthcheck Checks** tailored to Portfolio, Journey Lab, Domain, or Squad teams. **Only Standard Checks** are included in the RAG % Trend Charts, Rollup Matrix, and Cross-Team Comparisons so metrics remain comparable.
+     - Each `(Level × Stage)` includes **3–4 Standard Healthcheck Checks** tailored to Portfolio, Journey Lab, Domain, or Squad teams. **Only Standard Checks** are included in the RAG % Trend Charts, Delivery Rollup, QBR Section 03, and Community of Practice comparisons so metrics remain comparable.
      - Teams at any level can also add **unique Custom Self-Improvement Checks** to any stage (clearly badged as *Custom · Self-Improvement Only — Excluded from Charts*) so teams can track internal improvement habits safely without skewing org charts.
-   - **Downstream Success Impact Model**: Translates each stage's RAG quality score into predicted success likelihood for proceeding stages (demonstrating how higher upstream quality increases downstream success, complete with an interactive **What-If Simulator**).
+   - **Direct RAG Distribution Model (No Weighted Scoring)**: Calculates Green, Amber, and Red counts directly from standard check ratings with largest-remainder percentage rounding (`greenPct + amberPct + redPct = 100%`).
    - **Longitudinal Improvement Trend Chart (Flagship Visualization)**:
-     - Plots the **percentage of Green vs. Amber vs. Red (100% stacked RAG distribution)** across recorded healthchecks over time to visualize upward improvement.
-     - **Overlays `TTM` and `TTE` scores** on a synchronized secondary Y-axis.
-     - **Overlays Key Date Markers** for every **Named Approach Version** change so teams can correlate approach updates directly with RAG and TTE/TTM improvements.
-   - **Compare & Contrast (Peer Learning Workbench)**: Compare multiple teams side-by-side by stage RAG health, TTE/TTM, and active approaches—automatically surfacing:
+     - Plots the **percentage of Green vs. Amber vs. Red (100% stacked RAG distribution)** with a green top stroke across recorded healthchecks over time so upward improvement is unmistakable.
+     - **Overlays `TTM` (Blue) and `TTE` (Teal) actual lines** plus color-matched dashed **Goal** and **Min Expected** reference lines and value labels on a synchronized secondary right Y-axis (Days).
+     - **Overlays Staggered Clickable Key Date Markers** for every **Named WoW Version** change (purple pills with vertical dashed lines) and every **Delivered Item** (green on-time / red late pills by Jira `Resolution Date` vs. `Due Date`, with vertical stems and bottom dots linking directly to that item's Delivery Review).
+     - Includes a **4-column Chart Key** directly inside the chart card and consistent ADS RAG `%` lozenges along the X-axis.
+   - **Community of Practice (Peer Benchmarking)**: Compare multiple teams side-by-side by stage RAG health, TTE/TTM, and active approaches—automatically surfacing:
      - **Approved Approaches to Try**: Where a peer team scores **Green** using an **Approved** approach you haven't adopted yet.
      - **Apply Existing Approach More Successfully**: Where another team uses the **same** approach/SOP as you but achieves **Green** while you are **Amber/Red**, identifying peers to learn from.
 
-3. **Delivery Reviews & Delivery Healthcheck — Delivery Ownership Hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)**
+3. **Delivery Reviews, Delivery Healthcheck & Jira CSV Import (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`)**
    - Strictly separates **Delivery** views (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) from **Team & Ways of Working** views (`Portfolio › Journey Lab › Domain › Squad`):
      - Root rows are **Portfolios** (collapsed by default), expanding into owned **Portfolio Epics** (1-N), which expand into owned **Business Epics** (1-N), which expand into owned **Capabilities** (1-N), which expand into owned **Features** (1-N).
      - Uses a dedicated **Delivery Scope** bar (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature` + `Display All`) positioned directly underneath the page Title & Description on Delivery screens.
-   - Captures **Deliverable Stage Status** (`INTAKE` → `RELEASED`), **Target Start**, **Target End**, **Due Date**, and **Resolution Date** (with live schedule variance lozenges: *Resolved On Time* / *Past Target* / *Resolved Late* / *In Flight*), plus **Owning Team** (from the org structure) and **1 Primary OKR + multiple Secondary OKRs** restricted strictly to the OKRs owned by that deliverable's owning team.
-   - **Stage-Gated Delivery Healthcheck Runner**: Accounts for in-flight deliverables that are not yet completed—setting the deliverable's **Current Stage Status** makes only checks and duration fields **up to and including that status editable**, while all remaining future stages remain **visible in read-only locked preview** (`🔒 Upcoming · Locked`) so teams can see upcoming criteria without prematurely scoring them. Also captures **Outcome Rating**, **Measured Delivery Outcome**, **Lessons Learnt**, and **Recommended Approach Update**.
+   - **Full Work Item CRUD & Dedicated Admin Page (`Configure & Govern › Deliverables & Jira Import`)**:
+     - Creating (`+ New Deliverable`), Editing (`✎`), Deleting (`🗑️` / `deleteWorkItem`), and bulk-importing Jira CSVs live in the dedicated **`Configure & Govern › Deliverables & Jira Import`** (`config_deliverables`) administration screen—keeping **`Review & Insights › Delivery Reviews`** strictly read-first and uncluttered.
+     - Deleting a parent deliverable promotes its direct children to top-level (`parentWorkItemId = null`) rather than silently cascading deletion.
+   - **Jira CSV Import with Interactive Column Mapping (`src/domain/jiraCsvImport.ts`)**:
+     - RFC-4180 compliant CSV parser handling quoted multiline cells, escaped quotes, and UTF-8 BOMs.
+     - Slide-over **Import Jira CSV** drawer supporting file upload, paste, or **1-click Sample Jira CSV**, auto-mapping standard Jira column headers (`Issue Key`, `Summary`, `Issue Type`, `Status`, `Owning Team`, `Parent Key`, `Target Start`, `Target End`, `Due Date`, `Resolution Date` / `Resolved`, plus optional `IDEATE`/`READY`/`IN PROGRESS` durations).
+     - Live parsed preview table with row-level validation warnings, **Upsert by Reference Key** vs. **Append New** import modes, and automatic 2-pass **1-N Parent Key hierarchy linking** (`Portfolio Epic › Business Epic › Capability › Feature`).
+   - Captures **Deliverable Stage Status** (`INTAKE` → `RELEASED`), **Target Start**, **Target End**, **Due Date**, and Jira **`Resolution Date`** (with live schedule variance lozenges: *Delivered On Time* / *Past Target* / *Delivered Late* / *In Flight*), plus **Owning Team** (from the org structure) and **1 Primary Goal + multiple Secondary Goals** restricted strictly to the Goals owned by that deliverable's owning team.
+   - **Stage-Gated Delivery Healthcheck Runner**: Accounts for in-flight deliverables that are not yet completed—setting the deliverable's **Current Stage Status** makes only checks and duration fields **up to and including that status editable**, while all remaining future stages remain **visible in read-only locked preview** (`🔒 Upcoming · Locked`). Also captures **Outcome Rating**, **Measured Delivery Outcome**, **Lessons Learnt**, and **Recommended Approach Update**.
+
+4. **Executive Quarterly Business Review (QBR) & Full-Screen Presentation (`src/views/QbrView.tsx`, `src/domain/qbrEngine.ts`)**
+   - **Section 01 — Quarterly Goals Attainment (6-Quarter Trajectory)**:
+     - Stacked bar chart (`QbrOkrChart.tsx`) showing 3 historical quarters, the shaded **Current Quarter**, and a **2-Quarter Projection** (`pad.top = 56`, `H = 315`), with dedicated non-overlapping `CURRENT` and `2-QUARTER PROJECTION` top header pills placed clearly above `N Goals` totals, paired with matching `.qbr-col-current` and `.qbr-col-proj` scorecard columns.
+   - **Section 02 — Business Epics Delivery**:
+     - Side-by-side / sequential executive breakdown of (1) **Delivered in Quarter** (`Resolution Date` in quarter) and (2) **Due in Quarter — Undelivered** (`Due Date` in quarter with no `Resolution Date`), both grouped cleanly by `Portfolio › Portfolio Epic`.
+   - **Section 03 — Ways of Working Health**:
+     - Aggregated strictly from **Journey Lab-level Ways of Working Healthchecks** per Portfolio (direct Green / Amber / Red standard check counts & percentages + 7-stage breakdown).
+   - **Executive Visual Tidy-Up**:
+     - Removes clutter from both the QBR screen and all 6 presentation slides: no Methodology Docs links, no Goal short codes, and no Jira reference IDs (`PF-12`, `PUR-44`, etc.) on the QBR screen or slides.
+   - **True Full-Screen 6-Slide Presentation**:
+     - **Present Full-Screen** generates a self-contained 6-slide 16:9 HTML presentation deck via `buildQbrPresentationHtml` and launches it in a dedicated full-screen browser tab via Blob URL (`window.open(..., '_blank')`), with an automatic `100vw × 100vh` full-viewport modal fallback if pop-ups are blocked. Supports keyboard navigation (`←`/`→`/`Space`), native Fullscreen (`F`), Light/Dark toggle, and Print/PDF export.
 
 ---
 
-## User Review Required
+## 3-Pillar Metric Visual System & Official Atlassian Design System (ADS) Color Alignment
 
 > [!NOTE]
-> **Environment Verified**
-> `node v22.23.5` and `npm 12.2.3` are verified working in the workspace.
+> **100% Atlassian Design System (ADS) Compliant**: All UI colors across Light and Dark themes—including surfaces, borders, text, buttons, toasts, RAG lozenges, charts, and the 3-Pillar Metric Visual System—use verbatim official ADS color tokens with WCAG AA/AAA contrast ratios.
 
-> [!IMPORTANT]
-> **Key Design Decisions to Confirm**
-> 1. **Named Approach Versioning UX**: Whenever a user updates a team's approach in the PDLC Grid or updates a linked SOP for a team, the save drawer prompts for a **Named Version** (e.g., `"Trio Discovery Alignment"`) and an effective date (defaulting to today). Numeric-only version names (like `1.0` or `v2`) show a gentle validation hint encouraging descriptive names.
-> 2. **Trend Chart Visual Design**: Uses a custom interactive dual-axis SVG chart with **Green % anchored at the bottom** (followed by Amber % and Red % to 100%) so upward improvement is immediately visible, overlaid with **TTM** and **TTE** trend lines (right Y-axis in days) and labeled vertical **Key Date Markers** for Named Approach Versions.
-> 3. **Sample Portfolio Option**: Starts cleanly with **"Create Your First Team"** and **"Load Sample Portfolio (3 Teams)"** — the sample portfolio includes 3 realistic teams across 5 historical healthcheck dates, 3 named approach version milestones, pre-linked Approved SOPs, and 4 assessed large work items so every mode (including the RAG + TTM/TTE + Approach Change chart and Compare & Contrast) can be explored immediately if desired.
+To prevent users from accidentally misreading a **Ways of Working** metric as a **Delivery** or **Goals** metric—without clashing with RAG **Green / Amber / Red** or Interactive **Brand Blue (`#0C66E4` / `#579DFF`)**—every metric, view, chart, and table column belongs to one of **three official ADS Accent Pillars** using **solid saturated pills (`#FFFFFF` text)** paired with **rich `200`/`1000` tints** (zero washed-out pastels):
+
+| Metric Pillar | Badge & Icon | Official ADS Light Tokens | Official ADS Dark Tokens | What It Represents |
+|---|---|---|---|---|
+| **WoW Metric** | `🧭 WoW Metric` | **ADS Purple (`P`)**: Pill `P800 #5E4DB2` / `#FFFFFF` (6.9:1) · Accent `P700 #6E5DC6` · Tint `P200 #DFD8FD` · Text `P1000 #352C63` (9.3:1) | Pill `P700 #6E5DC6` / `#FFFFFF` (5.4:1) · Accent `P400 #9F8FEF` · Border `P300 #B8ACF6` · Tint `P1000 #352C63` · Text `P200 #DFD8FD` | Stage Quality RAG checks, SOP/RACI maturity, Named WoW Versions, Peer Benchmarking |
+| **Delivery Metric** | `📦 Delivery Metric` | **ADS Teal (`T`)**: Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T700 #227D9B` · Tint `T200 #C6EDFB` · Text `T1000 #164555` (8.7:1) | Pill `T800 #206A83` / `#FFFFFF` (6.0:1) · Accent `T400 #6CC3E0` · Tint `T1000 #164555` · Text `T200 #C6EDFB` | Deliverables (`Portfolio Epic › Business Epic › Capability › Feature`), TTM/TTE flow durations, Delivery schedule (`Delivered On Time` / `Late`), Outcomes & Lessons |
+| **Goals Metric** | `🎯 Goals Metric` | **ADS Magenta (`M`)**: Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M700 #AE4787` · Border `M600 #CD519D` · Tint `M200 #FDD0EC` · Text `M1000 #50253F` (9.8:1) | Pill `M700 #AE4787` / `#FFFFFF` (5.5:1) · Accent `M400 #E774BB` · Border `M300 #F797D2` · Tint `M1000 #50253F` · Text `M200 #FDD0EC` | Quarterly Goal targets & actuals (`Goal Met / Exceeded`, `Minimum Met`, `Below Minimum`), Parent Alignment Tree, Orphan Goals |
+
+### Visual Signifiers Across the Application
+1. **Sidebar Navigation**: Each navigation item displays a subtle 8px colored dot matching its primary pillar (or multi-pillar dots on combined views like QBR and Delivery Rollup), paired with a persistent **Metric Pillars** legend card in the sidebar footer.
+2. **Page Header Badges & Multi-Pillar Legend Strips**:
+   - Single-pillar views display their pillar pill (`🧭 WoW Metric`, `📦 Delivery Metric`, or `🎯 Goals Metric`) directly above the page title.
+   - Multi-pillar views (**Quarterly Business Review**, **Delivery Rollup**, **Ways of Working Improvement**, **Delivery Reviews**) display a compact **Metric Pillar Legend Strip** at the top of the page explaining each pillar represented on that screen.
+3. **KPI Cards & Section Cards**:
+   - Top summary KPI cards receive a 3px top accent border (`metric-kpi-wow`, `metric-kpi-delivery`, `metric-kpi-goals`) plus an inline pillar pill in the card header.
+   - Major report sections (e.g., QBR Sections 01, 02, 03) receive a matching 4px left accent border (`metric-section-goals`, `metric-section-delivery`, `metric-section-wow`).
+4. **Grouped 2-Row Table Headers**:
+   - On **Delivery Rollup** and **Delivery Reviews**, multi-pillar tables use a top group header row (`🧭 WoW Metrics` | `📦 Delivery Metrics` | `🎯 Goals Metrics`) visually banding columns so users can tell at a glance which pillar each column measures.
+5. **Charts & QBR Slides**:
+   - The **Ways of Working Improvement** Chart Key tags each of the 4 legend groups with its pillar pill (`🧭 WoW` for RAG & Versions; `📦 Delivery` for TTM/TTE & Delivered Items).
+   - Slides 1–5 of the QBR presentation include pillar pills in slide headers and headline cards.
+
+---
+
+## Light & Dark Theme, ADS Color Audit & Form Control Polish
+
+- Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#FFFFFF`/`#F7F8F9`/`#172B4D`/`#0C66E4` in Light mode; `#1D2125`/`#161A1D`/`#22272B`/`#DEE4EA`/`#579DFF` in Dark mode).
+- **ADS Inverse Contrast Compliance**:
+  - Primary buttons (`.btn-primary`) use `--primary-btn-text: #FFFFFF` on `#0C66E4` in Light mode (5.5:1) and `--primary-btn-text: #1D2125` on `#579DFF` in Dark mode (7.1:1 AAA) per ADS `color.text.inverse`.
+  - Toast notifications use `--toast-bg: #172B4D` / `#FFFFFF` in Light mode and `--toast-bg: #DEE4EA` / `#1D2125` in Dark mode.
+  - Brand emblem uses modern ADS Brand Blue gradient (`#0C66E4 → #1D7AFC`); chart fills use ADS Green `#22A06B`/`#1F845A`, ADS Yellow `#E2B203`/`#CF9F02`, and ADS Red `#E2483D`/`#C9372C`; dark subtle accent surfaces use official ADS `1000` tokens (`#352C63` Purple, `#164555` Teal, `#50253F` Magenta, `#1C2B41` Blue).
+- **`System` | `Light` | `Dark`** theme switcher in the sidebar footer defaults to browser/OS `prefers-color-scheme`, listens for live OS theme changes, and persists user overrides in `localStorage`.
+- **High-Contrast Dropdown Styling (`src/index.css`)**:
+  - Explicit `color-scheme: light` (`:root`) and `color-scheme: dark` (`[data-theme="dark"]`).
+  - Dedicated `--select-bg`, `--select-text`, `--select-border`, `--select-option-bg`, `--select-option-text` CSS variables and explicit `select option`, `optgroup`, `option:checked`, and `option:disabled` rules so dark-mode menus render crisp high-contrast `#dee4ea` text on `#22272b` instead of washed-out native grey.
 
 ---
 
@@ -75,435 +137,121 @@ The application organizes delivery around **two complementary hierarchies**—a 
 ```mermaid
 flowchart TB
     subgraph Workspaces["Core Workspaces (Review & Insights · Inspect & Adapt · Configure & Govern)"]
-        Review["Review & Insights (Delivery Rollup, Executive QBR, Ways of Working Improvement, Community of Practice, RACI, Onboarding, Delivery Reviews, Ways of Working History)"]
-        Inspect["Inspect & Adapt (Ways of Working Healthcheck, Delivery Healthcheck, Results Healthcheck)"]
-        Config["Configure & Govern (Organization Structure, Role Blueprint & Roster, Quarterly OKRs & Alignment, Ways of Working & Goals, Data Import/Export)"]
+        Review["Review & Insights (Quarterly Business Review, Delivery Rollup, Ways of Working Improvement, Community of Practice, Ways of Working, Ways of Working History, Playbooks, Delivery Reviews)"]
+        Inspect["Inspect & Adapt (Ways of Working Healthcheck, Delivery Healthcheck, Goals Healthcheck)"]
+        Config["Configure & Govern (Organization Structure, Role Blueprint & Roster, Quarterly Goals & Alignment, Ways of Working & Stage Goals, Deliverables & Jira Import)"]
     end
 
-    subgraph Domain["Pure TypeScript Domain & Analytics Engine"]
-        Framework["7 PDLC Stages + 6 Default Roles + 42 Standard Cell Approaches + Seeded SOPs"]
-        RAGModel["RAG % Aggregator + Downstream Stage Success Propagation Engine"]
-        FlowEngine["TTE (IDEATE) & TTM (IDEATE+READY+IN PROGRESS) Calculator"]
-        CompareEngine["Cross-Team Compare & Peer Learning Recommender"]
-        VersionEngine["Named Approach Version Diff & Timeline Event Mapper"]
-        Validator["Zod Schema Validation + JSON Replace/Merge + Markdown Exporters"]
+    subgraph Domain["Pure TypeScript Domain & Analytics Engine (src/domain/)"]
+        Framework["7 PDLC Stages + 4-Level SOM Blueprints + Standard Checks & SOPs"]
+        RAGModel["Direct RAG % Aggregator (ragEngine.ts)"]
+        KpiEngine["Quarterly Goals, TTM/TTE Derivation & 3-Tier Evaluator (kpiEngine.ts)"]
+        QbrEngine["Executive QBR Aggregator + 6-Slide Full-Screen HTML Deck Builder (qbrEngine.ts)"]
+        CompareEngine["Cross-Team Compare & Peer Learning Recommender (compareEngine.ts)"]
+        WorkItemEngine["4-Level Delivery Hierarchy, Schedule Variance & Stage-Gated Checks (workItemEngine.ts)"]
+        CsvImport["RFC-4180 Jira CSV Parser, Column Mapper & 1-N Parent Linker (jiraCsvImport.ts)"]
+        Storage["Validated JSON Replace/Merge + localStorage Persistence (storage.ts)"]
     end
 
-    subgraph Persistence["Client-Side Storage"]
+    subgraph Persistence["Client-Side State"]
         Store["WorkspaceContext (useReducer + Auto-Save)"]
-        LS["localStorage (pdlc-compass:v3)"]
+        LS["localStorage (pdlc-compass:v4)"]
     end
 
     Workspaces --> Domain
     Workspaces --> Store
-    Store --> Validator
+    Store --> Storage
     Store <--> LS
 ```
 
 ---
 
-## Proposed Changes
+## Implemented & Planned Modules
 
-### 1. Project Scaffold & Tooling
+### 1. Project Scaffold & Styling
+- **`package.json`**: React 19, Vite, TypeScript, Tailwind CSS v4, Lucide icons, Zod, Vitest, jsdom, React Testing Library.
+- **`src/index.css`**: Full ADS Light & Dark token system, high-contrast `<select>` / `<option>` theming, QBR `.qbr-col-current` & `.qbr-col-proj` column highlights, ADS RAG lozenges (3px border-radius, subtle fills, no prefix letters), and *(pending app rollout)* 3-Pillar Metric Visual System CSS tokens and utility classes.
 
-#### [NEW] package.json
-- **Dependencies**: `react`, `react-dom`, `react-router-dom`, `lucide-react`, `zod`
-- **Dev Dependencies**: `vite`, `@vitejs/plugin-react`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `@types/react`, `@types/react-dom`
-- **Scripts**: `dev`, `build`, `preview`, `typecheck`, `test`, `test:run`
+### 2. Types, Data & State (`src/types/`, `src/data/`, `src/context/`)
+- **`src/types/pdlc.ts`**: Strongly typed models for `OrgLevel`, `StageId`, `RagScore`, `Portfolio`, `JourneyLab`, `Domain`, `Squad`, `StageProcedure`, `SopDocument`, `ApproachVersion`, `HealthcheckRecord`, `QuarterlyKpiSet` / `QuarterlyKpiItem`, `WorkItemAssessment` (with `targetStart`, `targetEnd`, `dueDate`, `resolutionDate`, `currentStage`, `primaryKpiId`, `secondaryKpiIds`), `RoleRosterEntry`, `RoleDeviation`, and `WorkspaceState`.
+- **`src/data/framework.ts` & `src/data/seedData.ts`**: 7 canonical stages (`INTAKE` → `RELEASED`), 4-level SOM role blueprints (including Portfolio Agile PMO Lead), level-specific standard quality checks, seeded SOPs, and rich multi-quarter sample organization (2 Portfolios, 4 Journey Labs, Domains, Squads, 4-quarter Goals history, historical Healthchecks, Named WoW Versions, and 4-level Deliverables).
+- **`src/context/WorkspaceContext.tsx`**: Central `useReducer` store with `localStorage` auto-save, contextual Team Scope and Delivery Scope selectors, Theme mode (`system` | `light` | `dark`), cascading `deleteOrgUnit`, `deleteKpiItem` with dangling-reference cleanup, `deleteWorkItem` with child promotion, and bulk Jira CSV import upsert/append actions.
 
-#### [NEW] vite.config.ts, tsconfig.json, index.html, .gitignore
-Strict TypeScript (`@/*` alias), Tailwind CSS v4 via `@tailwindcss/vite`, Vitest configured with `jsdom` and `@testing-library/jest-dom`.
+### 3. Pure Domain Engines (`src/domain/`)
+- **`src/domain/ragEngine.ts`**: Direct Green / Amber / Red counts and largest-remainder percentages strictly from standard checks (excluding custom self-improvement checks).
+- **`src/domain/kpiEngine.ts`**: Quarterly Goal management across 6 forward quarters (`Current` through `+5Q`) + 3 historical quarters (`-3Q` through `-1Q`), live TTM/TTE auto-derivation with manual override support, 3-tier evaluation (*Goal Met / Exceeded*, *Minimum Met*, *Below Minimum*), and vertical Parent Goal alignment / Orphan Goal detection.
+- **`src/domain/workItemEngine.ts`**: 4-level 1-N delivery hierarchy builder (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`), TTE/TTM stage-duration calculator, schedule status badge engine (*Delivered On Time*, *Delivered Late*, *Past Target*, *In Flight* from `dueDate` & Jira `resolutionDate`), and stage-gated check reachability.
+- **`src/domain/jiraCsvImport.ts`**: RFC-4180 CSV parser, smart Jira column auto-mapper (mapping `Resolution Date` or `Resolved` → `resolutionDate`), row preview & validation, Upsert vs. Append mode, and 2-pass `Parent Key` linking.
+- **`src/domain/qbrEngine.ts`**: Reconciled Executive QBR data model (Section 01 6-quarter Goals attainment, Section 02 Delivered & Due-Undelivered Business Epics grouped by Portfolio › Portfolio Epic, Section 03 Portfolio Ways of Working Health aggregated from **Journey Lab** standard healthchecks) + standalone 6-slide 16:9 HTML presentation generator (`buildQbrPresentationHtml`) with clean executive formatting (no methodology links, short codes, or Jira reference IDs).
+- **`src/domain/compareEngine.ts`**: Cross-team benchmarking and peer-learning recommendations (*Approved Approaches to Try* vs. *Apply Existing Approach More Successfully*).
+- **`src/domain/storage.ts`**: Validated JSON import (Replace / Merge) and export, Markdown exporters, and workspace reset.
 
----
+### 4. Interactive Visualizations & Layout (`src/components/`)
+- **`src/components/charts/RagTrendChart.tsx`**: Flagship dual-axis SVG chart with 100% stacked RAG bars + green top cap stroke, right Y-axis (Days), Blue TTM & Teal TTE actual lines + dashed Goal/Min reference lines + point labels, staggered clickable Purple Named WoW Version top pills with dashed vertical guides, staggered clickable Delivered Item pills (on-time green / late red by `Resolution Date`) with stems & bottom dots linking to Delivery Reviews, and X-axis ADS RAG `%` lozenges.
+- **`src/components/charts/QbrOkrChart.tsx`**: 6-quarter stacked Goals Attainment SVG chart (`pad.top = 56`, `H = 315`) with non-overlapping `CURRENT` and `2-QUARTER PROJECTION` top header pills positioned above `N Goals` totals and shaded quarter columns.
+- **`src/components/layout/AppShell.tsx`, `Sidebar.tsx`, `ScopeBar.tsx`, `SlideOverDrawer.tsx`, `QuickJumpModal.tsx`**:
+  - Left sidebar cleanly divided into **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**, with `Ctrl/Cmd+K` Quick Jump across views, teams, deliverables, and Goals.
+  - Contextual **Selected Scope** bar directly beneath page title & description switching automatically between Team/WoW scope and Delivery scope.
+  - Reusable `SlideOverDrawer` plus `100vw × 100vh` full-viewport presentation fallback overlay.
+- **`src/components/JiraCsvImportDrawer.tsx`**: Interactive Jira CSV import wizard with file upload, paste, Sample CSV loader, column mapping dropdowns, live preview table, Upsert/Append toggle, and import summary.
 
-### 2. Domain Schema & Seeded Content
-
-#### [NEW] src/types/pdlc.ts
-Complete strongly typed data model:
-```ts
-export const PDLC_STAGE_IDS = [
-  'intake',
-  'backlog',
-  'ideate',
-  'ready',
-  'in_progress',
-  'done',
-  'released',
-] as const;
-
-export type StageId = (typeof PDLC_STAGE_IDS)[number];
-export type RagScore = 'red' | 'amber' | 'green';
-export type ApprovalStatus = 'approved' | 'experimental' | 'draft';
-export type RaciValue = 'R' | 'A' | 'C' | 'I' | '';
-export type JiraIssueType = 'Portfolio Epic' | 'Business Epic' | 'Capability' | 'Feature';
-
-export interface StageProcedure {
-  id: string;
-  stageId: StageId;
-  name: string;
-  sopId: string;
-  docUrl?: string; // e.g., external Documentation page URL
-  approvalStatus: ApprovalStatus;
-  isStandard: boolean;
-  /** Keyed by roleId; strictly enforces exactly ONE 'A' (Accountable) per procedure */
-  raci: Record<string, RaciValue>;
-  roleNotes: Record<string, string>;
-}
-
-export interface QuarterlyKpiItem {
-  id: string;
-  code: string; // Always includes 'TTM' and 'TTE'
-  name: string;
-  unit: string;
-  direction: 'lower_is_better' | 'higher_is_better';
-  goal: number;         // Quarterly aspirational target
-  minExpected: number;  // Minimum expected threshold
-  docUrl?: string;      // Optional link to measurement methodology & OKR documentation
-  isBuiltIn?: boolean;
-}
-
-export interface QuarterlyKpiSet {
-  id: string;
-  ownerType: 'portfolio' | 'journey_lab';
-  ownerId: string;
-  quarter: string; // e.g., 'Q4 2026'
-  items: QuarterlyKpiItem[];
-}
-
-export interface StageDefinition {
-  id: StageId;
-  code: string; // INTAKE | BACKLOG | IDEATE | READY | IN PROGRESS | DONE | RELEASED
-  order: number;
-  purpose: string;
-  exitGoal: string;
-  accentColor: string;
-}
-
-export interface RoleDefinition {
-  id: string;
-  name: string;
-  shortName: string;
-  description: string;
-  order: number;
-}
-
-export interface SopDocument {
-  id: string;
-  title: string;
-  code: string;
-  approvalStatus: ApprovalStatus;
-  summary: string;
-  purpose: string;
-  prerequisites: string[];
-  steps: string[];
-  outputs: string[];
-  qualityChecklist: string[];
-  antiPatterns: string[];
-  externalUrl?: string;
-  owner?: string;
-  isStandard: boolean;
-  updatedAt: string;
-}
-
-export interface CellApproach {
-  id: string;
-  name: string;
-  summary: string;
-  sopId: string;
-  approvalStatus: ApprovalStatus;
-  isStandard: boolean;
-}
-
-export interface TeamGridCellConfig {
-  roleId: string;
-  stageId: StageId;
-  activeApproachId: string;
-  customApproaches: CellApproach[];
-}
-
-/** Named (never numbered) version record created whenever a team updates its approach */
-export interface ApproachVersion {
-  id: string;
-  teamId: string;
-  name: string; // e.g. "Discovery Trio Rollout", "Thin-Slice Ready Gate"
-  effectiveDate: string; // ISO YYYY-MM-DD (plotted as Key Date Marker on trend chart)
-  author: string;
-  summary: string;
-  changedAreas: Array<{
-    stageId: StageId;
-    roleId?: string;
-    previousApproachName?: string;
-    newApproachName: string;
-    sopId?: string;
-  }>;
-  createdAt: string;
-}
-
-export interface StageMetricDefinition {
-  id: string;
-  stageId: StageId | 'span_tte' | 'span_ttm';
-  spanStages?: StageId[]; // ['ideate'] for TTE, ['ideate', 'ready', 'in_progress'] for TTM
-  name: string;
-  shortCode?: string; // 'TTE' | 'TTM'
-  description: string;
-  formula: string;
-  unit: string;
-  targetValue: number;
-  direction: 'lower_is_better' | 'higher_is_better';
-  isBuiltInStandard?: boolean;
-}
-
-export interface QualityMeasureDefinition {
-  id: string;
-  stageId: StageId;
-  name: string;
-  description: string;
-  weight: 1 | 2 | 3;
-  greenCriteria: string; // High quality definition
-  amberCriteria: string; // Partial / inconsistent quality definition
-  redCriteria: string;   // Low quality definition
-  downstreamImpactNote: string;
-}
-
-/** Periodic Team Ways of Working Healthcheck (RAG + TTE/TTM + Stage Metrics) */
-export interface HealthcheckRecord {
-  id: string;
-  teamId: string;
-  label: string; // e.g. "Oct 2026 Healthcheck"
-  recordedAt: string; // ISO YYYY-MM-DD (X-axis date on trend chart)
-  approachVersionId?: string; // Active named approach version at time of check
-  facilitator?: string;
-  notes: string;
-  /** Keyed by QualityMeasureDefinition.id */
-  measureRatings: Record<string, { rag: RagScore | null; evidence: string }>;
-  /** Keyed by StageMetricDefinition.id */
-  metricValues: Record<string, number | null>;
-  /** Explicit or stage-derived flow scores for trend overlay */
-  tteDays: number | null; // Time in IDEATE
-  ttmDays: number | null; // Time through IDEATE + READY + IN PROGRESS
-}
-
-/** Delivery Review Item (4-Level 1-N Hierarchy: Portfolio Epic › Business Epic › Capability › Feature) */
-export interface WorkItemAssessment {
-  id: string;
-  level: 'portfolio' | 'lab' | 'domain' | 'squad';
-  unitId: string;
-  parentWorkItemId: string | null; // 1-N parent-child link up the delivery hierarchy
-  title: string;
-  referenceKey: string; // e.g. "PF-12", "PUR-44", "PAY-204", "CHK-512"
-  status: 'in_flight' | 'completed';
-  approachVersionId?: string;
-  targetStart?: string;    // ISO YYYY-MM-DD
-  targetEnd?: string;      // ISO YYYY-MM-DD
-  dueDate?: string;        // ISO YYYY-MM-DD
-  resolutionDate?: string; // ISO YYYY-MM-DD (plotted on Ways of Working Improvement when set)
-  primaryKpiId: string | null;
-  secondaryKpiIds: string[];
-  /** Actual stage durations (days) — IDEATE = TTE; IDEATE+READY+IN_PROGRESS = TTM */
-  stageDurationsDays: Partial<Record<StageId, number | null>>;
-  /** Keyed by QualityMeasureDefinition.id */
-  measureRatings: Record<string, { rag: RagScore | null; notes: string }>;
-  outcomeRating: 'exceeded' | 'met' | 'on_track' | 'partial' | 'missed';
-  outcomeSummary: string;
-  lessonsLearned: string;
-  recommendedApproachChange?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface Portfolio {
-  id: string;
-  name: string;
-  sponsor?: string;
-  description?: string;
-  createdAt: string;
-}
-
-export interface JourneyLab {
-  id: string;
-  portfolioId: string;
-  name: string;
-  lead?: string;
-  mission?: string;
-  createdAt: string;
-}
-
-export interface Domain {
-  id: string;
-  journeyLabId: string;
-  name: string;
-  lead?: string;
-  description?: string;
-  createdAt: string;
-}
-
-export interface Squad {
-  id: string;
-  domainId: string;
-  name: string;
-  leadNames?: string;
-  size?: number;
-  tags: string[];
-  activeVersionId?: string;
-  cellConfigs: Record<string, TeamGridCellConfig>;
-  createdAt: string;
-}
-
-export interface WorkspaceData {
-  schemaVersion: 4;
-  exportedAt?: string;
-  roles: RoleDefinition[];
-  sops: SopDocument[];
-  metricDefinitions: StageMetricDefinition[];
-  qualityMeasures: QualityMeasureDefinition[];
-  portfolios: Portfolio[];
-  journeyLabs: JourneyLab[];
-  domains: Domain[];
-  squads: Squad[];
-  approachVersions: ApproachVersion[];
-  healthchecks: HealthcheckRecord[];
-  workItems: WorkItemAssessment[];
-}
-```
-
-#### [NEW] src/data/stages.ts, src/data/standardGrid.ts, src/data/standardSops.ts, src/data/defaultMetricsAndQuality.ts
-- 7 canonical stages (`INTAKE` → `RELEASED`) with TTE (`IDEATE`) and TTM (`IDEATE + READY + IN PROGRESS`) span definitions.
-- 6 default roles × 7 stages = **42 pre-populated Standard Approaches**, each linked to a detailed, editable **Standard SOP** (marked `approved`).
-- 21+ concrete **Stage Quality Measures** (3 per stage) with explicit **Green (High)**, **Amber (Medium)**, and **Red (Low)** criteria and downstream impact notes.
-- Built-in **TTE** and **TTM** definitions plus 14 stage-level success metrics.
-
-#### [NEW] src/data/sampleWorkspace.ts
-Rich 1-click **Sample Portfolio (3 Teams)** (*Checkout Squad*, *Growth & Onboarding*, *Platform Core*):
-- 5 historical dated healthchecks per team showing clear RAG % upward trajectories and TTM/TTE reductions.
-- 3 named Approach Versions per team (e.g., `"Baseline PDLC"`, `"Discovery Trio Rollout"`, `"Thin-Slice Ready Gate"`, `"Trunk-Based Release Shift"`) whose dates align between healthchecks so the Trend Chart's Key Date Markers tell an unmistakable before/after story.
-- Overlapping & distinct approaches across teams so **Compare & Contrast** immediately showcases both *"Approved approaches to try"* and *"Same approach applied more successfully by a peer team"*.
-- 4 assessed large work items across teams showing upstream RAG → downstream delivery correlation.
+### 5. Workspace Views (`src/views/`)
+- **Review & Insights**:
+  1. `QbrView.tsx` — Executive Quarterly Business Review (Sections 01, 02, 03, clean executive layout without methodology links/short codes/Jira IDs, and one-click **Present Full-Screen** Blob launch + HTML download).
+  2. `DeliveryRollupView.tsx` — 4-level Team/WoW hierarchy collapsed by default at Portfolio level, showing rolled-up 7-stage RAG, TTM/TTE, and active Named Versions.
+  3. `TrendsView.tsx` — Ways of Working Improvement with flagship `RagTrendChart`, **4-column Chart Key**, Journey Lab vs. Domain RAG level selector, and clickable WoW Version & Delivered Item detail drawers.
+  4. `CommunityView.tsx` — Community of Practice peer benchmarking and learning highlights.
+  5. `WaysOfWorkingView.tsx` — Read-only `Roles × 7 Stages` RACI matrix with Documentation & SOP links and TTE/TTM span brackets.
+  6. `HistoryView.tsx` — Chronological Named Ways of Working Version audit trail with Before/After impact.
+  7. `PlaybooksView.tsx` — Role-filtered onboarding playbooks exportable to Markdown.
+  8. `DeliveryReviewsView.tsx` — Read-first 4-level Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with quick filters (`In Flight`, `At Risk / Late`, `Missing Outcome`), stage status, schedule dates (`Resolution Date`), owning-team Primary & Secondary Goals, outcomes & lessons, and one-click lesson promotion (Create/Edit/Delete/Import moved cleanly to `Configure & Govern › Deliverables & Jira Import`).
+- **Inspect & Adapt**:
+  9. `WowHealthcheckView.tsx` — Single-team Standard + Custom Ways of Working Healthcheck runner.
+  10. `DeliveryHealthcheckView.tsx` — Stage-gated Delivery Healthcheck runner (editable up to current stage; locked preview for upcoming stages) + owning-team Goal selector.
+  11. `ResultsHealthcheckView.tsx` — **Goals Healthcheck** capturing quarterly Goal actuals & commentary across the current quarter and previous 3 quarters (`-3Q` through `Current`), with live telemetry auto-derivation & override support.
+- **Configure & Govern**:
+  12. `OrgStructureView.tsx` — 4-column cascading org configurator with create, edit, re-parent, and cascading `deleteOrgUnit`.
+  13. `RoleBlueprintView.tsx` — Standard Operating Model Role Blueprints & Roster with 3 tabs: **`🏛️ Team Roster`** (per-team assignments & non-blueprint deviation requests), **`📐 Default Blueprints`** (configure default roles per org level — Portfolio, Journey Lab, Domain, Squad — with add/rename/remove/reset propagating live to Rosters, RACI, Playbooks & QBR), and **`⚖️ Deviation Queue`** (`PMO → COO` approval inbox).
+  14. `QuarterlyOkrsView.tsx` — **Quarterly Goals & Alignment** manager (6-quarter forward selector, Team Tables & Alignment Tree views, Orphan Goals filter, Parent Goal mapping, methodology doc links, and `deleteKpiItem`).
+  15. `ConfigWowView.tsx` — Editable stage procedures, Single-Accountable (`A`) RACI enforcement, Named Approach Version publishing, and per-level Stage Goals.
+  16. `DeliverablesAdminView.tsx` — **Deliverables & Jira Import** (`config_deliverables`): dedicated administration workspace for creating (`+ New Deliverable`), editing (`✎`), deleting (`🗑️`), and bulk-importing Jira CSV work items (`📥 Import Jira CSV`) across the 4-tier delivery hierarchy.
 
 ---
 
-### 3. Pure Analytics, RAG Trend, Downstream Impact & Compare Engines
+## 3-Pillar Visual System & ADS Alignment Rollout Checklist (Implemented in `src/`)
 
-#### [NEW] src/lib/qualityModel.ts
-- **Direct RAG Distribution Aggregator (No Weighted Scoring)**:
-  - `computeRagDistFromCounts(green, amber, red)`: counts Green, Amber, and Red statuses directly and returns exact percentages of total (`greenPct + amberPct + redPct = 100%` via largest-remainder rounding).
-  - `computeStandardRagDist(level, ratings)` & `computeStageRagMap(level, ratings)`: calculates overall and per-stage Green / Amber / Red counts and percentages strictly from standard checks (excluding private team custom checks).
-
-#### [NEW] src/lib/trendEngine.ts
-- `buildTeamTrendSeries(healthchecks, approachVersions)`:
-  - Chronologically merges recorded **Healthchecks** (with `greenPct`, `amberPct`, `redPct`, `tteDays`, `ttmDays`) and **Named Approach Versions** (as date-positioned timeline event markers), computing period-over-period improvement deltas (e.g., `+28% Green`, `-9d TTM`, `-3d TTE`).
-
-#### [NEW] src/lib/compareEngine.ts
-- `compareTeams(teams, healthchecks, sops, roles, qualityMeasures)`:
-  - Builds a side-by-side matrix of teams across all 7 stages (RAG %, Stage Quality %, TTE, TTM, Active Named Version).
-  - Generates **Peer Learning Insights**:
-    - **Approved Approaches to Try**: Finds stages where Team A is Amber/Red and Team B is Green using a different **Approved** approach/SOP.
-    - **Learn Successful Application**: Finds stages/cells where Team A and Team B share the **same** approach/SOP, yet Team B scores Green while Team A scores Amber/Red.
-
-#### [NEW] src/lib/workItemEngine.ts
-- Computes work-item **TTE** (`stageDurationsDays.ideate`) and **TTM** (`ideate + ready + in_progress`), per-stage RAG breakdown, upstream-vs-downstream quality correlation badge, and comparison against the team's average TTE/TTM targets.
-
-#### [NEW] src/lib/storage.ts & src/lib/markdownExport.ts
-- Zod schema validation (`schemaVersion: 3`), `localStorage` persistence, JSON export, validated JSON import (**Replace** or **Merge**).
-- Markdown exporters for: **SOP Document**, **Role Onboarding Guide**, **Team Audit & Healthcheck Report**, and **Work Item Quality Review**.
-
----
-
-### 4. Interactive Visualizations & UI Components
-
-#### [NEW] src/components/charts/RagTrendChart.tsx (Flagship Chart)
-Custom responsive dual-axis interactive SVG chart styled with ADS palette tokens:
-- **Stacked 100% Bar Series (Left Y-Axis: 0–100%)**: Green % at bottom, Amber % middle, Red % top — making upward Green growth unmistakable over time.
-- **Color-Matched Overlaid Flow & Target Lines (Right Y-Axis: Days)**:
-  - No separate "KPI Lines" toggle—instead, selecting **TTM & Targets** shows the subtle ADS **Blue** actual TTM line together with matching **Blue** dotted/dashed **TTM Goal** & **TTM Min** target lines; selecting **TTE & Targets** shows the subtle ADS **Teal** actual TTE line together with matching **Teal** dotted/dashed **TTE Goal** & **TTE Min** target lines.
-- **Optional Resolved Items Overlay (Current Level → Direct Link to Delivery Review)**:
-  - Toggleable checkbox (`Resolved Items (N)`) plots every resolved item at the currently focused `(Level, Unit)` by its **Resolution Date** directly along the chart timeline (green dot = resolved on/before Due Date, red dot = resolved past Due Date) and as clickable chips beneath the chart; clicking any marker or chip navigates **directly to that item's Delivery Review** (auto-expanding its parent chain in the Delivery Reviews tree and scrolling to its review details).
-- **Clickable Named WoW Version Markers (Vertical Dashed Lines + Interactive Pills)**:
-  - Positioned accurately along the time axis for every **Named Ways of Working Version** change (e.g., `📍 Discovery Trio Rollout`). Clicking any chart marker (or milestone pill below the chart) opens a **Version Details Drawer** showing effective date, author, changed stage, change summary, **Before vs. After RAG / TTM / TTE impact** across surrounding healthchecks, and a direct link to **Ways of Working History**.
-- **Chart Key / Legend & Consistent ADS RAG Lozenges**:
-  - Dedicated **Chart Key** block inside the chart card explaining the RAG bands, Blue TTM + Goal/Min, Teal TTE + Goal/Min, Purple WoW Version markers, and Resolved Item pins.
-  - Strictly uniform **Atlassian Design System (ADS) Lozenges** across every screen and inside the Trends chart (3px border-radius, subtle semantic fills + bold uppercase text, no extra dot, and no `R`/`A`/`G` single-letter prefixes—just crisp percentages like `86%`, `10%`, `4%` with accessible tooltips).
-
-#### [NEW] src/components/charts/DownstreamFlowChart.tsx
-Horizontal 7-stage pipeline (`INTAKE` → `RELEASED`) showing each stage's RAG badge, weighted Quality %, Predicted Downstream Success %, and Upstream Drag indicators, paired with interactive What-If sliders.
-
-#### [NEW] src/components/layout/AppShell.tsx
-Styled strictly using **Atlassian Design System (ADS)** Light & Dark tokens (`#FFFFFF`/`#F7F8F9`/`#172B4D`/`#0C66E4` in Light mode; `#1D2125`/`#161A1D`/`#22272B`/`#B6C2CF`/`#579DFF` in Dark mode), with a **`System` | `Light` | `Dark`** theme switcher in the sidebar footer that **defaults to browser/OS `prefers-color-scheme`** (listening for live OS theme changes and persisting overrides in `localStorage`). Directly underneath each page's Title and Description sits the contextual **`Selected Scope`** bar—automatically displaying **`Portfolio › Journey Lab › Domain › Squad`** on Team & Ways of Working screens and **`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`** on Delivery screens—paired with a left sidebar cleanly split between **Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**:
-- **Review & Insights** *(read-first visibility & governance review — ordered broadest to narrowest)*
-  - Quarterly Business Review (`/qbr`) — Executive QBR combining (1) OKR attainment counts (**Goals Met / Exceeded**, **Minimums Met**, **Below Minimum**) with 3-quarter historical trends, current quarter & 2-quarter forward projections, (2) Business Epics completed in the quarter (Resolution Date in quarter) alongside Business Epics due in the quarter with no Resolution Date set—both grouped by Portfolio › Portfolio Epic, (3) current quarter Ways of Working Healthcheck overview broken down by **Portfolio** aggregating **Journey Lab** level standard checks as direct Green / Amber / Red counts & percentages, plus one-click **Full-Screen Presentation HTML Export** (standalone 6-slide 16:9 PowerPoint-style deck with keyboard nav, Fullscreen, Light/Dark toggle & Print/PDF)
-  - Delivery Rollup (`/`) — Team/WoW hierarchy, collapsed by default at Portfolio level
-  - Ways of Working Improvement (`/trends`) — Team/WoW hierarchy with Portfolio/Journey Lab scope + Journey Lab vs. Domain RAG level selector
-  - Community of Practice — Peer Benchmarking (`/community`) — Cascading peer comparison across levels
-  - Ways of Working (`/ways-of-working`) — Single-target selector (`Level › Default/Team`), read-only review grid with Documentation & SOP links
-  - Ways of Working History (`/audit`) — Team/WoW hierarchy
-  - Playbooks (`/onboarding`) — Single-target selector (`Level › Default/Team › Role`)
-  - Delivery Reviews (`/reviews`) — Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with deliverable stage status, schedule dates, owning-team Primary & Secondary OKRs, outcomes & lessons
-- **Inspect & Adapt** *(running periodic healthchecks)*
-  - Ways of Working Healthcheck (`/inspect/wow-healthcheck`) — Team/WoW hierarchy (`Portfolio › Journey Lab › Domain › Squad`)
-  - Delivery Healthcheck (`/inspect/delivery-healthcheck`) — Delivery hierarchy (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) with stage-gated checks
-  - Results Healthcheck (`/inspect/results-healthcheck`) — Team/Org hierarchy (`Portfolio › Journey Lab › Domain › Squad`) capturing current KPI values & commentary against team OKRs, with live attainment RAG lozenges, 4-quarter trajectory, and editing across the **current quarter and last 3 quarters**
-- **Configure & Govern** *(setup & administration)*
-  - Organization Structure (`/configure/organization`)
-  - Role Blueprint & Roster (`/configure/blueprint`) — Standard Operating Model blueprints + PMO → COO deviations
-  - Quarterly OKRs & Alignment (`/configure/okrs`) — Contextual Quarter selector + TTM/TTE & team OKRs across all org levels + Parent OKR mapping
-  - Ways of Working & Stage Goals (`/configure/ways-of-working`) — Editable procedures, Documentation links, Single-Accountable RACI, Named Version publishing, and per-level Stage Goals
-  - Data Import / Export (`/configure/data`)
-
----
-
-### 5. Page-by-Page Capabilities
-
-1. **PortfolioRollupPage (`/`)**: Hierarchical 7-stage RAG rollup matrix (**Portfolios › Journey Labs › Domains › Squads**) with cascading Portfolio/Lab/Domain filters, expandable tree rows, rolled-up TTE/TTM & predicted release success, and clean onboarding (Configure Org / Create First Squad or Load Sample Organization).
-2. **OrgHierarchyPage (`/organization`)**: 4-column cascading configurator (`Portfolios` | `Journey Labs` | `Domains` | `Squads`) with full create, edit, re-parent/move, and delete workflows (plus cascading cleanup warnings).
-2. **WaysOfWorkingGridPage (`/ways-of-working`)**:
-   - Top **TTE (`IDEATE`)** and **TTM (`IDEATE + READY + IN PROGRESS`)** span brackets aligned directly over the 7 stage columns.
-   - Interactive `Roles × 7 Stages` grid showing Standard vs. Self-Defined approach name, Approval badge, and direct clickable **SOP link**.
-   - Cell Drawer to inspect Standard Approach, create/select a **Self-Defined Named Approach**, link/author an **SOP**, and save under a **Named Approach Version** (never numbered, with effective date & summary).
-3. **OnboardingPage (`/ways-of-working/onboarding`)**: Select a Role (e.g., *Software Engineer* or *Product Manager*) to render a clean, printable/Markdown-exportable **New Team Member Onboarding Guide** walking left-to-right from `INTAKE` to `RELEASED` with every active approach, SOP checklist, and stage quality expectations.
-4. **AuditHistoryPage (`/ways-of-working/audit`)**: Chronological audit trail of every **Named Approach Version** for the team (or across all teams), showing exact changes, author, effective date, and linked SOPs.
-5. **HealthcheckDashboardPage (`/healthcheck`)**:
-   - Features the **RAG % + TTM/TTE + Named Approach Version Markers Trend Chart** front and center.
-   - Latest Healthcheck RAG summary cards + historical check-in table (click to view/edit/delete any check-in).
-6. **RunHealthcheckPage (`/healthcheck/new`)**:
-   - Guided 7-stage facilitator flow: click **Red / Amber / Green** buttons against each stage's Quality Measures (with visible Green/Amber/Red criteria + evidence notes), enter **TTE**, **TTM**, and stage success metrics, preview live RAG % & downstream impact, and save as a dated Healthcheck Record.
-7. **CompareTeamsPage (`/healthcheck/compare`)**:
-   - Pick 2–4 teams to compare side-by-side across all 7 stages (RAG bars, TTE/TTM, active Named Version).
-   - **Peer Learning Recommendations**: Automatically separates **"Approved Approaches to Try"** from **"Teams Applying Your Same Approach More Successfully"** with direct links to inspect SOPs or adopt approaches.
-8. **WorkItemsPage & WorkItemDetailPage (`/work-items`)**:
-   - Log and assess each **Large Piece of Work** processed through a team's named approach version.
-   - Enter stage durations (`IDEATE` → auto TTE; `IDEATE + READY + IN PROGRESS` → auto TTM), rate every stage's Quality Measures (**Red / Amber / Green**), visualize how upstream stage RAG impacted downstream stages for that initiative, capture lessons learned, and optionally launch an approach update from lessons learned.
-9. **FrameworkSettingsPage (`/framework`)**: Customize the **Stage Success Metrics** (with built-in TTE & TTM definitions), edit/add **Stage Quality Measures** (Green/Amber/Red criteria & weights), and manage **Team Roles**.
-10. **DataSettingsPage (`/data`)**: Zod-validated JSON Import/Export (Replace or Merge), Markdown exports, Sample Portfolio loader, and Workspace reset.
+1. Align all Light & Dark tokens in [src/index.css](file:///home/productbrett/code/my-projects/pdlc-compass/src/index.css) to official ADS palette tokens (including `--primary-btn-text`, `--toast-bg`, `--pillar-wow*`, `--pillar-delivery*`, `--pillar-goals*`, and `.metric-pill-*`, `.metric-kpi-*`, `.metric-section-*`, `.metric-legend-bar`, `.th-group-*`, `.pillar-dot-*`).
+2. Create shared `MetricPillarPill` and `MetricLegendBar` components (`src/components/ui/MetricPillar.tsx`).
+3. Add sidebar pillar dots and footer **Metric Pillars** legend card in [src/components/layout/Sidebar.tsx](file:///home/productbrett/code/my-projects/pdlc-compass/src/components/layout/Sidebar.tsx).
+4. Apply page header pillar pills, multi-pillar legend strips, KPI card top accents, section card left accents, and grouped 2-row table headers across all views (`QbrView`, `DeliveryRollupView`, `TrendsView`, `DeliveryReviewsView`, `ResultsHealthcheckView`, `QuarterlyOkrsView`, `WowHealthcheckView`, `DeliveryHealthcheckView`, `CommunityView`, `WaysOfWorkingView`, `HistoryView`, `PlaybooksView`, `ConfigureWowView`) and sync 6-slide QBR presentation tokens in `src/domain/qbrEngine.ts` + chart fills in `QbrOkrChart.tsx`.
+5. Update Jira stories & Acceptance Criteria in [docs/jira_backlog_breakdown.md](file:///home/productbrett/code/my-projects/pdlc-compass/docs/jira_backlog_breakdown.md) and expand the AC test suite in `tests/`.
 
 ---
 
 ## Verification Plan
 
-### Automated Tests
+### Automated Tests (`tests/`)
 1. **Type-Checking**:
    ```bash
    npm run typecheck
    ```
-2. **Unit & Integration Test Suite (Vitest + React Testing Library)**:
+2. **Unit & Integration AC Test Pack (Vitest + React Testing Library — 36+ tests)**:
    ```bash
    npm run test:run
    ```
-   - `src/lib/__tests__/qualityModel.test.ts` — RAG percentage calculations, weighted stage quality scores, monotonic downstream success propagation, and What-If simulation.
-   - `src/lib/__tests__/trendEngine.test.ts` — longitudinal RAG % series, TTE/TTM alignment, and Named Approach Version date marker placement + improvement deltas.
-   - `src/lib/__tests__/compareEngine.test.ts` — multi-team comparison and peer-learning detection (*Approved approaches to try* vs. *Same approach applied more successfully*).
-   - `src/lib/__tests__/workItemEngine.test.ts` — work-item TTE (`IDEATE`) and TTM (`IDEATE + READY + IN PROGRESS`) calculations and RAG stage summaries.
-   - `src/lib/__tests__/storage.test.ts` — Zod validation, named-version constraint checks, `localStorage` persistence, and Replace vs. Merge import.
-   - `src/__tests__/App.integration.test.tsx` — end-to-end UI tests covering all 3 modes:
-     1. Ways of Working: Role × Stage grid → self-define named approach → link SOP → publish Named Approach Version → verify Audit Log & Onboarding Guide.
-     2. Quality Healthcheck: Run RAG healthcheck with TTE/TTM → verify Trend Chart updates with RAG %, TTE/TTM, and Approach Version date markers → verify Compare & Contrast insights.
-     3. Work Item Assessment: Assess a large piece of work across the 7 stages → verify derived TTE/TTM & RAG summary.
+   - `tests/domain.ac.test.ts` — Direct RAG distribution (standard vs. custom check exclusion), Quarterly Goals 3-tier evaluation & parent alignment, 4-level Delivery hierarchy & schedule badges (*Delivered On Time* / *Delivered Late* / *Due · Undelivered*), QBR Section 01–03 aggregation (confirming Journey Lab Ways of Working healthchecks in Section 03 and clean executive presentation HTML without short codes/Jira keys/methodology links), and cascading `deleteOrgUnit`, `deleteKpiItem`, and `deleteWorkItem`.
+   - `tests/jiraCsvImport.ac.test.ts` — RFC-4180 CSV parsing, smart column mapping (`Resolution Date` / `Resolved`), validation warnings, Upsert vs. Append import, and 1-N `Parent Key` hierarchy linking.
+   - `tests/app.ui.ac.test.tsx` — End-to-end UI tests covering navigation across all 3 workspaces, Light/Dark theme switching, `Goals` & `Delivered` terminology, Quick Jump (`Ctrl/Cmd+K`), stage-gated Delivery Healthcheck, QBR full-screen presentation launch, and Ways of Working Improvement chart + 4-column Chart Key.
 3. **Production Build**:
    ```bash
    npm run build
    ```
+4. **Mockup Syntax Verification**:
+   - Validate [mockup/pdlc-compass-mockup.html](file:///home/productbrett/code/my-projects/pdlc-compass/mockup/pdlc-compass-mockup.html) inline JavaScript cleanly via Node `vm.Script`.
 
 ### Manual Verification
-1. Run `npm run dev` and inspect all workspaces (**Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**) in both Light and Dark themes.
-2. **Ways of Working**: Update a stage procedure with a Documentation link & SOP, save as a **Named Version** (e.g., `"Discovery Trio Refresh"`), verify it appears in Ways of Working History, Playbooks, and as a clickable milestone marker on Ways of Working Improvement.
-3. **Healthchecks & Trends**: Run a **Ways of Working Healthcheck** and a **Results Healthcheck** (across current and previous 3 quarters), verify the **Ways of Working Improvement** chart and **Quarterly Business Review** update cleanly, and export the standalone 6-slide HTML presentation deck.
-4. **Delivery Reviews & Healthcheck**: Create and run a stage-gated **Delivery Healthcheck** on an in-flight deliverable, verify future stages remain visible but locked, owning-team OKR restriction holds, and resolved items plot on Ways of Working Improvement and group under **Portfolio › Portfolio Epic › Business Epic** in QBR.
+1. Run `npm run dev` and inspect all workspaces (**Review & Insights**, **Inspect & Adapt**, and **Configure & Govern**) in both **Light** and **Dark** themes, verifying `<select>` dropdown menu readability in Dark mode.
+2. **Organization, Goals & Work Items CRUD + Jira CSV**: Create and delete a team (confirming cascading cleanup and last-Portfolio guard), create/delete a non-built-in Goal (confirming built-in TTM/TTE remain protected), and import the Sample Jira CSV via the interactive Column Mapping drawer.
+3. **Ways of Working Improvement & Trends**: Verify stacked RAG bars, Blue TTM & Teal TTE lines + dashed Goal/Min reference lines, staggered WoW Version & Delivered Item pills, X-axis RAG lozenges, and the 4-column Chart Key.
+4. **Quarterly Business Review**: Verify non-overlapping `CURRENT` & `2-QUARTER PROJECTION` pills in Section 01, Delivered & Due-Undelivered Business Epics in Section 02, Journey Lab WoW Healthchecks in Section 03, absence of methodology links/short codes/Jira reference IDs, and true full-screen 6-slide presentation launch.
 5. Verify full persistence across page reload and round-trip JSON Export → Clear → JSON Import.

@@ -3,13 +3,15 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
 import { STATE_STORAGE_KEY } from '@/domain/storage';
+import { computeQbrData, buildQbrPresentationHtml } from '@/domain/qbrEngine';
+import { createInitialState } from '@/data/seedData';
 
-describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-20) — AC Test Pack', () => {
-  it('AC-BE-01.3: All 15 sidebar views render non-empty content with at most one #pageScopeBar and zero errors', async () => {
+describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21) — AC Test Pack', () => {
+  it('AC-BE-01.3: All 16 sidebar views render non-empty content with at most one #pageScopeBar and zero errors', async () => {
     const user = userEvent.setup();
     render(<App />);
     const allViewButtons = Array.from(document.querySelectorAll('button.nav-btn[data-view]')) as HTMLButtonElement[];
-    expect(allViewButtons.length).toBe(15);
+    expect(allViewButtons.length).toBe(16);
 
     for (const btn of allViewButtons) {
       await user.click(btn);
@@ -123,5 +125,79 @@ describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-20)
     // Reset Demo Data removes the custom action
     await user.click(screen.getByRole('button', { name: /↺ Reset/i }));
     expect(screen.queryByText(/Unique E2E Action 999/i)).toBeNull();
+  });
+
+  it('AC-FEAT-17.3: Official ADS color tokens, inverse dark-mode primary button text, and high-contrast dropdown rules exist in src/index.css', async () => {
+    const fsSpec = 'node:fs';
+    const fsMod = (await import(/* @vite-ignore */ fsSpec)) as {
+      readFileSync: (p: string, enc: 'utf8') => string;
+    };
+    const css = fsMod.readFileSync('src/index.css', 'utf8');
+    // Official ADS inverse primary button contrast (#1d2125 on #579dff in dark mode)
+    expect(css).toContain('--primary-btn-text: #ffffff;');
+    expect(css).toContain('--primary-btn-text: #1d2125;');
+    expect(css).toContain('color: var(--primary-btn-text);');
+    // Official ADS high-contrast 3-pillar tokens (Purple P, Teal T, Magenta M)
+    expect(css).toContain('--pillar-wow-pill-bg: #5e4db2;');
+    expect(css).toContain('--pillar-delivery-pill-bg: #206a83;');
+    expect(css).toContain('--pillar-goals-pill-bg: #ae4787;');
+    // High-contrast dropdown rules
+    expect(css).toContain('color-scheme: light;');
+    expect(css).toContain('color-scheme: dark;');
+    expect(css).toContain('select option');
+  });
+
+  it('AC-FEAT-21.1..21.3: 3-Pillar Metric Visual System renders in sidebar, views, grouped table headers, Chart Key, and QBR 6-slide HTML', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Sidebar pillar dots & persistent Metric Pillars key
+    const sidebar = document.getElementById('appSidebar')!;
+    expect(sidebar.querySelector('.sidebar-metric-key')).toBeTruthy();
+    expect(sidebar.querySelectorAll('.pillar-dot-wow').length).toBeGreaterThan(0);
+    expect(sidebar.querySelectorAll('.pillar-dot-delivery').length).toBeGreaterThan(0);
+    expect(sidebar.querySelectorAll('.pillar-dot-goals').length).toBeGreaterThan(0);
+
+    // QBR multi-pillar legend strip + KPI card top accents + section left accents
+    const main = document.getElementById('appContent')!;
+    expect(main.querySelector('.metric-legend-bar')).toBeTruthy();
+    expect(main.querySelector('.kpi-card.metric-goals')).toBeTruthy();
+    expect(main.querySelector('.kpi-card.metric-delivery')).toBeTruthy();
+    expect(main.querySelector('.kpi-card.metric-wow')).toBeTruthy();
+    expect(main.querySelector('.card.metric-section-goals')).toBeTruthy();
+    expect(main.querySelector('.card.metric-section-delivery')).toBeTruthy();
+    expect(main.querySelector('.card.metric-section-wow')).toBeTruthy();
+
+    // Delivery Rollup 2-row grouped table headers
+    await user.click(screen.getByRole('button', { name: /Delivery Rollup/i }));
+    expect(main.querySelector('th.th-group-wow')).toBeTruthy();
+    expect(main.querySelector('th.th-group-delivery')).toBeTruthy();
+
+    // Ways of Working Improvement Chart Key pillar pills
+    await user.click(screen.getByRole('button', { name: /Ways of Working Improvement/i }));
+    expect(main.querySelector('.metric-legend-bar')).toBeTruthy();
+    expect(main.querySelectorAll('.metric-pill-wow').length).toBeGreaterThan(0);
+    expect(main.querySelectorAll('.metric-pill-delivery').length).toBeGreaterThan(0);
+
+    // Delivery Reviews 2-row grouped table headers (Delivery + WoW + Goals)
+    await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
+    expect(main.querySelector('th.th-group-delivery')).toBeTruthy();
+    expect(main.querySelector('th.th-group-wow')).toBeTruthy();
+    expect(main.querySelector('th.th-group-goals')).toBeTruthy();
+
+    // Single-pillar views (Goals Healthcheck & Quarterly Goals & Alignment)
+    await user.click(screen.getByRole('button', { name: /Goals Healthcheck/i }));
+    expect(main.querySelector('.metric-pill-goals')).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
+    expect(main.querySelector('.metric-pill-goals')).toBeTruthy();
+
+    // QBR 6-slide presentation HTML contains official ADS solid pillar badges
+    const state = createInitialState();
+    const qbr = computeQbrData(state, state.qbrQuarter);
+    const html = buildQbrPresentationHtml(state, qbr, false);
+    expect(html).toContain('mpill-goals');
+    expect(html).toContain('mpill-delivery');
+    expect(html).toContain('mpill-wow');
   });
 });

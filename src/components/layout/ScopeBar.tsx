@@ -14,7 +14,7 @@ import { resolveTrendsData } from '@/domain/trendEngine';
 import { LevelTag } from '@/components/common/Badges';
 
 const EXPLICIT_SINGLE_TEAM_VIEWS = new Set(['healthcheck', 'config_wow', 'grid', 'audit', 'onboarding']);
-const DELIVERY_VIEWS = new Set(['workitems', 'run_review']);
+const DELIVERY_VIEWS = new Set(['workitems', 'run_review', 'config_deliverables']);
 
 export const ScopeBar: React.FC = () => {
   const { state, updateState, setScope, setDeliveryScope, selectSingleTeam } = useApp();
@@ -35,7 +35,7 @@ export const ScopeBar: React.FC = () => {
           : state.wowReadTarget;
     const resolved = resolveSingleTeamSelection(state, rawSel, allowDefault);
     const unitsForLevel = rawSel.level ? getUnitsForLevel(state, rawSel.level) : [];
-    const rolesForPlaybook = resolved ? getEffectiveRolesForUnit(resolved.level, resolved.unit) : [];
+    const rolesForPlaybook = resolved ? getEffectiveRolesForUnit(state, resolved.level, resolved.unit) : [];
 
     return (
       <div className="scope-bar" id="pageScopeBar">

@@ -31,7 +31,8 @@ export type ViewId =
   | 'org'
   | 'som'
   | 'kpis'
-  | 'config_wow';
+  | 'config_wow'
+  | 'config_deliverables';
 
 export interface StageDefinition {
   id: StageId;
@@ -293,8 +294,9 @@ export interface AppState {
     resolvedItems: boolean;
   };
   deliveryReviewFilter: 'all' | 'in_flight' | 'at_risk' | 'missing_outcome';
-  somViewMode: 'roster' | 'queue';
+  somViewMode: 'roster' | 'blueprint' | 'queue';
   somQueueFilter: 'action_needed' | 'all';
+  blueprintRoles: Record<OrgLevel, BlueprintRole[]>;
   onboardingRoleId: string | null;
   onboardingOnlyActiveStages: boolean;
   pendingLessonBanner: { key: string; title: string; recommendation: string } | null;

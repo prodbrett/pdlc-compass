@@ -18,21 +18,23 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-06** | Feature | `CAP-01` | — | Ways of Working History | Review & Insights · Page 6 (`audit`) |
 | **FEAT-07** | Feature | `CAP-01` | — | Playbooks | Review & Insights · Page 7 (`onboarding`) |
 | **FEAT-08** | Feature | `CAP-01` | — | Delivery Reviews | Review & Insights · Page 8 (`workitems`) |
-| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11` | Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Results | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
+| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11` | Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Goals | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
 | **FEAT-09** | Feature | `CAP-02` | — | Ways of Working Healthcheck | Inspect & Adapt · Page 1 (`healthcheck`) |
 | **FEAT-10** | Feature | `CAP-02` | — | Delivery Healthcheck | Inspect & Adapt · Page 2 (`run_review`) |
-| **FEAT-11** | Feature | `CAP-02` | — | Results Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
-| **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15` | Configure & Govern — Operating Model, Role Blueprints, OKRs & Ways of Working Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
+| **FEAT-11** | Feature | `CAP-02` | — | Goals Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
+| **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15`, `FEAT-22` | Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working & Deliverables Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
 | **FEAT-12** | Feature | `CAP-03` | — | Organization Structure | Configure & Govern · Page 1 (`org`) |
 | **FEAT-13** | Feature | `CAP-03` | — | Role Blueprint & Roster (incl. Governance Deviation Queue) | Configure & Govern · Page 2 (`som`) |
-| **FEAT-14** | Feature | `CAP-03` | — | Quarterly OKRs & Alignment | Configure & Govern · Page 3 (`kpis`) |
+| **FEAT-14** | Feature | `CAP-03` | — | Quarterly Goals & Alignment | Configure & Govern · Page 3 (`kpis`) |
 | **FEAT-15** | Feature | `CAP-03` | — | Ways of Working & Stage Goals | Configure & Govern · Page 4 (`config_wow`) |
-| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-20` | Cross-Cutting Platform Experience — Search, Appearance, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
+| **FEAT-22** | Feature | `CAP-03` | — | Deliverables & Jira Import | Configure & Govern · Page 5 (`config_deliverables`) |
+| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
 | **FEAT-16** | Feature | `CAP-04` | — | Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`) | Cross-Cutting · Search & Discovery |
-| **FEAT-17** | Feature | `CAP-04` | — | Appearance & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
+| **FEAT-17** | Feature | `CAP-04` | — | Appearance, Official ADS Color Alignment & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
 | **FEAT-18** | Feature | `CAP-04` | — | Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips | Cross-Cutting · Hierarchy Navigation & Context |
 | **FEAT-19** | Feature | `CAP-04` | — | Collapsible Responsive Sidebar, Slide-Over Drawers & Keyboard Ergonomics | Cross-Cutting · Shell Layout & Interaction |
 | **FEAT-20** | Feature | `CAP-04` | — | Local State Auto-Persistence & Demo Data Reset | Cross-Cutting · Client State Resilience |
+| **FEAT-21** | Feature | `CAP-04` | — | 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`) | Cross-Cutting · Metric Identity & Disambiguation |
 
 ```mermaid
 flowchart TD
@@ -53,18 +55,20 @@ flowchart TD
 
   C2 --> F9["FEAT-09: Ways of Working Healthcheck"]
   C2 --> F10["FEAT-10: Delivery Healthcheck"]
-  C2 --> F11["FEAT-11: Results Healthcheck"]
+  C2 --> F11["FEAT-11: Goals Healthcheck"]
 
   C3 --> F12["FEAT-12: Organization Structure"]
   C3 --> F13["FEAT-13: Role Blueprint & Roster"]
-  C3 --> F14["FEAT-14: Quarterly OKRs & Alignment"]
+  C3 --> F14["FEAT-14: Quarterly Goals & Alignment"]
   C3 --> F15["FEAT-15: Ways of Working & Stage Goals"]
+  C3 --> F22["FEAT-22: Deliverables & Jira Import"]
 
   C4 --> F16["FEAT-16: Quick-Jump Search"]
-  C4 --> F17["FEAT-17: Appearance & Theme"]
+  C4 --> F17["FEAT-17: ADS Theme & Color Alignment"]
   C4 --> F18["FEAT-18: Dual-Hierarchy Scope & Tooltips"]
   C4 --> F19["FEAT-19: Responsive Sidebar & Drawers"]
   C4 --> F20["FEAT-20: Persistence & Demo Reset"]
+  C4 --> F21["FEAT-21: 3-Pillar Metric Visual System"]
 ```
 
 ---
@@ -92,9 +96,9 @@ flowchart TD
   - **Given** any team, stage, rollup, trend point, or QBR Ways of Working summary across the application with at least 1 standard healthcheck rating
   - **When** RAG percentages are computed and rendered
   - **Then** `greenPct + amberPct + redPct === 100`, `green + amber + red === total`, and custom team self-improvement checks are excluded from `total`.
-- **AC-BE-01.3 (Full 15-View Navigation & Scope Integrity):**
+- **AC-BE-01.3 (Full 16-View Navigation & Scope Integrity):**
   - **Given** the application is loaded with default seed data
-  - **When** an automated runner clicks each of the 15 sidebar navigation views across `Review & Insights`, `Inspect & Adapt`, and `Configure & Govern`
+  - **When** an automated runner clicks each of the 16 sidebar navigation views across `Review & Insights`, `Inspect & Adapt`, and `Configure & Govern`
   - **Then** every view renders non-empty content inside `#appContent`, renders at most one `#pageScopeBar`, and throws `0` uncaught exceptions or console errors.
 
 ---
@@ -131,24 +135,28 @@ flowchart TD
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-01`
 - **View Key:** `qbr`
-- **Description:** Executive QBR view combining (1) 6-quarter OKR attainment counts (`Goals Met / Exceeded`, `Minimums Met`, `Below Minimum`) across 3 historical quarters, the selected quarter, and 2 projected quarters with a `Portfolio & Lab OKRs` vs. `All Org Levels` toggle, (2) Business Epics resolved in the quarter vs. due in the quarter with no resolution date grouped by `Portfolio › Portfolio Epic`, (3) Ways of Working Healthcheck overview broken down by Portfolio aggregating Journey Lab checks and open Improvement Actions, and (4) one-click full-screen preview and standalone 6-slide HTML presentation export.
+- **Description:** Executive QBR view combining (1) 6-quarter Goal attainment counts (`Goals Met / Exceeded`, `Minimums Met`, `Below Minimum`) across 3 historical quarters, the selected quarter, and 2 projected quarters with a `Portfolio & Lab Goals` vs. `All Org Levels` toggle and non-overlapping `CURRENT` / `2-QUARTER PROJECTION` top chart pills, (2) Business Epics delivered in the quarter (`Resolution Date` in quarter) vs. due in the quarter without a `Resolution Date` grouped by `Portfolio › Portfolio Epic`, (3) Ways of Working Healthcheck overview broken down by Portfolio aggregating Journey Lab standard checks and open Improvement Actions, and (4) an uncluttered executive layout (omitting methodology links, Goal short codes, and Jira reference IDs) with true full-screen 6-slide HTML presentation launch (`window.open` Blob URL + `100vw × 100vh` fallback overlay).
 - **Acceptance Criteria:**
-  - **AC-FEAT-01.1 (100% OKR Reconciliation Across Headline, Chart & Scorecard):**
-    - **Given** the user is on `qbr` with Enterprise scope (`All Portfolios`) and `Portfolio & Lab OKRs` toggle active (`state.qbrOkrScope === 'exec'`)
-    - **When** comparing the current-quarter total in the Executive Headline Card, the current-quarter stacked bar in the 6-quarter SVG chart, and the row count of the OKR Scorecard Table
+  - **AC-FEAT-01.1 (100% Goal Reconciliation Across Headline, Chart & Scorecard):**
+    - **Given** the user is on `qbr` with Enterprise scope (`All Portfolios`) and `Portfolio & Lab Goals` toggle active (`state.qbrOkrScope === 'exec'`)
+    - **When** comparing the current-quarter total in the Executive Headline Card, the current-quarter stacked bar in the 6-quarter SVG chart, and the row count of the Goal Scorecard Table
     - **Then** all three counts are strictly equal (`trajectorySeries[3].total === okrRows.length`) and every scorecard row belongs to `portfolio` or `lab`.
   - **AC-FEAT-01.2 (All Org Levels Toggle & Narrowed Scope Behavior):**
     - **Given** the user clicks `All Org Levels` in Section 01 on `qbr`
     - **When** the view re-renders
-    - **Then** the Headline Card, 6-quarter chart, and Scorecard Table all update to the full scoped OKR count (`33` at Enterprise scope); and when scoped to a Domain or Squad, the `Portfolio & Lab OKRs` toggle is hidden while totals still reconcile 100%.
-  - **AC-FEAT-01.3 (Business Epics Quarter Partitioning):**
+    - **Then** the Headline Card, 6-quarter chart, and Scorecard Table all update to the full scoped Goal count (`33` at Enterprise scope); and when scoped to a Domain or Squad, the `Portfolio & Lab Goals` toggle is hidden while totals still reconcile 100%.
+  - **AC-FEAT-01.3 (Business Epics Quarter Partitioning — Delivered vs. Due & Undelivered):**
     - **Given** a selected QBR quarter `Q`
     - **When** Section 02 renders
-    - **Then** subsection 1 lists only Business Epics (`level === 'lab'`) whose `resolutionDate` falls within `Q`, subsection 2 lists only Business Epics with empty `resolutionDate` and `dueDate` falling within `Q`, and both counts match the Business Epics Headline Card.
-  - **AC-FEAT-01.4 (Portfolio-Grouped Journey Lab WoW Aggregate & Standalone 6-Slide Export):**
+    - **Then** subsection 1 lists only Business Epics (`level === 'lab'`) whose Jira `resolutionDate` falls within `Q` (badged `Delivered`), subsection 2 lists only Business Epics with empty `resolutionDate` and `dueDate` falling within `Q` (badged `Due · Undelivered`), and both counts match the Business Epics Headline Card.
+  - **AC-FEAT-01.4 (Portfolio-Grouped Journey Lab WoW Aggregate & True Full-Screen 6-Slide Presentation):**
     - **Given** the user clicks `Export Presentation (HTML)` or `Present Full-Screen`
     - **When** `buildQbrPresentationHtml(qbr)` generates the presentation document
-    - **Then** the output is a valid HTML document containing exactly 6 `<section class="slide">` elements, Slide 5 displays Portfolio-grouped Journey Lab aggregates with stacked bars and open action badges, Slide 6 includes `Active Improvement Actions` for the next quarter, and Slide 1–3 OKR counts match the active QBR OKR scope.
+    - **Then** the output is a valid HTML document containing exactly 6 `<section class="slide">` elements, `Present Full-Screen` opens a Blob URL in a new full-screen browser tab (falling back to a `100vw × 100vh` overlay if pop-ups are blocked), Slide 5 displays Portfolio-grouped Journey Lab WoW healthcheck aggregates with stacked bars and open action badges, Slide 6 includes `Active Improvement Actions` for the next quarter, and Slide 1–3 Goal counts match the active QBR Goal scope.
+  - **AC-FEAT-01.5 (Executive Visual Tidy-Up & Non-Overlapping Section 01 Chart Header):**
+    - **Given** the QBR screen and the 6-slide presentation HTML are rendered
+    - **When** inspecting Section 01, Section 02, and Slides 1–6
+    - **Then** zero `Methodology Docs` links, zero Goal short codes (e.g., `TTM ·`, `CONV ·`), and zero Jira reference keys (e.g., `PF-12`, `PUR-44`) appear on the QBR screen or slides, and the Section 01 chart renders `CURRENT` and `2-QUARTER PROJECTION` header pills clearly above `N Goals` totals without overlap.
 
 ---
 
@@ -177,7 +185,7 @@ flowchart TD
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-01`
 - **View Key:** `trends`
-- **Description:** Time-series improvement dashboard plotting 100% stacked standard RAG healthcheck trends alongside color-matched TTM (Blue) and TTE (Teal) flow & target lines, clickable Named Ways of Working Version markers (with Before vs. After impact drawer), optional Resolved Deliverables plotted at the active RAG level, a `Show RAGs For` level selector (`Portfolio Level | Journey Lab Level | Domain Level`), a 7-stage PDLC drilldown filter, and an Active Improvement Actions panel.
+- **Description:** Time-series improvement dashboard plotting 100% stacked standard RAG healthcheck trends with a green top stroke alongside color-matched TTM (Blue) and TTE (Teal) flow & dashed Goal/Min target lines on a right Y-axis (days), staggered clickable Named Ways of Working Version pills (with Before vs. After impact drawer), staggered clickable Delivered Item pills plotted by Jira `Resolution Date` (green on-time / red late with stems & bottom dots), X-axis ADS RAG `%` lozenges, a dedicated **4-column Chart Key**, a `Show RAGs For` level selector, a 7-stage PDLC drilldown filter, and an Active Improvement Actions panel.
 - **Acceptance Criteria:**
   - **AC-FEAT-03.1 (Show RAGs For Level Selector Scope Rules):**
     - **Given** the user selects a Portfolio (or `All Portfolios`) on `Ways of Working Improvement`
@@ -187,10 +195,14 @@ flowchart TD
     - **Given** the user selects a specific stage button (e.g., `READY`) in the `Filter by PDLC Stage` bar
     - **When** `resolveTrendsData()` recomputes
     - **Then** every series point's `dist.total` equals strictly the count of standard checks belonging to `READY` across the scoped target units (strictly less than `All 7 Stages`), and the Active Improvement Actions panel filters to `stageId === 'ready'`.
-  - **AC-FEAT-03.3 (Interactive Version Milestones & Resolved Deliverables):**
-    - **Given** `WoW Versions` and `Resolved Items` chart toggles are enabled
-    - **When** clicking a version milestone pill or a resolved deliverable pill
-    - **Then** clicking a version opens the Version Details Drawer displaying Before vs. After RAG/TTE/TTM impact, and clicking a resolved deliverable navigates directly to `workitems` with that deliverable selected.
+  - **AC-FEAT-03.3 (Interactive Version Milestones & Delivered Items):**
+    - **Given** `WoW Versions` and `Delivered Items` chart toggles are enabled
+    - **When** clicking a version milestone pill or a delivered item pill
+    - **Then** clicking a version opens the Version Details Drawer displaying Before vs. After RAG/TTE/TTM impact, and clicking a delivered item navigates directly to `workitems` with that deliverable selected.
+  - **AC-FEAT-03.4 (4-Column Chart Key & Synchronized Overlay Plotting):**
+    - **Given** `Ways of Working Improvement` is rendered with trend series data
+    - **When** inspecting the chart card and SVG
+    - **Then** the card renders a 4-column **Chart Key** explaining (1) Ways of Working Health RAG bands, (2) Blue TTM & Teal TTE lines + Goal/Min target lines, (3) WoW Version markers, and (4) Delivered Items (on-time green / late red), and the SVG plots right-axis day ticks, dashed target reference lines, staggered overlay pills, and X-axis RAG `%` lozenges.
 
 ---
 
@@ -283,14 +295,10 @@ flowchart TD
     - **Given** an in-flight deliverable whose `currentStage` is earlier than `released`
     - **When** inspecting the 7-stage pipeline in the detail panel
     - **Then** stages at or before `currentStage` render compact stacked RAG bars (`.rag-mini-bar`) and durations, while stages after `currentStage` display `🔒 Upcoming` and `—`.
-  - **AC-FEAT-08.4 (Work Item Create, Edit & Delete Lifecycle):**
-    - **Given** the user is on `Delivery Reviews`
-    - **When** clicking `+ New Deliverable` to create a work item, clicking `✎` to edit its title/tier/parent/dates/OKR, and clicking `🗑️` to delete it
-    - **Then** the work item is immediately created in `state.workItems`, updates propagate across the hierarchy table and detail panel, and deletion removes the item while cleanly detaching any child `parentWorkItemId` references.
-  - **AC-FEAT-08.5 (Jira CSV Import with Interactive Column Mapping):**
-    - **Given** the user clicks `📥 Import Jira CSV` on `Delivery Reviews` or `Delivery Healthcheck`
-    - **When** uploading a `.csv` file (or pasting CSV / loading sample Jira CSV), mapping CSV columns to PDLC Compass Work Item fields (`key`, `title`, `issueType`, `currentStage`, `parentKey`, `teamName`, `targetStart`, `targetEnd`, `dueDate`, `resolutionDate`, `outcome`, `lessons`), reviewing the live preview table, choosing `Upsert by Jira Key` or `Append New Only`, and clicking `Import N Work Items`
-    - **Then** RFC-4180 quoted fields are parsed accurately, Jira issue types and workflow statuses normalize to PDLC tiers and stages, in-batch and existing `parentKey` links resolve into 1-N `parentWorkItemId` relationships, and all valid items are created or upserted into `state.workItems`.
+  - **AC-FEAT-08.4 (Read-First Separation — No Create/Edit/Delete/Import Controls on Delivery Reviews):**
+    - **Given** the user is on `Delivery Reviews` (`workitems`)
+    - **When** inspecting the page header and deliverable rows
+    - **Then** zero `+ New Deliverable`, `📥 Import Jira CSV`, or row-level edit/delete controls are rendered on `Delivery Reviews` (all work item creation, editing, deletion, and Jira CSV import reside under `Configure & Govern › Deliverables & Jira Import`).
 
 ---
 
@@ -306,7 +314,7 @@ flowchart TD
 - **AC-CAP-02.1 (Menu Composition):**
   - **Given** the sidebar navigation is rendered
   - **When** inspecting buttons under `Inspect & Adapt`
-  - **Then** exactly 3 views appear in order: `Ways of Working Healthcheck` (`healthcheck`), `Delivery Healthcheck` (`run_review`), and `Results Healthcheck` (`results_healthcheck`).
+  - **Then** exactly 3 views appear in order: `Ways of Working Healthcheck` (`healthcheck`), `Delivery Healthcheck` (`run_review`), and `Goals Healthcheck` (`results_healthcheck`).
 - **AC-CAP-02.2 (Immediate Propagation to Review & Insights):**
   - **Given** a user saves a new Ways of Working Healthcheck, Delivery Healthcheck, or Results Healthcheck edit
   - **When** navigating immediately to `qbr`, `portfolio`, `trends`, or `workitems`
@@ -360,11 +368,11 @@ flowchart TD
 
 ---
 
-#### `FEAT-11`: Results Healthcheck
+#### `FEAT-11`: Goals Healthcheck
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-02`
 - **View Key:** `results_healthcheck`
-- **Description:** Quarterly KPI actuals and commentary capture across the **current quarter and previous 3 quarters** (4-quarter window), distinguishing auto-derived live telemetry (`⚡ Live Telemetry` for `TTM`, `TTE`, `Q-GREEN`) from manual overrides (`✎ Override` + one-click `↺ Reset`), persisting timestamped snapshots via `💾 Save Snapshot`, and organizing teams into collapsible cards with live G/A/R attainment badges.
+- **Description:** Quarterly Goal actuals and commentary capture across the **current quarter and previous 3 quarters** (4-quarter window), distinguishing auto-derived live telemetry (`⚡ Live Telemetry` for `TTM`, `TTE`, `Q-GREEN`) from manual overrides (`✎ Override` + one-click `↺ Reset`), persisting timestamped snapshots via `💾 Save Snapshot`, and organizing teams into collapsible cards with live G/A/R attainment badges.
 - **Acceptance Criteria:**
   - **AC-FEAT-11.1 (4-Quarter Editable Window & Live vs. Manual Override Transparency):**
     - **Given** the user is on `Results Healthcheck` for the current quarter
@@ -381,19 +389,19 @@ flowchart TD
 
 ---
 
-### `CAP-03`: Configure & Govern — Operating Model, Role Blueprints, OKRs & Ways of Working Administration
+### `CAP-03`: Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working & Deliverables Administration
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-12`, `FEAT-13`, `FEAT-14`, `FEAT-15`
+- **Child Keys:** `FEAT-12`, `FEAT-13`, `FEAT-14`, `FEAT-15`, `FEAT-22`
 - **Named User Groups & Capability Statement:**
-  Gives **Portfolio Agile PMO Leads, COO / Operating Model Governors, and Product & Engineering Leaders** controlled administration over the 4-tier organization hierarchy, Standard Operating Model role blueprints and deviation approvals, multi-quarter OKR targets and vertical alignment, and versioned Ways of Working procedures and stage goals.
+  Gives **Portfolio Agile PMO Leads, COO / Operating Model Governors, and Product & Engineering Leaders** controlled administration over the 4-tier organization hierarchy, Standard Operating Model role blueprints and deviation approvals, multi-quarter Goal targets and vertical alignment, versioned Ways of Working procedures and stage goals, and 4-tier Deliverable creation, maintenance, and Jira CSV ingestion.
 
 #### Acceptance Criteria (`CAP-03`)
 - **AC-CAP-03.1 (Menu Composition):**
   - **Given** the sidebar navigation is rendered
   - **When** inspecting buttons under `Configure & Govern`
-  - **Then** exactly 4 views appear in order: `Organization Structure` (`org`), `Role Blueprint & Roster` (`som`), `Quarterly OKRs & Alignment` (`kpis`), and `Ways of Working & Goals` (`config_wow`).
+  - **Then** exactly 5 views appear in order: `Organization Structure` (`org`), `Role Blueprint & Roster` (`som`), `Quarterly Goals & Alignment` (`kpis`), `Ways of Working & Goals` (`config_wow`), and `Deliverables & Jira Import` (`config_deliverables`).
 - **AC-CAP-03.2 (Governance Invariants Enforced on Write):**
   - **Given** a user saves changes in `Configure & Govern`
   - **When** publishing a procedure version, assigning `A` in RACI, or escalating a role deviation
@@ -422,11 +430,11 @@ flowchart TD
 
 ---
 
-#### `FEAT-13`: Role Blueprint & Roster (incl. Governance Deviation Queue)
+#### `FEAT-13`: Role Blueprint & Roster (incl. Default Level Blueprints & Governance Deviation Queue)
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-03`
 - **View Key:** `som`
-- **Description:** Manages Standard Operating Model role assignments per org level and governs Non-Blueprint Role Deviations through the `Portfolio Agile PMO → COO` workflow, offering both a **`🏛️ Team Roster`** mode and an enterprise/scoped **`⚖️ Deviation Queue`** inbox so PMO and COO can action all pending deviations without switching teams one by one.
+- **Description:** Manages Standard Operating Model role assignments per org level, lets governors configure the **Default Role Blueprint for each org level** (`Portfolio`, `Journey Lab`, `Domain`, `Squad`), and governs Non-Blueprint Role Deviations through the `Portfolio Agile PMO → COO` workflow, offering **`🏛️ Team Roster`**, **`📐 Default Blueprints`**, and **`⚖️ Deviation Queue`** modes.
 - **Acceptance Criteria:**
   - **AC-FEAT-13.1 (Role Blueprint Assignment & Fill Status):**
     - **Given** the user is in `Team Roster` mode on `som`
@@ -436,31 +444,35 @@ flowchart TD
     - **Given** the user switches to `⚖️ Deviation Queue` on `som` with `All Portfolios` scope
     - **When** clicking `PMO: Escalate →` on a `pending_pmo` deviation and then `COO: Approve ✓` on an `escalated_coo` deviation
     - **Then** the deviation transitions `pending_pmo → escalated_coo → approved_coo` with audit notes/date recorded, disappears from the `Action Needed` filter once approved, and suppresses the single-team fallback banner while in `queue` mode.
+  - **AC-FEAT-13.3 (Configurable Default Role Blueprints per Level & Live Propagation):**
+    - **Given** the user switches to `📐 Default Blueprints` on `som`
+    - **When** adding a new default role (e.g., `Site Reliability Architect`) to the `Squad` blueprint, editing a role name, removing a non-PMO role, or clicking `↺ Reset Defaults`
+    - **Then** `state.blueprintRoles[level]` updates and persists to `localStorage`, the Portfolio PMO governance role and at least 1 role per level remain protected from deletion, and the updated blueprint roles propagate immediately to `Team Roster`, `Ways of Working` RACI grids, `Playbooks`, and `QBR` Section 03 Blueprint Fill Rate.
 
 ---
 
-#### `FEAT-14`: Quarterly OKRs & Alignment
+#### `FEAT-14`: Quarterly Goals & Alignment
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-03`
 - **View Key:** `kpis`
-- **Description:** Multi-quarter OKR target and vertical-alignment manager covering the **current quarter and up to 5 quarters in advance** (6 quarters), displaying `Planned` status for future quarters (never live current-quarter actuals), providing optional **Measurement Methodology & Documentation URLs** (`docUrl`), and offering a **`📋 Team Tables` | `🌳 Alignment Tree`** view switcher with **`⚠️ Orphan OKRs`** detection and inline parent mapping.
+- **Description:** Multi-quarter Goal target and vertical-alignment manager covering the **current quarter and up to 5 quarters in advance** (6 quarters), displaying `Planned` status for future quarters (never live current-quarter actuals), providing optional **Measurement Methodology & Documentation URLs** (`docUrl`), and offering a **`📋 Team Tables` | `🌳 Alignment Tree`** view switcher with **`⚠️ Orphan Goals`** detection and inline parent mapping.
 - **Acceptance Criteria:**
   - **AC-FEAT-14.1 (Future-Quarter Planning Integrity — No Stale Live Actuals):**
     - **Given** the user selects any future quarter (`QUARTERS[1]` through `QUARTERS[5]`, i.e., `+1Q` to `+5Q`) in `Planning Quarter`
-    - **When** `renderKpis()` renders
+    - **When** `QuarterlyOkrsView` renders
     - **Then** the header shows `Future Planning`, every row displays `—` and `Planned` (never `Goal Met` or live `TTM`/`TTE`/`Q-GREEN` actuals from the current quarter), and the `Capture Actuals →` shortcut is hidden.
-  - **AC-FEAT-14.2 (OKR Alignment Tree & Orphan Detection):**
-    - **Given** at least one non-Portfolio OKR has an empty `parentKpiRef`
-    - **When** switching to `🌳 Alignment Tree` or toggling `⚠️ Orphan OKRs` in `📋 Team Tables`
-    - **Then** the `Orphan OKRs` counter equals the exact number of unmapped non-Portfolio OKRs in scope, Tree view displays an `Unmapped / Orphan OKRs` alert with inline parent `<select>` mapping, and selecting a parent OKR moves that node under its parent branch and decrements `orphanCount` by 1.
+  - **AC-FEAT-14.2 (Goal Alignment Tree & Orphan Detection):**
+    - **Given** at least one non-Portfolio Goal has an empty `parentKpiRef`
+    - **When** switching to `🌳 Alignment Tree` or toggling `⚠️ Orphan Goals` in `📋 Team Tables`
+    - **Then** the `Orphan Goals` counter equals the exact number of unmapped non-Portfolio Goals in scope, Tree view displays an `Unmapped / Orphan Goals` alert with inline parent `<select>` mapping, and selecting a parent Goal moves that node under its parent branch and decrements `orphanCount` by 1.
   - **AC-FEAT-14.3 (Methodology Documentation URL Support):**
-    - **Given** the user adds or edits a `docUrl` on an OKR via the Add/Edit OKR drawer
+    - **Given** the user adds or edits a `docUrl` on a Goal via the Add/Edit Goal drawer
     - **When** saving a valid URL
-    - **Then** a clickable `🔗 Methodology Docs` anchor (`target="_blank"`, `rel="noopener noreferrer"`) renders on that OKR in `kpis`, `results_healthcheck`, and `qbr`.
-  - **AC-FEAT-14.4 (OKR Deletion with Built-In Protection & Dangling-Reference Cleanup):**
-    - **Given** the user is on `Quarterly OKRs & Alignment`
-    - **When** clicking `✕` (`delete-okr-<CODE>`) on a non-built-in OKR
-    - **Then** the OKR is removed from its quarterly KPI record, any child OKRs referencing it via `parentKpiRef` have their parent link cleared cleanly, and required built-in flow OKRs (`TTM`, `TTE`) remain protected without a delete control.
+    - **Then** a clickable `🔗 Methodology Docs` anchor (`target="_blank"`, `rel="noopener noreferrer"`) renders on that Goal in `kpis` and `results_healthcheck` (while executive `qbr` intentionally hides methodology links for visual clarity).
+  - **AC-FEAT-14.4 (Goal Deletion with Built-In Protection & Dangling-Reference Cleanup):**
+    - **Given** the user is on `Quarterly Goals & Alignment`
+    - **When** clicking `✕` (`delete-okr-<CODE>`) on a non-built-in Goal
+    - **Then** the Goal is removed from its quarterly KPI record, any child Goals referencing it via `parentKpiRef` have their parent link cleared cleanly, and required built-in flow Goals (`TTM`, `TTE`) remain protected without a delete control.
 
 ---
 
@@ -478,6 +490,27 @@ flowchart TD
     - **Given** the user opens the Procedure Drawer for a stage
     - **When** assigning `A` to a second role and attempting to save with a numeric-only version name (e.g., `v1.0` or `2.3`)
     - **Then** the previous `A` role automatically shifts to `R` (maintaining strictly 1 `A`), saving a numeric-only version name is blocked with validation feedback, and saving a descriptive name logs a new entry in `state.approachVersions` (including `unitId: '__default__'` for Default edits).
+
+---
+
+#### `FEAT-22`: Deliverables & Jira Import
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-03`
+- **View Key:** `config_deliverables`
+- **Description:** Dedicated **Configure & Govern** administration workspace (`Deliverables & Jira Import`) using the 4-tier Delivery Scope Bar (`Portfolio › Portfolio Epic › Business Epic › Capability › Feature`) to create new deliverables (`+ New Deliverable`), edit existing deliverables (`✎`), delete deliverables (`🗑️` with safe child promotion), and bulk-import deliverables from Jira CSV exports (`📥 Import Jira CSV`) with RFC-4180 parsing, interactive column mapping, live preview, Upsert/Append modes, and automatic 1-N `Parent Key` resolution.
+- **Acceptance Criteria:**
+  - **AC-FEAT-22.1 (Work Item Create, Edit & Delete Lifecycle):**
+    - **Given** the user is on `Configure & Govern › Deliverables & Jira Import` (`config_deliverables`)
+    - **When** clicking `+ New Deliverable` to create a work item, clicking `✎` to edit its title/tier/parent/dates/Goal, and clicking `🗑️` to delete it
+    - **Then** the work item is immediately created in `state.workItems`, updates propagate across `Delivery Reviews` and `QBR`, and deletion removes the item while cleanly detaching any child `parentWorkItemId` references.
+  - **AC-FEAT-22.2 (Jira CSV Import with Interactive Column Mapping):**
+    - **Given** the user clicks `📥 Import Jira CSV` on `Deliverables & Jira Import`
+    - **When** uploading a `.csv` file (or pasting CSV / loading sample Jira CSV), mapping CSV columns to PDLC Compass Work Item fields (`key`, `title`, `issueType`, `currentStage`, `parentKey`, `teamName`, `targetStart`, `targetEnd`, `dueDate`, `resolutionDate`, `outcome`, `lessons`), reviewing the live preview table, choosing `Upsert by Jira Key` or `Append New Only`, and clicking `Import N Work Items`
+    - **Then** RFC-4180 quoted fields are parsed accurately, Jira issue types and workflow statuses normalize to PDLC tiers and stages, in-batch and existing `parentKey` links resolve into 1-N `parentWorkItemId` relationships, and all valid items are created or upserted into `state.workItems`.
+  - **AC-FEAT-22.3 (Delivery Scope Bar & Immediate Cross-View Propagation):**
+    - **Given** deliverables are created or imported on `config_deliverables`
+    - **When** navigating to `Delivery Reviews` (`workitems`), `Delivery Healthcheck` (`run_review`), or `Quarterly Business Review` (`qbr`)
+    - **Then** `#pageScopeBar` on `config_deliverables` renders the Delivery hierarchy selectors, and all newly created/imported items appear immediately across the downstream views.
 
 ---
 
@@ -513,10 +546,10 @@ flowchart TD
 
 ---
 
-#### `FEAT-17`: Appearance & Theme Switching (System / Light / Dark)
+#### `FEAT-17`: Appearance, Official ADS Color Alignment & Theme Switching (System / Light / Dark)
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-04`
-- **Description:** Atlassian Design System (ADS) theme engine supporting `System` (default, tracking `prefers-color-scheme`), `Light`, and `Dark` preferences persisted in `localStorage` (`pdlc-compass:theme-pref`), dynamically re-theming both CSS tokens and inline SVG charts (Trend chart & QBR chart).
+- **Description:** Official Atlassian Design System (ADS) Light & Dark theme engine supporting `System` (default, tracking `prefers-color-scheme`), `Light`, and `Dark` preferences persisted in `localStorage` (`pdlc-compass:theme-pref`), enforcing ADS inverse button/toast contrast, high-contrast `<select>` / `<option>` styling in both themes, and dynamic re-theming of inline SVG charts (Trend chart & QBR chart).
 - **Acceptance Criteria:**
   - **AC-FEAT-17.1 (Theme Token Application & Persistence):**
     - **Given** the user clicks `🌙 Dark` and then `☀ Light` in `#themeSwitcher`
@@ -526,6 +559,10 @@ flowchart TD
     - **Given** no theme preference is stored in `localStorage`
     - **When** the application initializes
     - **Then** `themePreference` defaults to `'system'` and follows `window.matchMedia('(prefers-color-scheme: dark)')`.
+  - **AC-FEAT-17.3 (Official ADS Token, Inverse Contrast & High-Contrast Dropdown Compliance):**
+    - **Given** Light or Dark theme is active
+    - **When** inspecting CSS tokens in `src/index.css`
+    - **Then** `:root` and `:root[data-theme="dark"]` declare explicit `color-scheme`, high-contrast `--select-bg`/`--select-text`/`--select-option-bg`/`--select-option-text` tokens, and official ADS `--primary-btn-text` (`#ffffff` light / `#1d2125` dark) and `--toast-bg`/`--toast-text` inverse tokens.
 
 ---
 
@@ -574,3 +611,23 @@ flowchart TD
     - **Given** the user has modified demo data and clicks `↺ Reset` (confirming the dialog)
     - **When** `resetDemoData()` executes
     - **Then** `localStorage.removeItem('pdlc-compass:state-v1')` runs, all persisted collections match `DEFAULT_DEMO_SNAPSHOT` byte-for-byte, and if `localStorage` contains malformed JSON or mismatched schema version on load, `hydrateAppState()` fails safely without crashing startup.
+
+---
+
+#### `FEAT-21`: 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Unmistakable visual disambiguation system using official Atlassian Design System (ADS) Accent Tokens — **ADS Purple (`P`)** for `🧭 WoW Metric`, **ADS Teal (`T`)** for `📦 Delivery Metric`, and **ADS Magenta (`M`)** for `🎯 Goals Metric` — with high-contrast solid saturated pills (`#ffffff` text) and rich `200`/`1000` tints so users never confuse Ways of Working, Delivery, and Goals metrics (or mistake them for RAG Green/Amber/Red lozenges).
+- **Acceptance Criteria:**
+  - **AC-FEAT-21.1 (Sidebar Pillar Indicators & Persistent Metric Pillars Key):**
+    - **Given** the application shell is rendered
+    - **When** inspecting the left navigation sidebar
+    - **Then** metric-bearing views display matching `.pillar-dot-wow`, `.pillar-dot-delivery`, or `.pillar-dot-goals` indicators and the sidebar footer renders the `.sidebar-metric-key` legend explaining `WoW`, `Delivery`, and `Goals`.
+  - **AC-FEAT-21.2 (Page Header Pillar Badges, Multi-Pillar Legend Strips & Section Accents):**
+    - **Given** the user navigates across single-pillar views (`Ways of Working Healthcheck`, `Delivery Healthcheck`, `Goals Healthcheck`, `Quarterly Goals & Alignment`) and multi-pillar views (`Quarterly Business Review`, `Delivery Rollup`, `Ways of Working Improvement`, `Delivery Reviews`)
+    - **When** each view renders
+    - **Then** single-pillar views render their corresponding `.metric-pill-wow`, `.metric-pill-delivery`, or `.metric-pill-goals` header pill, multi-pillar views render a `.metric-legend-bar` key explaining all pillars on screen, and QBR KPI cards and Sections 01/02/03 carry matching `.metric-goals` / `.metric-delivery` / `.metric-wow` top/left borders.
+  - **AC-FEAT-21.3 (Grouped Table Headers, Chart Key & QBR Presentation Slide Consistency):**
+    - **Given** the user views `Delivery Rollup`, `Delivery Reviews`, `Ways of Working Improvement`, or generates the 6-slide QBR presentation HTML
+    - **When** inspecting the tables, chart key, and slides
+    - **Then** `Delivery Rollup` and `Delivery Reviews` display 2-row grouped table headers (`.th-group-wow`, `.th-group-delivery`, `.th-group-goals`), the `Ways of Working Improvement` Chart Key tags each legend group with its pillar pill, and QBR Slides 1–5 display matching solid `.mpill-wow`, `.mpill-delivery`, and `.mpill-goals` badges.

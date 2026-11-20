@@ -5,6 +5,7 @@ import { computeCopPeerInsights, resolveCopPeers } from '@/domain/compareEngine'
 import { computeStageRagMap } from '@/domain/qualityModel';
 import { getLatestHealthcheck, getStageProcedure } from '@/domain/orgHelpers';
 import { LevelTag, RagBadge, RagCompactBarCell } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const CompareView: React.FC = () => {
   const { state, openDrawer, logCopInsightAction } = useApp();
@@ -15,6 +16,7 @@ export const CompareView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Community of Practice — Peer Benchmarking <LevelTag level={level} />
           </h1>

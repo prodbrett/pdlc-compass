@@ -3,6 +3,7 @@ import { LEVEL_INFO } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, RaciGrid, SingleTeamPickerCard } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const WaysOfWorkingView: React.FC = () => {
   const { state } = useApp();
@@ -13,6 +14,7 @@ export const WaysOfWorkingView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
             <h1 className="page-title">Ways of Working</h1>
             <p className="page-desc">
               Select a level&apos;s <strong>Default Ways of Working</strong> or an individual team to inspect its RACI matrix, procedures, Documentation links, and SOP checklists.
@@ -34,6 +36,7 @@ export const WaysOfWorkingView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Ways of Working — {unit.name} <LevelTag level={level} />{' '}
             {isDefault && <span className="badge badge-approved">Standard Default</span>}

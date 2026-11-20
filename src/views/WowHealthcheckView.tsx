@@ -5,6 +5,7 @@ import { useApp } from '@/state/AppContext';
 import { computeStageRagMap, computeStandardRagDist } from '@/domain/qualityModel';
 import { getLatestHealthcheck, resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, RagBadge, RagDistLozenges, SingleTeamPickerCard } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const WowHealthcheckView: React.FC = () => {
   const { state, updateState, openDrawer, showToast, toggleImprovementAction } = useApp();
@@ -40,6 +41,7 @@ export const WowHealthcheckView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
             <h1 className="page-title">Ways of Working Healthcheck</h1>
             <p className="page-desc">
               Select a single team below to run its <strong>Ways of Working Healthcheck</strong> (strictly that team&apos;s level-specific checks; no child teams, no TTM/TTE inputs).
@@ -124,6 +126,7 @@ export const WowHealthcheckView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Ways of Working Healthcheck — {unit.name} <LevelTag level={level} />
           </h1>
@@ -137,11 +140,11 @@ export const WowHealthcheckView: React.FC = () => {
         </button>
       </div>
 
-      <div className="card" style={{ marginBottom: 16, background: 'var(--primary-soft)', borderColor: 'var(--primary)' }}>
+      <div className="card metric-section-wow" style={{ marginBottom: 16, background: 'var(--pillar-wow-bg)', borderColor: 'var(--pillar-wow)' }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
           <div>
-            <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--primary)', textTransform: 'uppercase' }}>
-              📊 Standard Checks RAG Distribution (Charted)
+            <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--pillar-wow-text)', textTransform: 'uppercase' }}>
+              🧭 WoW Standard Checks RAG Distribution (Charted)
             </div>
             <div style={{ marginTop: 4, display: 'flex', gap: 8, alignItems: 'center' }}>
               <RagDistLozenges dist={stdDist} />

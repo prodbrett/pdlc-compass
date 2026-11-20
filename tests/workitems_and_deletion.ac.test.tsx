@@ -78,29 +78,38 @@ PUR-44,"Updated Checkout Journey Title",Business Epic,Released,PF-12,Purchase & 
     expect(screen.queryByTestId('org-card-sq_growth')).toBeNull();
   });
 
-  it('AC-FEAT-14.4: Quarterly OKRs deletes non-built-in OKRs and keeps required built-in TTM/TTE protected', async () => {
+  it('AC-FEAT-14.4: Quarterly Goals deletes non-built-in Goals and keeps required built-in TTM/TTE protected', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Quarterly OKRs & Alignment/i }));
+    await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
 
-    // Delete a non-built-in OKR (REV-CONV on pf_consumer)
+    // Delete a non-built-in Goal (REV-CONV on pf_consumer)
     const delBtn = screen.getByTestId('delete-okr-REV-CONV');
     await user.click(delBtn);
     expect(screen.queryByTestId('delete-okr-REV-CONV')).toBeNull();
-    expect(screen.getByTestId('toast').textContent).toMatch(/Removed OKR/i);
+    expect(screen.getByTestId('toast').textContent).toMatch(/Removed Goal/i);
 
     // Required TTM/TTE OKRs do not have delete buttons
     expect(screen.queryByTestId('delete-okr-TTM')).toBeNull();
     expect(screen.queryByTestId('delete-okr-TTE')).toBeNull();
   });
 
-  it('AC-FEAT-08.4 & AC-FEAT-10.4: Work Items can be created, edited, and deleted cleanly', async () => {
+  it('AC-FEAT-08.4 & AC-FEAT-22.1: Delivery Reviews hides create/import controls; Configure & Govern > Deliverables & Jira Import supports full work item CRUD', async () => {
     const user = userEvent.setup();
     render(<App />);
+
+    // Verify Delivery Reviews is strictly read-first (no Create or Import Jira CSV buttons)
     await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
+    expect(screen.queryByRole('button', { name: /\+ New Deliverable/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Import Jira CSV/i })).toBeNull();
+
+    // Navigate to Configure & Govern > Deliverables & Jira Import
+    await user.click(screen.getByRole('button', { name: /Deliverables & Jira Import/i }));
+    expect(screen.getByLabelText(/Portfolio Epic scope/i)).toBeInTheDocument();
 
     // Create a new deliverable
-    await user.click(screen.getByRole('button', { name: /\+ New Deliverable/i }));
+    const newButtons = screen.getAllByRole('button', { name: /\+ New Deliverable/i });
+    await user.click(newButtons[0]);
     const drawer = screen.getByTestId('drawer-backdrop');
     expect(drawer).toHaveClass('open');
 
@@ -126,12 +135,13 @@ PUR-44,"Updated Checkout Journey Title",Business Epic,Released,PF-12,Purchase & 
     expect(screen.queryByTestId('delete-wi-PUR-900')).toBeNull();
   });
 
-  it('AC-FEAT-08.5: Jira CSV Import drawer allows column mapping, previews rows, and imports linked work items', async () => {
+  it('AC-FEAT-22.2..22.3: Jira CSV Import on Deliverables & Jira Import maps columns, previews rows, imports linked work items & propagates to Delivery Reviews', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
+    await user.click(screen.getByRole('button', { name: /Deliverables & Jira Import/i }));
 
-    await user.click(screen.getByRole('button', { name: /Import Jira CSV/i }));
+    const importButtons = screen.getAllByRole('button', { name: /Import Jira CSV/i });
+    await user.click(importButtons[0]);
     const drawer = screen.getByTestId('drawer-backdrop');
     expect(drawer).toHaveClass('open');
 
@@ -154,7 +164,8 @@ PUR-44,"Updated Checkout Journey Title",Business Epic,Released,PF-12,Purchase & 
     await user.click(within(drawer).getByRole('button', { name: /Import 3 Work Items/i }));
     expect(screen.getByTestId('toast').textContent).toMatch(/Imported 3 created/i);
 
-    // Imported items appear in Delivery Reviews hierarchy
+    // Imported items propagate immediately to Delivery Reviews hierarchy
+    await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
     await user.click(screen.getByRole('button', { name: /Expand All/i }));
     expect(screen.getAllByText(/One-Click Guest Address Autofill/i).length).toBeGreaterThan(0);
     expect(SAMPLE_JIRA_CSV).toContain('PUR-88');

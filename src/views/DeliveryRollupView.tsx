@@ -6,6 +6,7 @@ import { computeStageRagMap, evaluateKpiStatus, isImprovementActionOverdue } fro
 import { getLatestHealthcheck, resolveFocusedContext } from '@/domain/orgHelpers';
 import { getTtmTteTargets } from '@/domain/kpiEngine';
 import { LevelTag, RagBadge, RagCompactBarCell } from '@/components/common/Badges';
+import { MetricLegendBar } from '@/components/ui/MetricPillar';
 
 export const DeliveryRollupView: React.FC = () => {
   const { state, updateState, setScope, openDrawer } = useApp();
@@ -195,15 +196,21 @@ export const DeliveryRollupView: React.FC = () => {
         </div>
       </div>
 
+      <MetricLegendBar pillars={['wow', 'delivery']} />
+
       <div className="card" style={{ overflowX: 'auto' }}>
         <table className="data-table" data-testid="rollup-table">
           <thead>
             <tr>
-              <th style={{ minWidth: 300 }}>Guiding Team Hierarchy</th>
-              {STAGES.map((st) => <th key={st.id}>{st.code}</th>)}
-              <th>TTE</th>
-              <th>TTM</th>
-              <th>Inspect</th>
+              <th rowSpan={2} style={{ minWidth: 300, verticalAlign: 'bottom' }}>Guiding Team Hierarchy</th>
+              <th colSpan={7} className="th-group-wow">🧭 WoW Metrics · Stage Healthcheck RAG</th>
+              <th colSpan={2} className="th-group-delivery">📦 Delivery Metrics · Flow</th>
+              <th rowSpan={2} style={{ verticalAlign: 'bottom' }}>Inspect</th>
+            </tr>
+            <tr>
+              {STAGES.map((st) => <th key={st.id} className="th-sub-wow">{st.code}</th>)}
+              <th className="th-sub-delivery">TTE</th>
+              <th className="th-sub-delivery">TTM</th>
             </tr>
           </thead>
           <tbody>{rows}</tbody>

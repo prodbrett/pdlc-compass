@@ -3,6 +3,7 @@ import { LEVEL_INFO, SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { getEffectiveRolesForUnit, getStageProcedure, resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, SingleTeamPickerCard } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const PlaybooksView: React.FC = () => {
   const { state, updateState, openDrawer } = useApp();
@@ -13,6 +14,7 @@ export const PlaybooksView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
             <h1 className="page-title">Playbooks</h1>
             <p className="page-desc">
               Select a level&apos;s <strong>Default Ways of Working</strong> or a specific team and role to view an actionable guide across all 7 PDLC stages.
@@ -30,7 +32,7 @@ export const PlaybooksView: React.FC = () => {
   }
 
   const { level, unit, isDefault } = selected;
-  const roles = getEffectiveRolesForUnit(level, unit);
+  const roles = getEffectiveRolesForUnit(state, level, unit);
   const role = roles.find((r) => r.id === state.onboardingRoleId) || roles[0];
   const assignedHolder = !isDefault ? unit.blueprintAssignments?.[role.id] || '' : '';
 
@@ -47,6 +49,7 @@ export const PlaybooksView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Playbooks — {unit.name} <LevelTag level={level} />{' '}
             {isDefault && <span className="badge badge-approved">Standard Default</span>}

@@ -6,6 +6,7 @@ import { computeRagDistFromCounts, evaluateKpiStatus, isImprovementActionOverdue
 import { getUnitsForLevel } from '@/domain/orgHelpers';
 import { LevelTag, RagBadge, RagDistLozenges } from '@/components/common/Badges';
 import { RagTrendChart } from '@/components/charts/RagTrendChart';
+import { MetricLegendBar, MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const TrendsView: React.FC = () => {
   const { state, updateState, openDrawer, openDeliveryReviewForItem, toggleImprovementAction } = useApp();
@@ -33,30 +34,44 @@ export const TrendsView: React.FC = () => {
         </div>
       </div>
 
+      <MetricLegendBar pillars={['wow', 'delivery']} />
+
       <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
+        <div className="kpi-card metric-wow">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
+            <MetricPillarPill pillar="wow" />
+          </div>
           <div style={{ margin: '8px 0 6px' }}><RagDistLozenges dist={dLatest} /></div>
           <div className="kpi-meta">{dLatest.green}G · {dLatest.amber}A · {dLatest.red}R ({dLatest.total} checks)</div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>
+        <div className="kpi-card metric-delivery">
+          <div className="kpi-card-head">
+            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>
+            <MetricPillarPill pillar="delivery" />
+          </div>
           <div className="kpi-value">
             {latestPt ? `${latestPt.ttmDays}d` : '—'}
             {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag} label={evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label} />}
           </div>
           <div className="kpi-meta">Goal ≤{kpi.ttm.goal}d · Min ≤{kpi.ttm.minExpected}d</div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>
+        <div className="kpi-card metric-delivery">
+          <div className="kpi-card-head">
+            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>
+            <MetricPillarPill pillar="delivery" />
+          </div>
           <div className="kpi-value">
             {latestPt ? `${latestPt.tteDays}d` : '—'}
             {latestPt && <RagBadge rag={evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag} label={evaluateKpiStatus(latestPt.tteDays, kpi.tte).label} />}
           </div>
           <div className="kpi-meta">Goal ≤{kpi.tte.goal}d · Min ≤{kpi.tte.minExpected}d</div>
         </div>
-        <div className="kpi-card">
-          <div className="kpi-label">Improvement (First → Latest)</div>
+        <div className="kpi-card metric-wow">
+          <div className="kpi-card-head">
+            <div className="kpi-label">Improvement (First → Latest)</div>
+            <MetricPillarPill pillar="wow" />
+          </div>
           <div className="kpi-value">
             {greenShift !== null ? (
               <RagBadge rag={greenShift >= 0 ? 'green' : 'red'} label={`${greenShift >= 0 ? '+' : ''}${greenShift}% Green`} />
@@ -72,11 +87,23 @@ export const TrendsView: React.FC = () => {
           <h2 className="card-title" style={{ margin: 0 }}>
             {ragLevelLabel}-Level RAG % Improvement Over Time{stageTitleTag} + TTM / TTE &amp; Milestones
           </h2>
-          <div style={{ display: 'flex', gap: 12, fontSize: 12, flexWrap: 'wrap' }}>
-            <label><input type="checkbox" checked={state.chartToggles.ttm} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, ttm: e.target.checked } }))} /> TTM &amp; Targets</label>
-            <label><input type="checkbox" checked={state.chartToggles.tte} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, tte: e.target.checked } }))} /> TTE &amp; Targets</label>
-            <label><input type="checkbox" checked={state.chartToggles.versions} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, versions: e.target.checked } }))} /> WoW Versions</label>
-            <label><input type="checkbox" checked={state.chartToggles.resolvedItems} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, resolvedItems: e.target.checked } }))} /> Resolved Items ({resolvedItems.length})</label>
+          <div style={{ display: 'flex', gap: 12, fontSize: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={state.chartToggles.ttm} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, ttm: e.target.checked } }))} />
+              <span style={{ color: 'var(--primary)', fontWeight: 700 }}>TTM &amp; Targets</span>
+            </label>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={state.chartToggles.tte} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, tte: e.target.checked } }))} />
+              <span style={{ color: 'var(--cyan)', fontWeight: 700 }}>TTE &amp; Targets</span>
+            </label>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={state.chartToggles.versions} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, versions: e.target.checked } }))} />
+              <span style={{ color: 'var(--violet)', fontWeight: 700 }}>WoW Versions</span>
+            </label>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={state.chartToggles.resolvedItems} onChange={(e) => updateState((p) => ({ ...p, chartToggles: { ...p.chartToggles, resolvedItems: e.target.checked } }))} />
+              <span>Delivered {LEVEL_INFO[ragLevel].jiraType}s ({resolvedItems.length})</span>
+            </label>
           </div>
         </div>
 
@@ -90,27 +117,126 @@ export const TrendsView: React.FC = () => {
           ))}
         </div>
 
-        <RagTrendChart td={td} />
+        <div className="chart-wrap">
+          <RagTrendChart td={td} />
+        </div>
+
+        {/* Chart Key / Legend */}
+        <div
+          style={{
+            marginTop: 12,
+            padding: '10px 12px',
+            background: 'var(--bg-canvas)',
+            border: '1px solid var(--border)',
+            borderRadius: 'var(--radius)',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+            gap: '10px 16px',
+            fontSize: 11.5,
+            color: 'var(--text-muted)',
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <MetricPillarPill pillar="wow" label="WoW" />
+              <span style={{ fontWeight: 700, color: 'var(--text)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                RAG Healthcheck Distribution
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              <RagBadge rag="green" label="Green" /> <span>High quality</span>
+              <RagBadge rag="amber" label="Amber" /> <span>Partial / risk</span>
+              <RagBadge rag="red" label="Red" /> <span>Action needed</span>
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <MetricPillarPill pillar="delivery" label="Delivery" />
+              <span style={{ fontWeight: 700, color: 'var(--primary)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                TTM — Time to Market (Blue)
+              </span>
+            </div>
+            <div>
+              <span style={{ display: 'inline-block', width: 18, borderTop: '2px solid var(--primary)', verticalAlign: 'middle', marginRight: 5 }} />
+              Actual days ·{' '}
+              <span style={{ display: 'inline-block', width: 16, borderTop: '1.5px dotted var(--primary)', verticalAlign: 'middle', margin: '0 4px' }} />
+              Goal ·{' '}
+              <span style={{ display: 'inline-block', width: 16, borderTop: '1.5px dashed var(--primary)', opacity: 0.6, verticalAlign: 'middle', margin: '0 4px' }} />
+              Min
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <MetricPillarPill pillar="delivery" label="Delivery" />
+              <span style={{ fontWeight: 700, color: 'var(--cyan)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                TTE — Time to Elaborate (Teal)
+              </span>
+            </div>
+            <div>
+              <span style={{ display: 'inline-block', width: 18, borderTop: '2px dashed var(--cyan)', verticalAlign: 'middle', marginRight: 5 }} />
+              Actual days ·{' '}
+              <span style={{ display: 'inline-block', width: 16, borderTop: '1.5px dotted var(--cyan)', verticalAlign: 'middle', margin: '0 4px' }} />
+              Goal ·{' '}
+              <span style={{ display: 'inline-block', width: 16, borderTop: '1.5px dashed var(--cyan)', opacity: 0.6, verticalAlign: 'middle', margin: '0 4px' }} />
+              Min
+            </div>
+          </div>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <MetricPillarPill pillar="wow" label="WoW" />
+              <MetricPillarPill pillar="delivery" label="Delivery" />
+              <span style={{ fontWeight: 700, color: 'var(--text)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                Timeline Milestones
+              </span>
+            </div>
+            <div>
+              <span style={{ color: 'var(--pillar-wow-text)', fontWeight: 700 }}>🏷️ WoW Version</span> (WoW change) ·{' '}
+              <span style={{ color: 'var(--pillar-delivery-text)', fontWeight: 700 }}>📦 Delivered Item</span> (Delivery · green = on time, red = late)
+            </div>
+          </div>
+        </div>
 
         {versions.length > 0 && (
-          <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)' }}>WoW Versions:</span>
+          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-soft)', textTransform: 'uppercase' }}>
+              Ways of Working Changes (Click for details):
+            </span>
             {versions.map((v) => (
-              <button key={v.id} type="button" className="btn btn-secondary btn-xs" onClick={() => openDrawer({ type: 'version', versionId: v.id })}>
+              <button
+                key={v.id}
+                type="button"
+                className="btn btn-ghost btn-xs"
+                style={{ background: 'var(--violet-soft)', color: 'var(--violet)', fontWeight: 700 }}
+                onClick={() => openDrawer({ type: 'version', versionId: v.id })}
+              >
                 🏷️ {v.name} ({v.effectiveDate}) ↗
               </button>
             ))}
           </div>
         )}
 
-        {state.chartToggles.resolvedItems && resolvedItems.length > 0 && (
-          <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)' }}>Resolved {LEVEL_INFO[ragLevel].jiraType}s:</span>
-            {resolvedItems.map((w) => (
-              <button key={w.id} type="button" className="btn btn-secondary btn-xs" onClick={() => openDeliveryReviewForItem(w.id)}>
-                📦 {w.key}: {w.title} ↗
-              </button>
-            ))}
+        {state.chartToggles.resolvedItems && (
+          <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid var(--border)', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-soft)', textTransform: 'uppercase' }}>
+              Delivered {LEVEL_INFO[ragLevel].jiraType}s (Click to open Delivery Review):
+            </span>
+            {resolvedItems.length > 0 ? (
+              resolvedItems.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  style={{ background: 'var(--primary-soft)', color: 'var(--primary-text-soft)', fontWeight: 700 }}
+                  onClick={() => openDeliveryReviewForItem(w.id)}
+                >
+                  📦 {w.key}: {w.title} ({w.resolutionDate}) ↗
+                </button>
+              ))
+            ) : (
+              <span style={{ fontSize: 12, color: 'var(--text-soft)' }}>
+                No delivered {LEVEL_INFO[ragLevel].jiraType}s with a Resolution Date logged for this selection yet.
+              </span>
+            )}
           </div>
         )}
       </div>

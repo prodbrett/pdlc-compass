@@ -63,8 +63,8 @@ describe('CAP-02: Inspect & Adapt (FEAT-09 .. FEAT-11) — AC Test Pack', () => 
     const resDateInput = screen.getByLabelText(/Resolution Date/i) as HTMLInputElement;
     expect(resDateInput.disabled).toBe(true);
 
-    // Primary OKR is disabled in Secondary OKRs list
-    const primSelect = screen.getByLabelText(/Primary OKR/i) as HTMLSelectElement;
+    // Primary Goal is disabled in Secondary Goals list
+    const primSelect = screen.getByLabelText(/Primary Goal/i) as HTMLSelectElement;
     const firstValidOkr = Array.from(primSelect.options).find((o) => o.value !== '');
     if (firstValidOkr) {
       await user.selectOptions(primSelect, firstValidOkr.value);
@@ -76,10 +76,10 @@ describe('CAP-02: Inspect & Adapt (FEAT-09 .. FEAT-11) — AC Test Pack', () => 
     expect(screen.getByTestId('toast').textContent).toMatch(/Saved/i);
   });
 
-  it('AC-FEAT-11.1..11.3: Results Healthcheck tracks Live Telemetry vs Override + Reset, persists real Snapshots, and uses collapsible team cards', async () => {
+  it('AC-FEAT-11.1..11.3: Goals Healthcheck tracks Live Telemetry vs Override + Reset, persists real Snapshots, and uses collapsible team cards', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Results Healthcheck/i }));
+    await user.click(screen.getByRole('button', { name: /Goals Healthcheck/i }));
 
     expect(screen.getByText(/Telemetry & Snapshot Status/i)).toBeInTheDocument();
     expect(screen.queryByText(/Editable History Window/i)).toBeNull();

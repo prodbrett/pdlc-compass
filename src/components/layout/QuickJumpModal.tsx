@@ -15,11 +15,12 @@ const QUICK_JUMP_VIEWS: Array<{ id: ViewId; icon: string; title: string; sub: st
   { id: 'workitems', icon: '📦', title: 'Delivery Reviews', sub: 'Review & Insights' },
   { id: 'healthcheck', icon: '🩺', title: 'Ways of Working Healthcheck', sub: 'Inspect & Adapt' },
   { id: 'run_review', icon: '✅', title: 'Delivery Healthcheck', sub: 'Inspect & Adapt' },
-  { id: 'results_healthcheck', icon: '📊', title: 'Results Healthcheck', sub: 'Inspect & Adapt' },
+  { id: 'results_healthcheck', icon: '📊', title: 'Goals Healthcheck', sub: 'Inspect & Adapt' },
   { id: 'org', icon: '🏢', title: 'Organization Structure', sub: 'Configure & Govern' },
   { id: 'som', icon: '🏛️', title: 'Role Blueprint & Roster', sub: 'Configure & Govern' },
-  { id: 'kpis', icon: '🎯', title: 'Quarterly OKRs & Alignment', sub: 'Configure & Govern' },
+  { id: 'kpis', icon: '🎯', title: 'Quarterly Goals & Alignment', sub: 'Configure & Govern' },
   { id: 'config_wow', icon: '⚙️', title: 'Ways of Working & Goals', sub: 'Configure & Govern' },
+  { id: 'config_deliverables', icon: '📥', title: 'Deliverables & Jira Import', sub: 'Configure & Govern' },
 ];
 
 export const QuickJumpModal: React.FC = () => {
@@ -82,10 +83,10 @@ export const QuickJumpModal: React.FC = () => {
         rec.items.forEach((k) => {
           catalog.push({
             key: `k_${k.id}`,
-            kind: 'OKR',
+            kind: 'Goal',
             icon: '🎯',
             title: `${k.code} · ${k.name}`,
-            sub: `${u?.name || rec.ownerId} · Quarterly OKRs`,
+            sub: `${u?.name || rec.ownerId} · Quarterly Goals`,
             search: `${k.code} ${k.name} ${u?.name || ''}`.toLowerCase(),
             run: () => setScope(rec.ownerType, rec.ownerId, 'kpis'),
           });
@@ -115,7 +116,7 @@ export const QuickJumpModal: React.FC = () => {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or OKR..."
+              placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or Goal..."
             />
             <button type="button" className="btn btn-ghost btn-xs" onClick={() => setQuickJumpOpen(false)}>
               Esc

@@ -1,15 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/App';
 
-describe('CAP-03: Configure & Govern (FEAT-12 .. FEAT-15) — AC Test Pack', () => {
-  it('AC-CAP-03.1: Configure & Govern menu displays all 4 views in exact order', () => {
+describe('CAP-03: Configure & Govern (FEAT-12 .. FEAT-15, FEAT-22) — AC Test Pack', () => {
+  it('AC-CAP-03.1: Configure & Govern menu displays all 5 views in exact order', () => {
     render(<App />);
     const configButtons = Array.from(
       document.querySelectorAll('[data-nav-section="configure"] button[data-view]')
     ).map((b) => b.getAttribute('data-view'));
-    expect(configButtons).toEqual(['org', 'som', 'kpis', 'config_wow']);
+    expect(configButtons).toEqual(['org', 'som', 'kpis', 'config_wow', 'config_deliverables']);
   });
 
   it('AC-FEAT-12.1..12.2: Organization Structure cascades columns & Healthcheck shortcut opens that specific team directly', async () => {
@@ -52,10 +52,46 @@ describe('CAP-03: Configure & Govern (FEAT-12 .. FEAT-15) — AC Test Pack', () 
     }
   });
 
-  it('AC-FEAT-14.1..14.3: Quarterly OKRs shows Planned for future quarters, supports Alignment Tree & Orphan detection, and Methodology Docs links', async () => {
+  it('AC-FEAT-13.3: Default Blueprints editor lets governors add, rename, remove, and reset default roles per level with live propagation', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Quarterly OKRs & Alignment/i }));
+    await user.click(screen.getByRole('button', { name: /Role Blueprint & Roster/i }));
+
+    // Open Default Blueprints tab
+    await user.click(screen.getByRole('button', { name: /Default Blueprints/i }));
+    expect(screen.getByRole('heading', { name: /Default Role Blueprints/i })).toBeInTheDocument();
+
+    // Add a new default role to the Squad level blueprint
+    const squadCard = screen.getByTestId('blueprint-card-squad');
+    await user.type(within(squadCard).getByPlaceholderText(/New Squad role name/i), 'Data Reliability Engineer');
+    await user.type(within(squadCard).getByPlaceholderText(/Short label/i), 'DRE');
+    await user.click(within(squadCard).getByRole('button', { name: /\+ Add Role/i }));
+    expect(screen.getByTestId('toast').textContent).toMatch(/Data Reliability Engineer/i);
+
+    // Switch to Team Roster scoped to Checkout Squad -> new default role appears immediately
+    await user.click(screen.getByRole('button', { name: /Team Roster/i }));
+    await user.selectOptions(screen.getByLabelText(/Portfolio scope/i), 'pf_consumer');
+    await user.selectOptions(screen.getByLabelText(/Journey Lab scope/i), 'lab_purchase');
+    await user.selectOptions(screen.getByLabelText(/Domain scope/i), 'dom_payments');
+    await user.selectOptions(screen.getByLabelText(/Squad scope/i), 'sq_checkout');
+    expect(within(document.getElementById('appContent')!).getByText(/Data Reliability Engineer/i)).toBeInTheDocument();
+
+    // Navigate to Ways of Working (Checkout Squad) -> new default role appears in RACI matrix
+    await user.click(screen.getByRole('button', { name: /^🧭 Ways of Working$/i }));
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+    expect(within(document.getElementById('appContent')!).getByText(/Data Reliability Engineer/i)).toBeInTheDocument();
+
+    // Return to Default Blueprints and Reset Defaults for Squad
+    await user.click(screen.getByRole('button', { name: /Role Blueprint & Roster/i }));
+    await user.click(screen.getByRole('button', { name: /Default Blueprints/i }));
+    await user.click(within(screen.getByTestId('blueprint-card-squad')).getByRole('button', { name: /Reset Defaults/i }));
+    expect(screen.getByTestId('toast').textContent).toMatch(/Restored factory default roles/i);
+  });
+
+  it('AC-FEAT-14.1..14.3: Quarterly Goals shows Planned for future quarters, supports Alignment Tree & Orphan detection, and Methodology Docs links', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
 
     // Current quarter shows Methodology Docs links
     expect(screen.getAllByText(/Methodology Docs/i).length).toBeGreaterThan(0);
@@ -70,7 +106,7 @@ describe('CAP-03: Configure & Govern (FEAT-12 .. FEAT-15) — AC Test Pack', () 
     // Switch back to current quarter & toggle Alignment Tree
     await user.selectOptions(qSelect, qSelect.options[0].value);
     await user.click(screen.getByRole('button', { name: /Alignment Tree/i }));
-    expect(screen.getByText(/OKR Alignment Cascade/i)).toBeInTheDocument();
+    expect(screen.getByText(/Goal Alignment Cascade/i)).toBeInTheDocument();
   });
 
   it('AC-FEAT-15.1..15.2: Ways of Working & Stage Goals enforces blank-slate entry, single-Accountable RACI, and rejects numeric-only version names', async () => {

@@ -127,9 +127,9 @@ export function getTeamOkrs(
 export function scheduleStatusInfo(item: WorkItem, todayIso = '2026-11-19'): { rag: RagScore; label: string } {
   if (item.resolutionDate) {
     if (!item.dueDate || item.resolutionDate <= item.dueDate) {
-      return { rag: 'green', label: 'Resolved On Time' };
+      return { rag: 'green', label: 'Delivered On Time' };
     }
-    return { rag: 'red', label: 'Resolved Late' };
+    return { rag: 'red', label: 'Delivered Late' };
   }
   if (item.dueDate && item.dueDate < todayIso) {
     return { rag: 'red', label: 'Past Due' };

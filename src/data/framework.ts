@@ -42,7 +42,7 @@ export const LEVEL_INFO: Record<OrgLevel, LevelInfo> = {
     plural: 'Portfolios',
     jiraType: 'Portfolio Epic',
     focus: 'Enterprise investment guardrails, strategic themes & cross-lab funding.',
-    okrRole: 'Owns Portfolio strategic OKRs plus top-level TTM & TTE flow targets.',
+    okrRole: 'Owns Portfolio strategic Goals plus top-level TTM & TTE flow targets.',
     governance: 'Includes Portfolio Agile PMO Lead who reviews Non-Blueprint Role Deviations and escalates to COO.',
     cssClass: 'lvl-portfolio',
   },
@@ -51,7 +51,7 @@ export const LEVEL_INFO: Record<OrgLevel, LevelInfo> = {
     plural: 'Journey Labs',
     jiraType: 'Business Epic',
     focus: 'End-to-end customer journey outcomes, cross-domain sequencing & Business Epic delivery.',
-    okrRole: 'Owns Journey Lab outcome OKRs aligned to Portfolio OKRs, plus Lab TTM/TTE targets.',
+    okrRole: 'Owns Journey Lab outcome Goals aligned to Portfolio Goals, plus Lab TTM/TTE targets.',
     governance: 'Aggregates Journey Lab standard healthchecks into Portfolio QBR Ways of Working health.',
     cssClass: 'lvl-lab',
   },
@@ -60,7 +60,7 @@ export const LEVEL_INFO: Record<OrgLevel, LevelInfo> = {
     plural: 'Domains',
     jiraType: 'Capability',
     focus: 'Architectural cohesion, shared contracts, SLOs & multi-squad Capability delivery.',
-    okrRole: 'Owns Domain capability/reliability OKRs mapped up to Journey Lab OKRs.',
+    okrRole: 'Owns Domain capability/reliability Goals mapped up to Journey Lab Goals.',
     governance: 'Standard Operating Model domain blueprint with single-Accountable stage governance.',
     cssClass: 'lvl-domain',
   },
@@ -69,7 +69,7 @@ export const LEVEL_INFO: Record<OrgLevel, LevelInfo> = {
     plural: 'Squads',
     jiraType: 'Feature',
     focus: 'Continuous discovery, thin vertical slicing, trunk delivery & Feature outcome verification.',
-    okrRole: 'Owns Squad product & engineering OKRs mapped up to Domain OKRs.',
+    okrRole: 'Owns Squad product & engineering Goals mapped up to Domain Goals.',
     governance: 'Cross-functional persistent squad following Default or self-defined Named Ways of Working.',
     cssClass: 'lvl-squad',
   },
@@ -112,13 +112,13 @@ export const SOPS: Record<string, SopDocument> = {
     title: 'Portfolio Lean Investment & Guardrail SOP',
     docUrl: 'https://docs.pdlc-compass.org/sops/portfolio-guardrails',
     steps: [
-      'Validate strategic theme alignment and OKR hypothesis',
+      'Validate strategic theme alignment and Goal hypothesis',
       'Review capacity allocation against Portfolio funding guardrails',
       'Confirm legal, privacy, and enterprise architecture prerequisites',
       'Publish Lean Business Case decision and funding runway',
     ],
     checklist: [
-      'Explicit OKR target linked to Portfolio Epic',
+      'Explicit Goal target linked to Portfolio Epic',
       'Cost-of-delay / WSJF prioritization recorded',
       'Named single Accountable executive owner assigned',
     ],
@@ -136,7 +136,7 @@ export const SOPS: Record<string, SopDocument> = {
     checklist: [
       'Customer evidence validates problem statement',
       'Cross-domain dependencies explicitly committed',
-      'Primary & Secondary Lab OKRs linked before READY exit',
+      'Primary & Secondary Lab Goals linked before READY exit',
     ],
   },
   sop_dom_arch: {
@@ -161,11 +161,11 @@ export const SOPS: Record<string, SopDocument> = {
     docUrl: 'https://docs.pdlc-compass.org/sops/squad-opportunity-triage',
     steps: [
       'Review incoming customer, support, and stakeholder opportunities',
-      'Score expected OKR impact vs. effort with Tech Lead and Designer',
+      'Score expected Goal impact vs. effort with Tech Lead and Designer',
       'Accept or decline within 5 business days with written rationale',
     ],
     checklist: [
-      'Every accepted item links to an active Squad OKR',
+      'Every accepted item links to an active Squad Goal',
       'No un-triaged items older than 7 days',
     ],
   },
@@ -234,7 +234,7 @@ export const SOPS: Record<string, SopDocument> = {
     steps: [
       'Roll out progressively (5% -> 25% -> 100%) with automated error-budget gates',
       'Record Resolution Date and verify production telemetry health',
-      'Run 14-day Outcome & Lessons Learnt review against Primary OKR',
+      'Run 14-day Outcome & Lessons Learnt review against Primary Goal',
     ],
     checklist: [
       'Zero P1/P2 rollout regressions during canary bake',
@@ -245,7 +245,7 @@ export const SOPS: Record<string, SopDocument> = {
 
 const CHECK_TEMPLATES: Record<StageId, Array<{ key: string; name: string; green: string; red: string }>> = {
   intake: [
-    { key: 'align', name: 'Strategic & OKR Alignment', green: 'Every accepted request explicitly maps to an active OKR.', red: 'Ad-hoc work enters without OKR linkage.' },
+    { key: 'align', name: 'Strategic & Goal Alignment', green: 'Every accepted request explicitly maps to an active Goal.', red: 'Ad-hoc work enters without Goal linkage.' },
     { key: 'sla', name: 'Intake Triage Cadence', green: 'Requests triaged with clear decision within 5 days.', red: 'Un-triaged requests pile up for weeks.' },
     { key: 'clarity', name: 'Problem Framing Quality', green: 'Customer/business problem framed clearly before solutioning.', red: 'Prescribed solutions enter without problem evidence.' },
   ],
@@ -276,7 +276,7 @@ const CHECK_TEMPLATES: Record<StageId, Array<{ key: string; name: string; green:
   ],
   released: [
     { key: 'canary', name: 'Safe Progressive Rollout', green: 'Feature-flagged progressive rollout with zero P1 regressions.', red: 'Big-bang releases causing customer-facing incidents.' },
-    { key: 'outcome', name: 'Measured Outcome Verification', green: 'Post-release outcome measured against Primary OKR within 14d.', red: 'Ship-and-forget with no outcome tracking.' },
+    { key: 'outcome', name: 'Measured Outcome Verification', green: 'Post-release outcome measured against Primary Goal within 14d.', red: 'Ship-and-forget with no outcome tracking.' },
     { key: 'learn', name: 'Lessons Fed Back to Ways of Working', green: 'Retrospective lessons trigger concrete procedure improvements.', red: 'Repeat bottlenecks recur across releases.' },
   ],
 };
@@ -299,20 +299,20 @@ export const DEFAULT_STAGE_GOALS: Record<OrgLevel, Record<StageId, string>> = {
   portfolio: {
     intake: 'Filter enterprise demand against strategic themes and investment guardrails.',
     backlog: 'Sequence Portfolio Epics by cost-of-delay and funding capacity.',
-    ideate: 'Validate Lean Business Cases with measurable Portfolio OKR hypotheses.',
+    ideate: 'Validate Lean Business Cases with measurable Portfolio Goal hypotheses.',
     ready: 'Confirm funding, compliance, and Journey Lab sponsorship prior to execution.',
     in_progress: 'Monitor cross-lab flow, remove systemic escalations, and guard WIP.',
     done: 'Verify enterprise readiness, regulatory sign-offs, and launch alignment.',
-    released: 'Validate Portfolio OKR impact and feed learnings into quarterly funding.',
+    released: 'Validate Portfolio Goal impact and feed learnings into quarterly funding.',
   },
   lab: {
-    intake: 'Triage customer journey opportunities tied directly to Lab OKRs.',
+    intake: 'Triage customer journey opportunities tied directly to Lab Goals.',
     backlog: 'Maintain an outcome-ordered queue of Business Epics across Domains.',
     ideate: 'Co-design journey solutions validated with real customer evidence within TTE.',
     ready: 'Break Business Epics into ready Capabilities with aligned cross-domain contracts.',
     in_progress: 'Drive predictable cross-domain flow and clear blockers rapidly.',
     done: 'Confirm end-to-end journey quality, analytics, and operational readiness.',
-    released: 'Measure customer journey lift against Business Epic Primary OKRs.',
+    released: 'Measure customer journey lift against Business Epic Primary Goals.',
   },
   domain: {
     intake: 'Assess technical & capability demand against Domain architecture & SLOs.',
@@ -324,7 +324,7 @@ export const DEFAULT_STAGE_GOALS: Record<OrgLevel, Record<StageId, string>> = {
     released: 'Confirm capability adoption, SLO compliance, and low operational toil.',
   },
   squad: {
-    intake: 'Triage incoming opportunities weekly against active Squad OKRs.',
+    intake: 'Triage incoming opportunities weekly against active Squad Goals.',
     backlog: 'Keep top backlog small, outcome-ordered, and free of stale work.',
     ideate: 'Run Product Trio discovery & user prototyping to validate before building.',
     ready: 'Slice thin vertical increments with Three Amigos acceptance criteria.',

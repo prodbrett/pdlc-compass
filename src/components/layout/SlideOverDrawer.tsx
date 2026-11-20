@@ -354,7 +354,7 @@ export const SlideOverDrawer: React.FC = () => {
     const unit = drawer.isDefault
       ? getDefaultWowUnit(state, drawer.level)
       : getUnitsForLevel(state, drawer.level).find((u) => u.id === drawer.unitId);
-    const roles = unit ? getEffectiveRolesForUnit(drawer.level, unit) : [];
+    const roles = unit ? getEffectiveRolesForUnit(state, drawer.level, unit) : [];
     kicker = `EDIT PROCEDURE · ${drawer.stageId.toUpperCase()}`;
     title = `${unit?.name || ''} — ${drawer.stageId.toUpperCase()}`;
     const handleSaveProc = () => {
@@ -570,8 +570,8 @@ export const SlideOverDrawer: React.FC = () => {
       </>
     );
   } else if (drawer?.type === 'add_okr') {
-    kicker = `NEW QUARTERLY OKR · ${drawer.quarter}`;
-    title = 'Add OKR';
+    kicker = `NEW QUARTERLY GOAL · ${drawer.quarter}`;
+    title = 'Add Goal';
     const saveOkr = () => {
       if (!okrCode.trim() || !okrName.trim()) return;
       const qSlug = drawer.quarter.replace(/\s+/g, '');
@@ -596,12 +596,12 @@ export const SlideOverDrawer: React.FC = () => {
         return { ...prev, quarterlyKpis: nextKpis };
       });
       closeDrawer();
-      showToast(`Added OKR ${newItem.code}.`);
+      showToast(`Added Goal ${newItem.code}.`);
     };
     body = (
       <div className="stack">
-        <div className="form-field"><label htmlFor="okrCode">OKR Code</label><input id="okrCode" type="text" value={okrCode} onChange={(e) => setOkrCode(e.target.value)} placeholder="e.g., NPS-Q4" /></div>
-        <div className="form-field"><label htmlFor="okrName">OKR / Key Result Name</label><input id="okrName" type="text" value={okrName} onChange={(e) => setOkrName(e.target.value)} /></div>
+        <div className="form-field"><label htmlFor="okrCode">Goal Code</label><input id="okrCode" type="text" value={okrCode} onChange={(e) => setOkrCode(e.target.value)} placeholder="e.g., NPS-Q4" /></div>
+        <div className="form-field"><label htmlFor="okrName">Goal Name</label><input id="okrName" type="text" value={okrName} onChange={(e) => setOkrName(e.target.value)} /></div>
         <div className="two-col">
           <div className="form-field"><label htmlFor="okrGoal">Goal</label><input id="okrGoal" type="number" value={okrGoal} onChange={(e) => setOkrGoal(e.target.value)} /></div>
           <div className="form-field"><label htmlFor="okrMin">Min Expected</label><input id="okrMin" type="number" value={okrMin} onChange={(e) => setOkrMin(e.target.value)} /></div>
@@ -622,11 +622,11 @@ export const SlideOverDrawer: React.FC = () => {
     footer = (
       <>
         <button type="button" className="btn btn-secondary" onClick={closeDrawer}>Cancel</button>
-        <button type="button" className="btn btn-primary" onClick={saveOkr}>Add OKR</button>
+        <button type="button" className="btn btn-primary" onClick={saveOkr}>Add Goal</button>
       </>
     );
   } else if (drawer?.type === 'edit_okr_doc') {
-    kicker = 'OKR METHODOLOGY DOCUMENTATION';
+    kicker = 'GOAL METHODOLOGY DOCUMENTATION';
     title = 'Edit Methodology Documentation URL';
     const saveDoc = () => {
       updateState((prev) => ({
@@ -638,7 +638,7 @@ export const SlideOverDrawer: React.FC = () => {
         ),
       }));
       closeDrawer();
-      showToast('Updated OKR methodology documentation link.');
+      showToast('Updated Goal methodology documentation link.');
     };
     body = (
       <div className="form-field">
@@ -955,7 +955,7 @@ export const SlideOverDrawer: React.FC = () => {
           </div>
         </div>
         <div className="form-field">
-          <label htmlFor="wiPrimaryKpiSelect">Primary OKR (Owning Team Only)</label>
+          <label htmlFor="wiPrimaryKpiSelect">Primary Goal (Owning Team Only)</label>
           <select
             id="wiPrimaryKpiSelect"
             value={wiPrimaryKpiId}
@@ -1216,9 +1216,31 @@ export const SlideOverDrawer: React.FC = () => {
       </>
     );
   } else if (drawer?.type === 'qbr_preview') {
-    kicker = 'FULL-SCREEN PRESENTATION PREVIEW';
-    title = '6-Slide QBR Executive Deck';
-    body = <iframe title="QBR Presentation Preview" srcDoc={drawer.html} style={{ width: '100%', height: '72vh', border: '1px solid var(--border)', borderRadius: 4 }} />;
+    return (
+      <div
+        className="drawer-backdrop open"
+        data-testid="drawer-backdrop"
+        style={{ padding: 0, background: 'var(--bg)' }}
+      >
+        <div
+          role="dialog"
+          aria-label="6-Slide QBR Executive Deck"
+          style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)' }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 16px', background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
+            <strong data-testid="drawer-title" style={{ fontSize: 13.5 }}>🖥️ 6-Slide QBR Executive Presentation</strong>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={closeDrawer}>
+              ✕ Exit Presentation
+            </button>
+          </div>
+          <iframe
+            title="QBR Presentation Preview"
+            srcDoc={drawer.html}
+            style={{ width: '100%', flex: 1, border: 'none' }}
+          />
+        </div>
+      </div>
+    );
   }
 
   return (

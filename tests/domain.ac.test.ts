@@ -70,13 +70,24 @@ describe('BE-01 & Domain Invariants — AC Test Pack', () => {
     expect(qbrDom.trajectorySeries[3].total).toBe(qbrDom.okrRows.length);
   });
 
-  it('AC-FEAT-01.3 & AC-FEAT-01.4: QBR Business Epics partitioning & 6-slide HTML presentation export', () => {
+  it('AC-FEAT-01.3 & AC-FEAT-01.4: QBR Business Epics partitioning, Journey Lab WoW healthcheck aggregation & 6-slide HTML presentation export', () => {
     const state = createInitialState();
     const qbr = computeQbrData(state, state.qbrQuarter);
     expect(qbr.completedBusEpics.every((be) => be.level === 'lab' && !!be.resolutionDate)).toBe(true);
     expect(qbr.dueUnresolvedBusEpics.every((be) => be.level === 'lab' && !be.resolutionDate && !!be.dueDate)).toBe(true);
     expect(qbr.portfolioWowGroups.length).toBe(state.portfolios.length);
     expect(qbr.openScopedActions.length).toBeGreaterThan(0);
+
+    // Ways of Working Health & Section 03 aggregate Journey Lab Ways of Working healthchecks per Portfolio
+    const pfConsumerGrp = qbr.portfolioWowGroups.find((g) => g.portfolio.id === 'pf_consumer')!;
+    const pfPlatformGrp = qbr.portfolioWowGroups.find((g) => g.portfolio.id === 'pf_platform')!;
+    const labCheckCount = STANDARD_CHECKS.filter((c) => c.level === 'lab').length;
+    expect(pfConsumerGrp.labCount).toBe(2);
+    expect(pfConsumerGrp.dist.total).toBe(2 * labCheckCount);
+    expect(pfPlatformGrp.labCount).toBe(1);
+    expect(pfPlatformGrp.dist.total).toBe(labCheckCount);
+    expect(qbr.wowOverall.labCount).toBe(3);
+    expect(qbr.wowOverall.total).toBe(3 * labCheckCount);
 
     const html = buildQbrPresentationHtml(state, qbr, false);
     const slideMatches = html.match(/<section class="slide/g) || [];

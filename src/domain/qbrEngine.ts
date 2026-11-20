@@ -9,7 +9,7 @@ import type {
   StageDefinition,
   WorkItem,
 } from '@/types/pdlc';
-import { BLUEPRINT_ROLES, LEVEL_INFO, STAGES } from '@/data/framework';
+import { LEVEL_INFO, STAGES } from '@/data/framework';
 import {
   computeRagDistFromCounts,
   computeStageRagMap,
@@ -22,6 +22,7 @@ import {
   shiftQuarter,
 } from '@/domain/qualityModel';
 import {
+  getBlueprintRoles,
   getDomainsForScope,
   getLabsForPortfolio,
   getLatestHealthcheck,
@@ -80,6 +81,8 @@ export interface QbrPortfolioWowGroup {
   portfolio: Portfolio;
   labCount: number;
   labNames: string[];
+  businessEpicCount: number;
+  businessEpicKeys: string[];
   openActionsCount: number;
   dist: RagDistribution;
   stageOverview: Array<RagDistribution & { stage: StageDefinition; rag: RagScore }>;
@@ -108,6 +111,7 @@ export interface QbrData {
   dueUnresolvedGroups: QbrDeliveryGroup[];
   wowOverall: RagDistribution & {
     labCount: number;
+    businessEpicCount: number;
     avgTte: number;
     avgTtm: number;
     bpFillPct: number;
@@ -206,7 +210,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
   const execOkrRows = okrRows.filter((r) => r.ownerType === 'portfolio' || r.ownerType === 'lab');
   const okrScopeMode: 'exec' | 'all' = canToggleExecOkrs ? (state.qbrOkrScope === 'all' ? 'all' : 'exec') : 'all';
   const activeOkrRows = canToggleExecOkrs && okrScopeMode === 'exec' ? execOkrRows : okrRows;
-  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab OKRs' : 'All Scoped Org Levels';
+  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab Goals' : 'All Scoped Org Levels';
 
   const trajectorySeries: QbrTrajectoryPoint[] = all6Quarters.map((qLabel, idx) => {
     const isProjected = idx >= 4;
@@ -295,6 +299,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
 
   scopedPfs.forEach((pf) => {
     const pfLabs = scopedLabs.filter((l) => l.portfolioId === pf.id);
+    const pfBusEpics = scopedBusEpics.filter((be) => getWorkItemPortfolioId(state, be) === pf.id);
     if (!pfLabs.length) return;
     let pfG = 0;
     let pfA = 0;
@@ -310,11 +315,13 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
       const hc = getLatestHealthcheck(state, 'lab', lab.id);
       const dist = computeStandardRagDist('lab', hc.ratings);
       const smap = computeStageRagMap('lab', hc.ratings);
+
       pfG += dist.green;
       pfA += dist.amber;
       pfR += dist.red;
       pfTteSum += hc.tteDays || 0;
       pfTtmSum += hc.ttmDays || 0;
+
       totalGreen += dist.green;
       totalAmber += dist.amber;
       totalRed += dist.red;
@@ -347,6 +354,8 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
       portfolio: pf,
       labCount: pfLabs.length,
       labNames: pfLabs.map((l) => l.name),
+      businessEpicCount: pfBusEpics.length,
+      businessEpicKeys: pfBusEpics.map((be) => be.key),
       openActionsCount: pfOpenActions,
       dist: pfDist,
       stageOverview: STAGES.map((st) => {
@@ -362,7 +371,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
   });
 
   allTargets.forEach(({ ownerType, owner }) => {
-    const bpRoles = BLUEPRINT_ROLES[ownerType] || [];
+    const bpRoles = getBlueprintRoles(state, ownerType) || [];
     bpTotal += bpRoles.length;
     bpRoles.forEach((r) => {
       const val = (owner.blueprintAssignments?.[r.id] || '').trim();
@@ -421,6 +430,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     wowOverall: {
       ...wowDist,
       labCount: totalLabCount,
+      businessEpicCount: scopedBusEpics.length,
       avgTte: totalLabCount ? +(tteSum / totalLabCount).toFixed(1) : 0,
       avgTtm: totalLabCount ? +(ttmSum / totalLabCount).toFixed(1) : 0,
       bpFillPct: bpTotal ? Math.round((bpFilled / bpTotal) * 100) : 100,
@@ -438,6 +448,97 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
   };
 }
 
+function buildQbrGoalTrendSvgHtml(qbr: QbrData, dark: boolean): string {
+  const series = qbr.trajectorySeries;
+  const W = 920;
+  const H = 315;
+  const pad = { top: 56, right: 32, bottom: 72, left: 52 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+  const maxTotal = Math.max(4, ...series.map((p) => p.total));
+  const step = maxTotal <= 10 ? 2 : maxTotal <= 25 ? 5 : 10;
+  const yMax = Math.ceil(maxTotal / step) * step;
+  const slotW = plotW / series.length;
+  const barW = Math.min(72, slotW * 0.52);
+  const xCenter = (i: number) => pad.left + slotW * (i + 0.5);
+  const yVal = (v: number) => pad.top + plotH - (v / yMax) * plotH;
+
+  const cGrid = dark ? '#38414a' : '#dcdfe4';
+  const cAxis = dark ? '#8c9bab' : '#626f86';
+  const cText = dark ? '#b6c2cf' : '#172b4d';
+  const cBlue = dark ? '#579dff' : '#0c66e4';
+  const cBlueSoft = dark ? '#1c2b41' : '#e9f2ff';
+  const cPurp = dark ? '#9f8fef' : '#6e5dc6';
+  const cPurpSoft = dark ? '#352c63' : '#f3f0ff';
+  const cGrnFill = dark ? '#1f845a' : '#22a06b';
+  const cAmbFill = dark ? '#cf9f02' : '#e2b203';
+  const cRedFill = dark ? '#c9372c' : '#e2483d';
+  const cGrnBg = dark ? '#1c3329' : '#dcfff1';
+  const cGrnTxt = dark ? '#7ee2b8' : '#216e4e';
+  const cAmbBg = dark ? '#332e1b' : '#fff7d6';
+  const cAmbTxt = dark ? '#f5cd47' : '#7f5f01';
+  const cRedBg = dark ? '#42221f' : '#ffeceb';
+  const cRedTxt = dark ? '#fd9891' : '#ae2e24';
+
+  const yTicks: number[] = [];
+  for (let v = 0; v <= yMax; v += step) yTicks.push(v);
+
+  const curColX = pad.left + slotW * 3;
+  const projStartX = pad.left + slotW * 4;
+  const projWidth = W - pad.right - projStartX;
+  const projCenterX = projStartX + projWidth / 2;
+  const curX = xCenter(3);
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+    <rect x="${curColX}" y="${pad.top}" width="${slotW}" height="${plotH}" fill="${cBlueSoft}" fill-opacity="0.42" />
+    <rect x="${projStartX}" y="${pad.top}" width="${projWidth}" height="${plotH}" fill="${cPurpSoft}" fill-opacity="0.58" />
+    ${yTicks
+      .map(
+        (v) =>
+          `<line x1="${pad.left}" y1="${yVal(v)}" x2="${W - pad.right}" y2="${yVal(v)}" stroke="${cGrid}" stroke-dasharray="${v === 0 ? '0' : '3 3'}" /><text x="${pad.left - 10}" y="${yVal(v) + 4}" text-anchor="end" font-size="10.5" font-weight="600" fill="${cAxis}">${v}</text>`
+      )
+      .join('')}
+    <rect x="${curX - 38}" y="8" width="76" height="20" rx="3" fill="${cBlueSoft}" stroke="${cBlue}" />
+    <text x="${curX}" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cBlue}" letter-spacing="0.04em">CURRENT</text>
+    <rect x="${projCenterX - 80}" y="8" width="160" height="20" rx="3" fill="${cPurpSoft}" stroke="${cPurp}" />
+    <text x="${projCenterX}" y="21.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="${cPurp}" letter-spacing="0.05em">2-QUARTER PROJECTION</text>
+    ${series
+      .map((p, i) => {
+        const cx = xCenter(i);
+        const bx = cx - barW / 2;
+        const gTop = yVal(p.green);
+        const gH = Math.max(0, yVal(0) - gTop);
+        const aTop = yVal(p.green + p.amber);
+        const aH = Math.max(0, gTop - aTop);
+        const rTop = yVal(p.green + p.amber + p.red);
+        const rH = Math.max(0, aTop - rTop);
+        const opacity = p.isProjected ? 0.72 : 0.94;
+        const strokeAttr = p.isProjected ? `stroke="${cPurp}" stroke-width="1.2" stroke-dasharray="3 2"` : '';
+        const subLbl = i < 3 ? `${i - 3}Q` : i === 3 ? 'Current' : `+${i - 3}Q Proj`;
+        const pillW = 24;
+        const pillGap = 3;
+        const pillsTotalW = pillW * 3 + pillGap * 2;
+        const px = cx - pillsTotalW / 2;
+        const py = pad.top + plotH + 40;
+        return `<g>
+          ${p.green > 0 ? `<rect x="${bx}" y="${gTop}" width="${barW}" height="${gH}" fill="${cGrnFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
+          ${p.amber > 0 ? `<rect x="${bx}" y="${aTop}" width="${barW}" height="${aH}" fill="${cAmbFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
+          ${p.red > 0 ? `<rect x="${bx}" y="${rTop}" width="${barW}" height="${rH}" fill="${cRedFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
+          ${gH >= 15 ? `<text x="${cx}" y="${gTop + gH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.green}</text>` : ''}
+          ${aH >= 15 ? `<text x="${cx}" y="${aTop + aH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#172b4d">${p.amber}</text>` : ''}
+          ${rH >= 15 ? `<text x="${cx}" y="${rTop + rH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.red}</text>` : ''}
+          <text x="${cx}" y="${rTop - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.isProjected ? cPurp : cAxis}">${p.total} Goals</text>
+          <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${p.isCurrent ? cBlue : cText}">${p.quarter}</text>
+          <text x="${cx}" y="${pad.top + plotH + 32}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${p.isProjected ? cPurp : cAxis}">${subLbl}</text>
+          <rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cGrnBg}" /><text x="${px + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cGrnTxt}">${p.green}</text>
+          <rect x="${px + pillW + pillGap}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cAmbBg}" /><text x="${px + pillW + pillGap + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cAmbTxt}">${p.amber}</text>
+          <rect x="${px + (pillW + pillGap) * 2}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cRedBg}" /><text x="${px + (pillW + pillGap) * 2 + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cRedTxt}">${p.red}</text>
+        </g>`;
+      })
+      .join('')}
+  </svg>`;
+}
+
 export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDark: boolean): string {
   const curPt = qbr.trajectorySeries[3];
   const prevPt = qbr.trajectorySeries[2];
@@ -453,6 +554,9 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   const loz = (rag: string, txt: string) => `<span class="loz loz-${rag}">${txt}</span>`;
   const ragDist = (d: RagDistribution) =>
     `${loz('green', `${d.greenPct}%`)} ${loz('amber', `${d.amberPct}%`)} ${loz('red', `${d.redPct}%`)}`;
+  const goalCountsHtml = (pt: QbrTrajectoryPoint) =>
+    `<div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px;">${loz('green', `${pt.green} Goal${pt.green === 1 ? '' : 's'} Met/Exceeded`)}${loz('amber', `${pt.amber} Minimum${pt.amber === 1 ? '' : 's'} Met`)}${loz('red', `${pt.red} Below Minimum`)}</div>`;
+  const chartSvg = buildQbrGoalTrendSvgHtml(qbr, false);
 
   return `<!DOCTYPE html>
 <html lang="en"${startDark ? ' data-theme="dark"' : ''}>
@@ -461,74 +565,389 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Quarterly Business Review — ${qbr.quarter} (${qbr.scopeName})</title>
 <style>
-  :root { --bg:#f1f2f4;--slide-bg:#fff;--surface:#f7f8f9;--border:#dcdfe4;--text:#172b4d;--muted:#44546f;--soft:#626f86;--blue:#0c66e4;--blue-bg:#e9f2ff;--blue-txt:#0055cc;--purp:#6e5dc6;--purp-bg:#f3f0ff;--purp-txt:#5e4db2;--green:#1f845a;--green-bg:#dcfff1;--green-txt:#216e4e;--amber:#b38600;--amber-bg:#fff7d6;--amber-txt:#7f5f01;--red:#c9372c;--red-bg:#ffeceb;--red-txt:#ae2e24; }
-  [data-theme="dark"] { --bg:#101214;--slide-bg:#1d2125;--surface:#22272b;--border:#38414a;--text:#b6c2cf;--muted:#9fadbc;--soft:#8c9bab;--blue:#579dff;--blue-bg:#1c2b41;--blue-txt:#85b8ff;--purp:#9f8fef;--purp-bg:#2b273f;--purp-txt:#b8acf6;--green:#4bce97;--green-bg:#1c3329;--green-txt:#7ee2b8;--amber:#f5cd47;--amber-bg:#332e1b;--amber-txt:#f5cd47;--red:#f87168;--red-bg:#42221f;--red-txt:#fd9891; }
-  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
-  .deck{padding:24px;display:flex;flex-direction:column;align-items:center;gap:20px;}
-  .slide{display:none;width:min(1280px,100%);min-height:680px;background:var(--slide-bg);border:1px solid var(--border);border-radius:6px;padding:34px 44px;flex-direction:column;}
-  .slide.active{display:flex;}
-  .loz{display:inline-block;padding:2px 7px;border-radius:3px;font-size:11px;font-weight:700;text-transform:uppercase;margin-right:3px;}
-  .loz-green{background:var(--green-bg);color:var(--green-txt)}.loz-amber{background:var(--amber-bg);color:var(--amber-txt)}.loz-red{background:var(--red-bg);color:var(--red-txt)}.loz-blue{background:var(--blue-bg);color:var(--blue-txt)}.loz-purp{background:var(--purp-bg);color:var(--purp-txt)}
-  table{width:100%;border-collapse:collapse;font-size:12.5px} th,td{padding:7px 9px;border-bottom:1px solid var(--border);text-align:left}
-  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.kpi-box{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px}
-  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px}
-  .pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.pipe-box{background:var(--slide-bg);border:1px solid var(--border);border-radius:4px;padding:8px 6px;text-align:center}
+  :root {
+    color-scheme: light;
+    --bg: #f1f2f4; --slide-bg: #ffffff; --surface: #f7f8f9; --border: #dcdfe4;
+    --text: #172b4d; --muted: #44546f; --soft: #626f86;
+    --blue: #0c66e4; --blue-bg: #e9f2ff; --blue-txt: #0055cc;
+    --purp: #6e5dc6; --purp-bg: #f3f0ff; --purp-txt: #5e4db2;
+    --green: #1f845a; --green-bg: #dcfff1; --green-txt: #216e4e;
+    --amber: #cf9f02; --amber-bg: #fff7d6; --amber-txt: #7f5f01;
+    --red: #c9372c; --red-bg: #ffeceb; --red-txt: #ae2e24;
+    --teal: #227d9b; --teal-bg: #c6edfb;
+    --p-wow: #6e5dc6; --p-wow-pill: #5e4db2;
+    --p-delivery: #227d9b; --p-delivery-pill: #206a83;
+    --p-goals: #ae4787; --p-goals-pill: #ae4787;
+    --btn-primary-txt: #ffffff;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #161a1d; --slide-bg: #1d2125; --surface: #22272b; --border: #38414a;
+    --text: #dee4ea; --muted: #9fadbc; --soft: #8c9bab;
+    --blue: #579dff; --blue-bg: #1c2b41; --blue-txt: #85b8ff;
+    --purp: #9f8fef; --purp-bg: #352c63; --purp-txt: #dfd8fd;
+    --green: #4bce97; --green-bg: #1c3329; --green-txt: #7ee2b8;
+    --amber: #f5cd47; --amber-bg: #332e1b; --amber-txt: #f5cd47;
+    --red: #f87168; --red-bg: #42221f; --red-txt: #fd9891;
+    --teal: #6cc3e0; --teal-bg: #164555;
+    --p-wow: #b8acf6; --p-wow-pill: #6e5dc6;
+    --p-delivery: #6cc3e0; --p-delivery-pill: #206a83;
+    --p-goals: #f797d2; --p-goals-pill: #ae4787;
+    --btn-primary-txt: #1d2125;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+  .deck { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 28px 66px; }
+  .slide {
+    display: none; width: min(1320px, 100%); height: min(742px, 100%);
+    background: var(--slide-bg); border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(9,30,66,0.16); padding: 36px 46px 30px;
+    flex-direction: column; overflow-y: auto; position: relative;
+  }
+  .slide.active { display: flex; }
+  .slide-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 6px; }
+  .slide-title { font-size: 28px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; color: var(--text); }
+  .slide-sub { font-size: 14px; color: var(--muted); margin: 0 0 20px; }
+  .slide-footer { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 11px; color: var(--soft); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+  .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px 18px; }
+  .kpi-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--soft); letter-spacing: 0.04em; }
+  .kpi-val { font-size: 30px; font-weight: 700; margin: 6px 0 4px; color: var(--text); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .kpi-meta { font-size: 12px; color: var(--muted); }
+  .loz { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+  .loz-green { background: var(--green-bg); color: var(--green-txt); }
+  .loz-amber { background: var(--amber-bg); color: var(--amber-txt); }
+  .loz-red { background: var(--red-bg); color: var(--red-txt); }
+  .loz-blue { background: var(--blue-bg); color: var(--blue-txt); }
+  .loz-purp { background: var(--purp-bg); color: var(--purp-txt); }
+  .loz-neutral { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .mpill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.045em; color: #ffffff; border: 1.5px solid transparent; white-space: nowrap; }
+  .mpill-wow { background: var(--p-wow-pill); border-color: var(--p-wow); }
+  .mpill-delivery { background: var(--p-delivery-pill); border-color: var(--p-delivery); }
+  .mpill-goals { background: var(--p-goals-pill); border-color: var(--p-goals); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--soft); padding: 8px 10px; border-bottom: 2px solid var(--border); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th.col-cur, td.col-cur { text-align: center; background: var(--blue-bg); }
+  th.col-cur { color: var(--blue-txt); }
+  th.col-proj, td.col-proj { text-align: center; background: var(--purp-bg); }
+  th.col-proj { color: var(--purp-txt); }
+  .pipe { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pipe-box { background: var(--slide-bg); border: 1px solid var(--border); border-radius: 4px; padding: 10px 6px; text-align: center; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px 18px; }
+  .panel h3 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--soft); }
+  .controls {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 50px;
+    background: var(--slide-bg); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 12px;
+  }
+  .ctrl-group { display: flex; align-items: center; gap: 8px; }
+  .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 3px; padding: 5px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--blue-bg); color: var(--blue-txt); border-color: var(--blue); }
+  .btn-primary { background: var(--blue); color: var(--btn-primary-txt); border-color: var(--blue); }
+  .progress-bar { position: fixed; bottom: 50px; left: 0; height: 3px; background: var(--blue); transition: width 0.2s ease; }
+  .title-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .title-hero h1 { font-size: 44px; margin: 0 0 10px; letter-spacing: -0.025em; }
+  .title-hero p { font-size: 17px; color: var(--muted); margin: 0 0 28px; max-width: 820px; line-height: 1.5; }
+  @media print {
+    html, body { overflow: visible; height: auto; background: #fff; }
+    .controls, .progress-bar { display: none !important; }
+    .deck { display: block; padding: 0; width: auto; height: auto; }
+    .slide { display: flex !important; width: 100%; height: 100vh; page-break-after: always; box-shadow: none; border: none; border-radius: 0; }
+  }
 </style>
 </head>
 <body>
 <div class="deck">
   <section class="slide active">
-    <h1>Quarterly Business Review — ${qbr.quarter}</h1>
-    <p>Scope: <strong>${qbr.scopeName}</strong> (${qbr.okrScopeLabel})</p>
-    <div class="kpi-row">
-      <div class="kpi-box"><div>OKR Attainment (${qbr.quarter})</div><div>${loz('green', `${curPt.green} Goals Met/Exceeded`)}${loz('amber', `${curPt.amber} Minimums Met`)}${loz('red', `${curPt.red} Below Minimum`)}</div><div>${curPt.total} measured OKRs (${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} vs ${prevPt.quarter})</div></div>
-      <div class="kpi-box"><div>Projected (${qbr.projQuarters[1]})</div><div>${loz('green', `${proj2Pt.green} Goals Met/Exceeded`)}${loz('amber', `${proj2Pt.amber} Minimums Met`)}${loz('red', `${proj2Pt.red} Below Minimum`)}</div></div>
-      <div class="kpi-box"><div>Business Epics (${qbr.quarter})</div><div>${qbr.completedBusEpics.length} Resolved · ${qbr.dueUnresolvedBusEpics.length} Due Unresolved</div></div>
-      <div class="kpi-box"><div>Ways of Working Health</div><div>${ragDist(qbr.wowOverall)}</div><div>${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R</div></div>
+    <div class="title-hero">
+      <div class="slide-kicker">PDLC Compass · Executive Quarterly Business Review</div>
+      <h1>Quarterly Business Review — ${qbr.quarter}</h1>
+      <p>Strategic Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum), delivered vs. due &amp; undelivered Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
+      <div class="kpi-row">
+        <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+          ${goalCountsHtml(curPt)}
+          <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta) === 1 ? '' : 's'} Met/Exceeded vs ${prevPt.quarter}</div>
+        </div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+          ${goalCountsHtml(proj2Pt)}
+          <div class="kpi-meta">2-quarter forward Goal count projection</div>
+        </div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-delivery);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
+          <div class="kpi-val" style="font-size:24px;">${qbr.completedBusEpics.length} ${loz('green', 'Delivered')} ${qbr.dueUnresolvedBusEpics.length} ${loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}</div>
+          <div class="kpi-meta">${qbr.completedBusEpics.length} delivered in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due without Resolution Date</div>
+        </div>
+        <div class="kpi-box" style="border-top:4px solid var(--p-wow);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW Metric</span></div>
+          <div style="margin:10px 0 8px;">${ragDist(qbr.wowOverall)}</div>
+          <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount === 1 ? '' : 's'})</div>
+        </div>
+      </div>
     </div>
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.scopeName}</span><span>Use ← → keys or Space to navigate · Press F for Fullscreen</span><span>Slide 1 / 6</span></div>
   </section>
+
   <section class="slide">
-    <h2>01 · OKR Attainment Counts Trajectory</h2>
-    <table><thead><tr><th>Quarter</th><th>Goals Met/Exceeded</th><th>Minimums Met</th><th>Below Minimum</th></tr></thead>
-    <tbody>${qbr.trajectorySeries.map((pt) => `<tr><td>${pt.quarter}</td><td>${pt.green}</td><td>${pt.amber}</td><td>${pt.red}</td></tr>`).join('')}</tbody></table>
-  </section>
-  <section class="slide">
-    <h2>01 · Quarterly OKR Scorecard (${qbr.okrScopeLabel})</h2>
-    <table><thead><tr><th>Team & OKR</th><th>Goal / Min</th><th>${qbr.quarter}</th></tr></thead>
-    <tbody>${slideOkrRows.map((r) => `<tr><td>${r.ownerName} · ${r.code}</td><td>${formatKpiVal(r.goal, r.unit)} / ${formatKpiVal(r.minExpected, r.unit)}</td><td>${formatKpiVal(r.current.val, r.unit)}</td></tr>`).join('')}</tbody></table>
-    ${extraOkrCount > 0 ? `<p>Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} OKRs.</p>` : ''}
-  </section>
-  <section class="slide">
-    <h2>02 · Business Epics (${qbr.completedBusEpics.length} Completed · ${qbr.dueUnresolvedBusEpics.length} Due & Unresolved)</h2>
-    <table><thead><tr><th>Business Epic</th><th>Status</th><th>TTE / TTM</th><th>Outcome</th></tr></thead>
-    <tbody>${qbr.completedBusEpics.map((be) => { const f = computeWorkItemFlow(be); return `<tr><td>${be.key} · ${be.title}</td><td>Resolved ${be.resolutionDate}</td><td>TTE ${f.tte}d / TTM ${f.ttm}d</td><td>${be.outcome || '—'}</td></tr>`; }).join('')}</tbody></table>
-  </section>
-  <section class="slide">
-    <h2>03 · Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
-    ${qbr.portfolioWowGroups.map((pfGrp) => `<div style="margin-bottom:12px;">
-      <div><strong>${pfGrp.portfolio.name}</strong> (${pfGrp.labCount} Journey Labs) ${pfGrp.openActionsCount > 0 ? loz('purp', `🎯 ${pfGrp.openActionsCount} Open Action${pfGrp.openActionsCount === 1 ? '' : 's'}`) : ''}</div>
-      <div class="pipe">${pfGrp.stageOverview.map((st) => {
-        const cap = st.red > 0 ? `${st.red} Red · ${st.greenPct}% G` : st.amber > 0 ? `${st.greenPct}% G · ${st.amberPct}% A` : '100% Green';
-        return `<div class="pipe-box"><div>${st.stage.code}</div><div style="display:flex;height:6px;"><span style="width:${st.greenPct}%;background:var(--green)"></span><span style="width:${st.amberPct}%;background:var(--amber)"></span><span style="width:${st.redPct}%;background:var(--red)"></span></div><div>${cap}</div></div>`;
-      }).join('')}</div>
-    </div>`).join('')}
-  </section>
-  <section class="slide">
-    <h2>04 · Focus Areas & Next Quarter Priorities (${qbr.projQuarters[0]})</h2>
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <h2 class="slide-title">Goal Attainment Counts — 3-Quarter Trend &amp; 2-Quarter Projection</h2>
+    <p class="slide-sub">Counts of Goals at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
+    <div style="background:#ffffff;border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-bottom:16px;">${chartSvg}</div>
     <div class="two-col">
       <div class="panel">
-        <h3>Strongest & Focus PDLC Stages</h3>
-        <ul>${strongStages.map((s) => `<li>${s.stage.code}: ${s.greenPct}% Green</li>`).join('')}${focusStages.map((s) => `<li>Focus ${s.stage.code}: ${s.redPct}% Red</li>`).join('')}</ul>
+        <h3>Key Trajectory Highlights</h3>
+        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
+          <li><strong>Goals Met / Exceeded</strong> moved from <strong>${qbr.trajectorySeries[0].green}</strong> (${qbr.histQuarters[0]}) to <strong>${curPt.green}</strong> in <strong>${qbr.quarter}</strong>.</li>
+          <li>Currently <strong>${curPt.amber}</strong> Goals are at <strong>Minimums Met</strong> and <strong>${curPt.red}</strong> are <strong>Below Minimum</strong> (out of ${curPt.total} measured).</li>
+          <li>4-quarter trend projects <strong>${qbr.trajectorySeries[4].green}</strong> Goals Met/Exceeded in ${qbr.projQuarters[0]} and <strong>${proj2Pt.green}</strong> by ${qbr.projQuarters[1]} (${proj2Pt.red} Below Minimum).</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Quarter-by-Quarter Goal Counts</h3>
+        <table>
+          <thead><tr><th>Quarter</th><th>Goals Met/Exceeded</th><th>Minimums Met</th><th>Below Min</th><th>Status</th></tr></thead>
+          <tbody>
+            ${qbr.trajectorySeries
+              .map(
+                (pt) =>
+                  `<tr><td><strong>${pt.quarter}</strong></td><td>${loz('green', String(pt.green))}</td><td>${loz('amber', String(pt.amber))}</td><td>${loz('red', String(pt.red))}</td><td>${pt.isCurrent ? loz('blue', 'Current') : pt.isProjected ? loz('purp', 'Projected') : loz('neutral', 'Historical')}</td></tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 2 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals Metric</span></div>
+    <h2 class="slide-title">Goal Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
+    <p class="slide-sub">Actual values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} Goals reconciled with Slides 1–2).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Team &amp; Goal</th>
+          <th>Goal / Min</th>
+          ${qbr.histQuarters.slice(0, 3).map((qh) => `<th style="text-align:center;">${qh}</th>`).join('')}
+          <th class="col-cur">${qbr.quarter} (Current)</th>
+          ${qbr.projQuarters.map((qp) => `<th class="col-proj">${qp} (Proj.)</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${slideOkrRows
+          .map(
+            (r) => `<tr>
+          <td><strong>${r.ownerName}</strong><div style="font-size:11.5px;color:var(--soft);margin-top:2px;">${r.name}</div></td>
+          <td style="font-family:var(--mono);font-size:11.5px;">${r.direction === 'lower' ? '≤' : '≥'}${formatKpiVal(r.goal, r.unit)} / ${formatKpiVal(r.minExpected, r.unit)}</td>
+          ${r.histVals.slice(0, 3).map((hv) => `<td style="text-align:center;font-family:var(--mono);">${formatKpiVal(hv.val, r.unit)}</td>`).join('')}
+          <td class="col-cur"><strong>${formatKpiVal(r.current.val, r.unit)}</strong> ${r.current.rag ? loz(r.current.rag, r.current.label) : ''}</td>
+          ${r.projVals.map((pv) => `<td class="col-proj"><strong>${formatKpiVal(pv.val, r.unit)}</strong> ${pv.rag ? loz(pv.rag, pv.label) : ''}</td>`).join('')}
+        </tr>`
+          )
+          .join('')}
+      </tbody>
+    </table>
+    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} Goals in ${qbr.okrScopeLabel}.</div>` : ''}
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 3 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery Metric</span></div>
+    <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
+    <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
+    ${
+      qbr.deliveryGroups.length
+        ? qbr.deliveryGroups
+            .map(
+              (grp) => `<div style="margin-bottom:12px;">
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:8px;">${loz('blue', 'Portfolio')} ${grp.portfolio.name} ${loz('green', 'Delivered')}</div>
+        ${grp.epics
+          .map(
+            (peGrp) => `<div style="border:1px solid var(--border);border-radius:4px;padding:9px 12px;margin-bottom:7px;background:var(--surface);">
+            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">${loz('purp', 'Portfolio Epic')} ${peGrp.portfolioEpic.title}</div>
+            <table>
+              <thead><tr><th>Delivered Business Epic</th><th>Owning Lab</th><th>Delivered</th><th>TTE / TTM</th><th>Measured Outcome</th></tr></thead>
+              <tbody>
+                ${peGrp.businessEpics
+                  .map((be) => {
+                    const lab = state.journeyLabs.find((l) => l.id === be.unitId);
+                    const f = computeWorkItemFlow(be);
+                    const kpi = getTtmTteTargets(state, 'lab', be.unitId);
+                    return `<tr>
+                    <td><strong>${be.title}</strong></td>
+                    <td>${lab?.name || '—'}</td>
+                    <td style="font-family:var(--mono);white-space:nowrap;">${be.resolutionDate}</td>
+                    <td style="white-space:nowrap;">${loz(evaluateKpiStatus(f.tte, kpi.tte).rag, `TTE ${f.tte}d`)} ${loz(evaluateKpiStatus(f.ttm, kpi.ttm).rag, `TTM ${f.ttm}d`)}</td>
+                    <td style="font-size:11.5px;">${be.outcome || '—'}</td>
+                  </tr>`;
+                  })
+                  .join('')}
+              </tbody>
+            </table>
+          </div>`
+          )
+          .join('')}
+      </div>`
+            )
+            .join('')
+        : `<div class="panel" style="margin-bottom:10px;">No Business Epics delivered during ${qbr.quarter} in this scope.</div>`
+    }
+    ${
+      qbr.dueUnresolvedBusEpics.length
+        ? `<div class="panel" style="border-left:4px solid var(--amber);">
+        <h3>Due in ${qbr.quarter} — Resolution Date Not Set (${qbr.dueUnresolvedBusEpics.length})</h3>
+        <table>
+          <thead><tr><th>Business Epic</th><th>Parent Portfolio Epic</th><th>Owning Lab</th><th>Stage</th><th>Due Date</th></tr></thead>
+          <tbody>
+            ${qbr.dueUnresolvedBusEpics
+              .map((be) => {
+                const lab = state.journeyLabs.find((l) => l.id === be.unitId);
+                const pe = state.workItems.find((w) => w.id === be.parentWorkItemId);
+                return `<tr>
+                <td><strong>${be.title}</strong></td>
+                <td>${pe ? pe.title : '—'}</td>
+                <td>${lab?.name || '—'}</td>
+                <td>${loz('blue', (be.currentStage || 'in_progress').toUpperCase().replace('_', ' '))}</td>
+                <td style="font-family:var(--mono);white-space:nowrap;">${be.dueDate}</td>
+              </tr>`;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      </div>`
+        : ''
+    }
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 4 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health &amp; Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW Metric</span></div>
+    <h2 class="slide-title">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
+    <p class="slide-sub">Broken down by Portfolio — aggregating Journey Lab level standard healthcheck checks (${qbr.wowOverall.labCount} Journey Lab${qbr.wowOverall.labCount === 1 ? '' : 's'}, ${qbr.wowOverall.total} checks total).</p>
+    ${
+      qbr.portfolioWowGroups
+        .map(
+          (pfGrp) => `<div style="border:1px solid var(--border);border-radius:4px;padding:10px 14px;margin-bottom:12px;background:var(--surface);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${loz('blue', 'Portfolio')}
+            <strong style="font-size:14px;">${pfGrp.portfolio.name}</strong>
+            <span style="font-size:11.5px;color:var(--soft);">(${pfGrp.labCount} Journey Lab${pfGrp.labCount === 1 ? '' : 's'} aggregated)</span>
+            ${pfGrp.openActionsCount > 0 ? loz('purp', `🎯 ${pfGrp.openActionsCount} Open Action${pfGrp.openActionsCount === 1 ? '' : 's'}`) : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${ragDist(pfGrp.dist)}
+            <span style="font-family:var(--mono);font-size:11px;color:var(--soft);font-weight:600;">${pfGrp.dist.green}G · ${pfGrp.dist.amber}A · ${pfGrp.dist.red}R</span>
+            ${loz(pfGrp.tteSt.rag, `TTE ${pfGrp.avgTte}d`)}
+            ${loz(pfGrp.ttmSt.rag, `TTM ${pfGrp.avgTtm}d`)}
+          </div>
+        </div>
+        <div class="pipe" style="margin-bottom:0;gap:7px;">
+          ${pfGrp.stageOverview
+            .map((st) => {
+              const cap = st.total === 0 ? 'No checks' : st.red > 0 ? `${st.red} Red · ${st.greenPct}% G` : st.amber > 0 ? `${st.greenPct}% G · ${st.amberPct}% A` : '100% Green';
+              const capCol = st.total === 0 ? 'var(--soft)' : st.red > 0 ? 'var(--red-txt)' : st.amber > 0 ? 'var(--amber-txt)' : 'var(--green-txt)';
+              return `<div class="pipe-box" style="padding:8px 6px;border-top:3px solid var(--${st.rag});">
+            <div style="font-size:10px;font-weight:700;margin-bottom:5px;">${st.stage.code}</div>
+            <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-bottom:5px;background:var(--border);"><span style="width:${st.greenPct}%;background:var(--green);"></span><span style="width:${st.amberPct}%;background:var(--amber);"></span><span style="width:${st.redPct}%;background:var(--red);"></span></div>
+            <div style="font-size:10px;font-weight:700;color:${capCol};margin-bottom:2px;">${cap}</div>
+            <div style="font-size:9.5px;color:var(--soft);">${st.green}G · ${st.amber}A · ${st.red}R</div>
+          </div>`;
+            })
+            .join('')}
+        </div>
+      </div>`
+        )
+        .join('') || '<div class="panel">No Journey Lab healthchecks in current scope.</div>'
+    }
+    <div class="kpi-row" style="margin-bottom:0;margin-top:4px;">
+      <div class="kpi-box" style="padding:10px 14px;"><div class="kpi-lbl">Total Journey Lab RAG</div><div style="margin-top:5px;">${ragDist(qbr.wowOverall)}</div><div class="kpi-meta" style="margin-top:4px;">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} checks)</div></div>
+      <div class="kpi-box" style="padding:10px 14px;"><div class="kpi-lbl">Avg Journey Lab Flow</div><div class="kpi-val" style="font-size:20px;margin:4px 0 0;">TTE ${qbr.wowOverall.avgTte}d · TTM ${qbr.wowOverall.avgTtm}d</div></div>
+      <div class="kpi-box" style="padding:10px 14px;"><div class="kpi-lbl">Blueprint Fill Rate</div><div class="kpi-val" style="font-size:20px;margin:4px 0 0;">${qbr.wowOverall.bpFillPct}%</div><div class="kpi-meta">${qbr.wowOverall.bpFilled}/${qbr.wowOverall.bpTotal} roles filled</div></div>
+      <div class="kpi-box" style="padding:10px 14px;"><div class="kpi-lbl">PMO → COO Deviations</div><div class="kpi-val" style="font-size:20px;margin:4px 0 0;">${qbr.wowOverall.devApproved} Approved</div><div class="kpi-meta">${qbr.wowOverall.devPending + qbr.wowOverall.devEscalated} in review</div></div>
+    </div>
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 5 / 6</span></div>
+  </section>
+
+  <section class="slide">
+    <div class="slide-kicker">04 · Executive Takeaways &amp; Actions</div>
+    <h2 class="slide-title">Focus Areas &amp; Next Quarter Priorities (${qbr.projQuarters[0]})</h2>
+    <p class="slide-sub">Synthesized strengths, systemic bottlenecks, and recommended Ways of Working improvements from ${qbr.quarter}.</p>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Strongest PDLC Stages &amp; Delivery Wins</h3>
+        <ul style="margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.6;">
+          ${strongStages.map((s) => `<li><strong>${s.stage.code}</strong>: ${loz('green', `${s.greenPct}%`)} Green · ${loz('amber', `${s.amberPct}%`)} Amber · ${loz('red', `${s.redPct}%`)} Red (${s.green}G · ${s.amber}A · ${s.red}R).</li>`).join('')}
+          <li><strong>${qbr.completedBusEpics.length}</strong> Business Epics delivered in ${qbr.quarter} (${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} still awaiting delivery).</li>
+        </ul>
+        <h3>Stages Requiring Leadership Focus</h3>
+        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
+          ${focusStages.map((s) => `<li><strong>${s.stage.code}</strong>: ${loz('red', `${s.redPct}%`)} Red · ${loz('amber', `${s.amberPct}%`)} Amber · ${loz('green', `${s.greenPct}%`)} Green (${s.green}G · ${s.amber}A · ${s.red}R) — priority area for coaching.</li>`).join('')}
+        </ul>
       </div>
       <div class="panel">
         <h3>Active Improvement Actions for ${qbr.projQuarters[0]} (${qbr.openScopedActions.length} Open)</h3>
-        <ul>${qbr.openScopedActions.slice(0, 5).map((a) => `<li><strong>${a.unitName}:</strong> ${a.text} (${a.owner} · due ${a.targetDate})</li>`).join('') || '<li>None</li>'}</ul>
+        <ul style="margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.6;">
+          ${qbr.openScopedActions.slice(0, 5).map((a) => `<li>${loz(a.overdue ? 'red' : 'purp', a.stageId.toUpperCase().replace('_', ' '))} <strong>${a.unitName}:</strong> ${a.text} <span style="color:var(--soft);">(${a.owner} · due ${a.targetDate})</span></li>`).join('') || '<li>No open improvement actions logged in scope.</li>'}
+        </ul>
         <h3>Recommended Approach Updates from Delivered Epics</h3>
-        <ul>${recUpdates.map((r) => `<li>${r.key}: ${r.rec}</li>`).join('') || '<li>Continue CoP sharing.</li>'}</ul>
+        <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;">
+          ${recUpdates.map((r) => `<li><strong>${r.title}:</strong> ${r.rec}</li>`).join('') || '<li>Continue scaling approved SOPs via Community of Practice peer benchmarking.</li>'}
+        </ul>
       </div>
     </div>
+    <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 6 / 6</span></div>
   </section>
 </div>
+
+<div class="progress-bar" id="progressBar" style="width:16.6%;"></div>
+<div class="controls">
+  <div class="ctrl-group">
+    <button class="btn" onclick="go(-1)">← Previous</button>
+    <span id="slideCounter" style="font-size:12.5px;font-weight:700;min-width:64px;text-align:center;">1 / 6</span>
+    <button class="btn btn-primary" onclick="go(1)">Next →</button>
+  </div>
+  <div style="font-size:12px;color:var(--soft);">Quarterly Business Review · ${qbr.quarter} · ${qbr.scopeName}</div>
+  <div class="ctrl-group">
+    <button class="btn" onclick="toggleTheme()">☀ / 🌙 Theme</button>
+    <button class="btn" onclick="window.print()">🖨️ Print / PDF</button>
+    <button class="btn" onclick="toggleFull()">⛶ Fullscreen</button>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let idx = 0;
+  function show(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    document.getElementById('slideCounter').textContent = (idx + 1) + ' / ' + slides.length;
+    document.getElementById('progressBar').style.width = (((idx + 1) / slides.length) * 100) + '%';
+  }
+  function go(delta) { show(idx + delta); }
+  function toggleTheme() {
+    if (document.documentElement.getAttribute('data-theme') === 'dark') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', 'dark');
+  }
+  function toggleFull() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') toggleFull();
+  });
+  show(0);
+</script>
 </body>
 </html>`;
 }

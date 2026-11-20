@@ -13,6 +13,7 @@ import {
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
 import { LevelTag, OkrDocLink, RagBadge } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const QuarterlyOkrsView: React.FC = () => {
   const { state, updateState, navigateTo, openDrawer, showToast } = useApp();
@@ -66,12 +67,12 @@ export const QuarterlyOkrsView: React.FC = () => {
           : [...prev.quarterlyKpis, updated],
       };
     });
-    showToast('Updated Quarterly OKR.');
+    showToast('Updated Quarterly Goal.');
   };
 
   const deleteOkrItem = (ownerType: OrgLevel, ownerId: string, kpiItem: QuarterlyKpiItem) => {
     if (kpiItem.builtIn) return;
-    if (typeof window.confirm === 'function' && !window.confirm(`Remove OKR "${kpiItem.code} — ${kpiItem.name}" for ${state.activeQuarter}?`)) {
+    if (typeof window.confirm === 'function' && !window.confirm(`Remove Goal "${kpiItem.code} — ${kpiItem.name}" for ${state.activeQuarter}?`)) {
       return;
     }
     updateState((prev) => {
@@ -89,7 +90,7 @@ export const QuarterlyOkrsView: React.FC = () => {
         }),
       };
     });
-    showToast(`Removed OKR ${kpiItem.code}.`);
+    showToast(`Removed Goal ${kpiItem.code}.`);
   };
 
   // Alignment Tree structure
@@ -159,7 +160,7 @@ export const QuarterlyOkrsView: React.FC = () => {
       <div className="stack">
         {orphans.length > 0 ? (
           <div className="card" style={{ borderLeft: '4px solid var(--amber)', background: 'var(--amber-bg)' }}>
-            <h2 className="card-title">⚠️ Unmapped / Orphan OKRs ({orphans.length})</h2>
+            <h2 className="card-title">⚠️ Unmapped / Orphan Goals ({orphans.length})</h2>
             <div className="stack" style={{ gap: 6 }}>
               {orphans.map((o) => {
                 const parentOpts = getParentKpiOptions(state, o.ownerType, o.owner.id, state.activeQuarter);
@@ -170,7 +171,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                       value=""
                       onChange={(e) => updateKpiField(o.ownerType, o.owner.id, o.k.code, 'parentKpiRef', e.target.value || null)}
                     >
-                      <option value="">— Map to Parent OKR —</option>
+                      <option value="">— Map to Parent Goal —</option>
                       {parentOpts.map((p) => (
                         <option key={p.id} value={p.id}>↑ {p.ownerName}: {p.code}</option>
                       ))}
@@ -187,7 +188,7 @@ export const QuarterlyOkrsView: React.FC = () => {
         )}
         {!state.kpiOnlyOrphans && (
           <div className="card">
-            <h2 className="card-title">🌳 OKR Alignment Cascade — {state.activeQuarter}</h2>
+            <h2 className="card-title">🌳 Goal Alignment Cascade — {state.activeQuarter}</h2>
             {roots.map((r) => renderBranch(r, 0))}
           </div>
         )}
@@ -199,12 +200,13 @@ export const QuarterlyOkrsView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="goals" /></div>
           <h1 className="page-title">
-            Quarterly OKRs &amp; Alignment — {state.activeQuarter}{' '}
+            Quarterly Goals &amp; Alignment — {state.activeQuarter}{' '}
             {isFutureQuarter && <span className="badge badge-custom">Future Planning</span>}
           </h1>
           <p className="page-desc">
-            Configure quarterly OKR targets across the current quarter and up to 5 quarters in advance with vertical parent OKR alignment.
+            Configure quarterly Goal targets across the current quarter and up to 5 quarters in advance with vertical parent Goal alignment.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -240,7 +242,7 @@ export const QuarterlyOkrsView: React.FC = () => {
             </button>
           </div>
           <button type="button" className={`btn ${state.kpiOnlyOrphans ? 'btn-primary' : 'btn-secondary'} btn-sm`} onClick={() => updateState((p) => ({ ...p, kpiOnlyOrphans: !p.kpiOnlyOrphans }))}>
-            ⚠️ Orphan OKRs ({orphanCount})
+            ⚠️ Orphan Goals ({orphanCount})
           </button>
         </div>
       </div>
@@ -269,15 +271,15 @@ export const QuarterlyOkrsView: React.FC = () => {
                     className="btn btn-primary btn-xs"
                     onClick={() => openDrawer({ type: 'add_okr', ownerType, ownerId: owner.id, quarter: state.activeQuarter })}
                   >
-                    + Add OKR
+                    + Add Goal
                   </button>
                 </div>
 
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>OKR / Key Result</th>
-                      <th>{ownerType !== 'portfolio' ? 'Maps to Parent OKR' : 'Child Alignment'}</th>
+                      <th>Goal</th>
+                      <th>{ownerType !== 'portfolio' ? 'Maps to Parent Goal' : 'Child Alignment'}</th>
                       <th>Goal</th>
                       <th>Min Expected</th>
                       <th>{isFutureQuarter ? 'Quarter Status' : 'Current Actual'}</th>
@@ -315,7 +317,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                                 ))}
                               </select>
                             ) : (
-                              <span className="badge badge-custom">↓ {children.length} aligned child OKRs</span>
+                              <span className="badge badge-custom">↓ {children.length} aligned child Goals</span>
                             )}
                           </td>
                           <td>
@@ -374,7 +376,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                                 data-testid={`delete-okr-${k.code}`}
                                 className="btn btn-danger btn-xs"
                                 style={{ marginLeft: 4 }}
-                                title="Remove OKR"
+                                title="Remove Goal"
                                 onClick={() => deleteOkrItem(ownerType, owner.id, k)}
                               >
                                 ✕

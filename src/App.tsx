@@ -19,6 +19,7 @@ import { OrgStructureView } from '@/views/OrgStructureView';
 import { RoleBlueprintView } from '@/views/RoleBlueprintView';
 import { QuarterlyOkrsView } from '@/views/QuarterlyOkrsView';
 import { ConfigWowView } from '@/views/ConfigWowView';
+import { DeliverablesAdminView } from '@/views/DeliverablesAdminView';
 
 const ActiveView: React.FC = () => {
   const { state } = useApp();
@@ -53,6 +54,8 @@ const ActiveView: React.FC = () => {
       return <QuarterlyOkrsView />;
     case 'config_wow':
       return <ConfigWowView />;
+    case 'config_deliverables':
+      return <DeliverablesAdminView />;
     default:
       return <QbrView />;
   }

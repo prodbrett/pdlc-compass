@@ -25,9 +25,9 @@ describe('CAP-01: Review & Insights (FEAT-01 .. FEAT-08) — AC Test Pack', () =
     const user = userEvent.setup();
     render(<App />);
 
-    // Default view is QBR in exec mode (Portfolio & Lab OKRs)
+    // Default view is QBR in exec mode (Portfolio & Lab Goals)
     expect(screen.getByRole('heading', { name: /Quarterly Business Review/i })).toBeInTheDocument();
-    const execToggle = screen.getByRole('button', { name: /Portfolio & Lab OKRs \(16\)/i });
+    const execToggle = screen.getByRole('button', { name: /Portfolio & Lab Goals \(16\)/i });
     const allToggle = screen.getByRole('button', { name: /All Org Levels \(33\)/i });
     expect(execToggle).toBeInTheDocument();
     expect(allToggle).toBeInTheDocument();
@@ -40,8 +40,8 @@ describe('CAP-01: Review & Insights (FEAT-01 .. FEAT-08) — AC Test Pack', () =
     const tableRowsAll = document.querySelectorAll('[data-testid="qbr-okr-scorecard"] tbody tr');
     expect(tableRowsAll.length).toBe(33);
 
-    // Section 02 shows both Completed and Due & Unresolved Business Epics
-    expect(screen.getByText(/1\. Completed Business Epics/i)).toBeInTheDocument();
+    // Section 02 shows both Delivered and Due & Undelivered Business Epics
+    expect(screen.getByText(/1\. Delivered Business Epics/i)).toBeInTheDocument();
     expect(screen.getByText(/2\. Due in .* — Resolution Date Not Set/i)).toBeInTheDocument();
 
     // Section 03 shows Portfolio-grouped Journey Lab WoW overview & Open Improvement Actions

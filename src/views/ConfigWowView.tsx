@@ -3,6 +3,7 @@ import { LEVEL_INFO, STAGES } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, RaciGrid, SingleTeamPickerCard } from '@/components/common/Badges';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const ConfigWowView: React.FC = () => {
   const { state, updateState, showToast } = useApp();
@@ -13,6 +14,7 @@ export const ConfigWowView: React.FC = () => {
       <div>
         <div className="page-header">
           <div>
+            <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
             <h1 className="page-title">Configure Ways of Working &amp; Stage Goals</h1>
             <p className="page-desc">
               Select a level&apos;s <strong>Default Ways of Working</strong> or a specific team below to configure procedures, single-Accountable RACI, Named Versions, and Stage Goals.
@@ -34,6 +36,7 @@ export const ConfigWowView: React.FC = () => {
     <div>
       <div className="page-header">
         <div>
+          <div style={{ marginBottom: 4 }}><MetricPillarPill pillar="wow" /></div>
           <h1 className="page-title">
             Configure Ways of Working &amp; Stage Goals — {unit.name} <LevelTag level={level} />{' '}
             {isDefault && <span className="badge badge-approved">Standard Default</span>}

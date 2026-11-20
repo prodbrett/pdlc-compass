@@ -1,29 +1,39 @@
 import React from 'react';
 import type { ViewId } from '@/types/pdlc';
+import type { MetricPillarKey } from '@/components/ui/MetricPillar';
 import { useApp } from '@/state/AppContext';
 
-const REVIEW_ITEMS: Array<{ view: ViewId; icon: string; label: string }> = [
-  { view: 'qbr', icon: '📑', label: 'Quarterly Business Review' },
-  { view: 'portfolio', icon: '📊', label: 'Delivery Rollup' },
-  { view: 'trends', icon: '📈', label: 'Ways of Working Improvement' },
-  { view: 'compare', icon: '🤝', label: 'Community of Practice' },
-  { view: 'grid', icon: '🧭', label: 'Ways of Working' },
-  { view: 'audit', icon: '📜', label: 'Ways of Working History' },
-  { view: 'onboarding', icon: '🎓', label: 'Playbooks' },
-  { view: 'workitems', icon: '📦', label: 'Delivery Reviews' },
+interface NavItemDef {
+  view: ViewId;
+  icon: string;
+  label: string;
+  pillar?: MetricPillarKey;
+  pillarTitle?: string;
+}
+
+const REVIEW_ITEMS: NavItemDef[] = [
+  { view: 'qbr', icon: '📑', label: 'Quarterly Business Review', pillarTitle: 'Goals, Delivery & WoW Metrics' },
+  { view: 'portfolio', icon: '📊', label: 'Delivery Rollup', pillarTitle: 'WoW & Delivery Metrics' },
+  { view: 'trends', icon: '📈', label: 'Ways of Working Improvement', pillar: 'wow', pillarTitle: 'Primary: WoW Metric' },
+  { view: 'compare', icon: '🤝', label: 'Community of Practice', pillar: 'wow', pillarTitle: 'WoW Metric' },
+  { view: 'grid', icon: '🧭', label: 'Ways of Working', pillar: 'wow', pillarTitle: 'WoW' },
+  { view: 'audit', icon: '📜', label: 'Ways of Working History', pillar: 'wow', pillarTitle: 'WoW' },
+  { view: 'onboarding', icon: '🎓', label: 'Playbooks', pillar: 'wow', pillarTitle: 'WoW' },
+  { view: 'workitems', icon: '📦', label: 'Delivery Reviews', pillar: 'delivery', pillarTitle: 'Delivery Metric' },
 ];
 
-const INSPECT_ITEMS: Array<{ view: ViewId; icon: string; label: string }> = [
-  { view: 'healthcheck', icon: '🩺', label: 'Ways of Working Healthcheck' },
-  { view: 'run_review', icon: '✅', label: 'Delivery Healthcheck' },
-  { view: 'results_healthcheck', icon: '📊', label: 'Results Healthcheck' },
+const INSPECT_ITEMS: NavItemDef[] = [
+  { view: 'healthcheck', icon: '🩺', label: 'Ways of Working Healthcheck', pillar: 'wow', pillarTitle: 'WoW Metric' },
+  { view: 'run_review', icon: '✅', label: 'Delivery Healthcheck', pillar: 'delivery', pillarTitle: 'Delivery Metric' },
+  { view: 'results_healthcheck', icon: '📊', label: 'Goals Healthcheck', pillar: 'goals', pillarTitle: 'Goals Metric' },
 ];
 
-const CONFIG_ITEMS: Array<{ view: ViewId; icon: string; label: string }> = [
+const CONFIG_ITEMS: NavItemDef[] = [
   { view: 'org', icon: '🏢', label: 'Organization Structure' },
   { view: 'som', icon: '🏛️', label: 'Role Blueprint & Roster' },
-  { view: 'kpis', icon: '🎯', label: 'Quarterly OKRs & Alignment' },
-  { view: 'config_wow', icon: '⚙️', label: 'Ways of Working & Goals' },
+  { view: 'kpis', icon: '🎯', label: 'Quarterly Goals & Alignment', pillar: 'goals', pillarTitle: 'Goals Metric' },
+  { view: 'config_wow', icon: '⚙️', label: 'Ways of Working & Goals', pillar: 'wow', pillarTitle: 'WoW' },
+  { view: 'config_deliverables', icon: '📥', label: 'Deliverables & Jira Import', pillar: 'delivery', pillarTitle: 'Delivery Metric' },
 ];
 
 export const Sidebar: React.FC = () => {
@@ -84,10 +94,27 @@ export const Sidebar: React.FC = () => {
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <span>{item.icon}</span>
               <span className="nav-label">{item.label}</span>
             </span>
+            {item.pillar ? (
+              <span
+                className={`pillar-dot pillar-dot-${item.pillar} nav-label`}
+                title={item.pillarTitle}
+              />
+            ) : item.view === 'qbr' ? (
+              <span className="nav-label" style={{ display: 'inline-flex', gap: 3 }} title="Goals, Delivery & WoW Metrics">
+                <span className="pillar-dot pillar-dot-goals" />
+                <span className="pillar-dot pillar-dot-delivery" />
+                <span className="pillar-dot pillar-dot-wow" />
+              </span>
+            ) : item.view === 'portfolio' ? (
+              <span className="nav-label" style={{ display: 'inline-flex', gap: 3 }} title="WoW & Delivery Metrics">
+                <span className="pillar-dot pillar-dot-wow" />
+                <span className="pillar-dot pillar-dot-delivery" />
+              </span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -102,10 +129,16 @@ export const Sidebar: React.FC = () => {
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <span>{item.icon}</span>
               <span className="nav-label">{item.label}</span>
             </span>
+            {item.pillar && (
+              <span
+                className={`pillar-dot pillar-dot-${item.pillar} nav-label`}
+                title={item.pillarTitle}
+              />
+            )}
           </button>
         ))}
       </div>
@@ -120,15 +153,38 @@ export const Sidebar: React.FC = () => {
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
               <span>{item.icon}</span>
               <span className="nav-label">{item.label}</span>
             </span>
+            {item.pillar && (
+              <span
+                className={`pillar-dot pillar-dot-${item.pillar} nav-label`}
+                title={item.pillarTitle}
+              />
+            )}
           </button>
         ))}
       </div>
 
       <div className="sidebar-footer">
+        <div className="sidebar-metric-key" aria-label="Metric Pillars Legend">
+          <div style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-soft)', marginBottom: 2 }}>
+            Metric Pillars
+          </div>
+          <div className="sidebar-metric-key-row">
+            <span className="pillar-dot pillar-dot-wow" />
+            <span><strong>WoW</strong> · Practices &amp; Stage RAG</span>
+          </div>
+          <div className="sidebar-metric-key-row">
+            <span className="pillar-dot pillar-dot-delivery" />
+            <span><strong>Delivery</strong> · Epics &amp; Flow (TTE/TTM)</span>
+          </div>
+          <div className="sidebar-metric-key-row">
+            <span className="pillar-dot pillar-dot-goals" />
+            <span><strong>Goals</strong> · Quarterly Targets</span>
+          </div>
+        </div>
         <div style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 5 }}>Appearance</div>
         <div className="theme-switcher" id="themeSwitcher">
           <button
