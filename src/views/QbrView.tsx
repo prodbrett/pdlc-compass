@@ -93,8 +93,8 @@ export const QbrView: React.FC = () => {
       <div className="kpi-grid">
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">Goal Attainment ({qbr.quarter})</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">Goal Attainment ({qbr.quarter})</div>
           </div>
           <OkrAttainmentCounts green={curPt.green} amber={curPt.amber} red={curPt.red} />
           <div className="kpi-meta">
@@ -103,8 +103,8 @@ export const QbrView: React.FC = () => {
         </div>
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">2-Quarter Goal Projection ({qbr.projQuarters[1]})</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">2-Quarter Goal Projection ({qbr.projQuarters[1]})</div>
           </div>
           <OkrAttainmentCounts green={proj2Pt.green} amber={proj2Pt.amber} red={proj2Pt.red} />
           <div className="kpi-meta">
@@ -113,8 +113,8 @@ export const QbrView: React.FC = () => {
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">Business Epics ({qbr.quarter})</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">Business Epics ({qbr.quarter})</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -132,8 +132,8 @@ export const QbrView: React.FC = () => {
         </div>
         <div className="kpi-card metric-wow">
           <div className="kpi-card-head">
-            <div className="kpi-label">Ways of Working Health ({qbr.quarter})</div>
             <MetricPillarPill pillar="wow" />
+            <div className="kpi-label">Ways of Working Health ({qbr.quarter})</div>
           </div>
           <KpiRagValues dist={qbr.wowOverall} />
           <div className="kpi-meta">
@@ -147,10 +147,10 @@ export const QbrView: React.FC = () => {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 2 }}>
+              <MetricPillarPill pillar="goals" />
               <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--pillar-goals-text)' }}>
                 Section 01 · Strategic Goals
               </span>
-              <MetricPillarPill pillar="goals" />
             </div>
             <h2 className="card-title" style={{ fontSize: 17, margin: '2px 0 3px' }}>
               Goal Attainment Counts — 3-Quarter History, Current Quarter &amp; 2-Quarter Projection
@@ -287,10 +287,10 @@ export const QbrView: React.FC = () => {
       {/* Section 02: Business Epics */}
       <div className="card metric-section-delivery" style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 2 }}>
+          <MetricPillarPill pillar="delivery" />
           <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--pillar-delivery-text)' }}>
             Section 02 · Quarter Delivery Outcomes
           </span>
-          <MetricPillarPill pillar="delivery" />
         </div>
         <h2 className="card-title">Business Epics in {qbr.quarter} — Delivered vs. Due &amp; Undelivered</h2>
         <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-text)', margin: '10px 0 8px' }}>
@@ -362,10 +362,10 @@ export const QbrView: React.FC = () => {
       {/* Section 03: Ways of Working Overview */}
       <div className="card metric-section-wow">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 2 }}>
+          <MetricPillarPill pillar="wow" />
           <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--pillar-wow-text)' }}>
             Section 03 · Execution Health &amp; Operating Model
           </span>
-          <MetricPillarPill pillar="wow" />
         </div>
         <h2 className="card-title">Ways of Working Healthcheck Overview — {qbr.quarter}</h2>
         <div className="stack" style={{ marginBottom: 14 }}>

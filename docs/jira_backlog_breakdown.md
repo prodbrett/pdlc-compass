@@ -668,10 +668,10 @@ flowchart TD
     - **Given** the user views `Delivery Rollup`, `Delivery Reviews`, `Ways of Working Improvement`, or generates the 6-slide QBR presentation HTML
     - **When** inspecting the tables, chart key, and slides
     - **Then** `Delivery Rollup` and `Delivery Reviews` display 2-row grouped table headers (`.th-group-wow`, `.th-group-delivery`, `.th-group-goals`), the `Ways of Working Improvement` Chart Key tags each legend group with its pillar pill, and QBR Slides 1–5 display matching solid `.mpill-wow`, `.mpill-delivery`, and `.mpill-goals` badges (`🧭 WoW`, `📦 Delivery`, `🎯 Goals`).
-  - **AC-FEAT-21.4 (KPI Card Non-Breaking Metric Value & Descriptor Badge Pairs):**
-    - **Given** the user views KPI cards across `Quarterly Business Review`, `Ways of Working Improvement`, `Goals Healthcheck`, and `Deliverables & Jira Import`
-    - **When** inspecting `.kpi-card .kpi-value` elements, their `.kpi-pair` wrappers, and their `.badge` children
-    - **Then** every `(metric value + descriptor badge)` pair is wrapped inside a non-breaking `.kpi-pair` container (`white-space: nowrap`) so the badge label never wraps onto a separate line from its metric number, and no `.kpi-card .kpi-value .badge` embeds the numeric metric value inside the badge text.
+  - **AC-FEAT-21.4 (Fixed Leading Pillar Pill Before Title & Non-Breaking KPI Metric/Badge Pairs):**
+    - **Given** the user views KPI cards and section headers across `Quarterly Business Review`, `Ways of Working Improvement`, `Goals Healthcheck`, and `Deliverables & Jira Import`
+    - **When** inspecting `.kpi-card-head` headers, QBR section kickers, and `.kpi-card .kpi-value` elements
+    - **Then** every `.kpi-card-head` and QBR section header renders `.metric-pill` as its first child before the title (maintaining a fixed leading position), every `(metric value + descriptor badge)` pair is wrapped inside a non-breaking `.kpi-pair` container (`white-space: nowrap`), and no `.kpi-card .kpi-value .badge` embeds the numeric metric value inside the badge text.
 
 ---
 

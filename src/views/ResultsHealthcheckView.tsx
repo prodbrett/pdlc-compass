@@ -138,16 +138,16 @@ export const ResultsHealthcheckView: React.FC = () => {
       <div className="kpi-grid">
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">Goal Attainment ({q})</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">Goal Attainment ({q})</div>
           </div>
           <OkrAttainmentCounts green={stats.green} amber={stats.amber} red={stats.red} />
           <div className="kpi-meta">{stats.measured} measured Goals</div>
         </div>
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">Goals Captured</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">Goals Captured</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -161,8 +161,8 @@ export const ResultsHealthcheckView: React.FC = () => {
         </div>
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">Quarter-over-Quarter</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">Quarter-over-Quarter</div>
           </div>
           <div className="kpi-value">
             {deltaGoals !== null ? (
@@ -186,8 +186,8 @@ export const ResultsHealthcheckView: React.FC = () => {
         </div>
         <div className="kpi-card metric-goals">
           <div className="kpi-card-head">
-            <div className="kpi-label">Telemetry &amp; Snapshot Status</div>
             <MetricPillarPill pillar="goals" />
+            <div className="kpi-label">Telemetry &amp; Snapshot Status</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">

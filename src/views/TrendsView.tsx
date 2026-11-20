@@ -39,16 +39,16 @@ export const TrendsView: React.FC = () => {
       <div className="kpi-grid">
         <div className="kpi-card metric-wow">
           <div className="kpi-card-head">
-            <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
             <MetricPillarPill pillar="wow" />
+            <div className="kpi-label">Latest {ragLevelLabel} RAG{stageObj ? ` (${stageObj.code})` : ''}</div>
           </div>
           <KpiRagValues dist={dLatest} />
           <div className="kpi-meta">{dLatest.green}G · {dLatest.amber}A · {dLatest.red}R ({dLatest.total} checks)</div>
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -60,8 +60,8 @@ export const TrendsView: React.FC = () => {
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">{isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -73,8 +73,8 @@ export const TrendsView: React.FC = () => {
         </div>
         <div className="kpi-card metric-wow">
           <div className="kpi-card-head">
-            <div className="kpi-label">Improvement (First → Latest)</div>
             <MetricPillarPill pillar="wow" />
+            <div className="kpi-label">Improvement (First → Latest)</div>
           </div>
           <div className="kpi-value">
             {greenShift !== null ? (

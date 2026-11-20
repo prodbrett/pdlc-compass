@@ -235,8 +235,8 @@ export const DeliverablesAdminView: React.FC = () => {
       <div className="kpi-grid">
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">Deliverables in Scope</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">Deliverables in Scope</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -250,8 +250,8 @@ export const DeliverablesAdminView: React.FC = () => {
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">Delivered (Resolution Date Set)</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">Delivered (Resolution Date Set)</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -263,8 +263,8 @@ export const DeliverablesAdminView: React.FC = () => {
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">In Flight</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">In Flight</div>
           </div>
           <div className="kpi-value">
             <span className="kpi-pair">
@@ -276,8 +276,8 @@ export const DeliverablesAdminView: React.FC = () => {
         </div>
         <div className="kpi-card metric-delivery">
           <div className="kpi-card-head">
-            <div className="kpi-label">Bulk Ingestion</div>
             <MetricPillarPill pillar="delivery" />
+            <div className="kpi-label">Bulk Ingestion</div>
           </div>
           <div style={{ margin: '8px 0 4px', display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button

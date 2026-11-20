@@ -119,10 +119,10 @@ To prevent users from accidentally misreading a **Ways of Working** metric as a 
 2. **Page Header Badges & Multi-Pillar Legend Strips**:
    - Single-pillar views display their concise pillar pill (`🧭 WoW`, `📦 Delivery`, or `🎯 Goals` — without the word `Metric`) directly above the page title.
    - Multi-pillar views (**Quarterly Business Review**, **Delivery Rollup**, **Ways of Working Improvement**, **Delivery Reviews**) display a compact **Metric Pillar Legend Strip** at the top of the page explaining each pillar represented on that screen.
-3. **KPI Cards & Section Cards (Non-Breaking Large Metric Value Left of Descriptor Badge)**:
-   - Top summary KPI cards receive a 4px top accent border (`metric-wow`, `metric-delivery`, `metric-goals`) plus an inline pillar pill (`🧭 WoW`, `📦 Delivery`, `🎯 Goals`) in the card header.
+3. **KPI Cards & Section Cards (Fixed Leading Pillar Pill + Non-Breaking Large Metric Value Left of Descriptor Badge)**:
+   - Top summary KPI cards receive a 4px top accent border (`metric-wow`, `metric-delivery`, `metric-goals`) plus an inline pillar pill (`🧭 WoW`, `📦 Delivery`, `🎯 Goals`) placed in a **fixed leading position before the card title** (`.kpi-card-head` renders the pillar pill first, followed by `.kpi-label`).
+   - Major report sections (e.g., QBR Sections 01, 02, 03) and QBR presentation slide headers (Slides 1–5) also place the metric pillar pill **before the section/slide kicker title** so its horizontal position remains fixed regardless of title length.
    - **KPI Card Metric Value Typography & Non-Breaking Pair Standard**: Across all `.kpi-card` summaries (`Quarterly Business Review`, `Ways of Working Improvement`, `Goals Healthcheck`, `Deliverables & Jira Import`, and QBR Slide 1), numeric metric values never appear inside `.badge` lozenges; instead, each metric number/percentage and its color-coded descriptor badge are wrapped together inside a non-breaking `.kpi-pair` container (`display: inline-flex; align-items: center; gap: 6px; white-space: nowrap`) so the large number on the left and its descriptor badge on the right never wrap onto separate lines or lose context.
-   - Major report sections (e.g., QBR Sections 01, 02, 03) receive a matching 4px left accent border (`metric-section-goals`, `metric-section-delivery`, `metric-section-wow`).
 4. **Grouped 2-Row Table Headers**:
    - On **Delivery Rollup** and **Delivery Reviews**, multi-pillar tables use a top group header row (`🧭 WoW Metrics` | `📦 Delivery Metrics` | `🎯 Goals Metrics`) visually banding columns so users can tell at a glance which pillar each column measures.
 5. **Charts & QBR Slides**:

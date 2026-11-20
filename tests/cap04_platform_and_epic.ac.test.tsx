@@ -214,6 +214,12 @@ describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21)
         expect(p.textContent).not.toMatch(/Metric/i);
       });
 
+      const kpiHeads = Array.from(main.querySelectorAll('.kpi-card .kpi-card-head'));
+      expect(kpiHeads.length).toBeGreaterThan(0);
+      kpiHeads.forEach((head) => {
+        expect(head.firstElementChild?.classList.contains('metric-pill')).toBe(true);
+      });
+
       const kpiValues = Array.from(main.querySelectorAll('.kpi-card .kpi-value'));
       expect(kpiValues.length).toBeGreaterThan(0);
       kpiValues.forEach((kv) => {

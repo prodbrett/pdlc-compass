@@ -673,22 +673,22 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
       <p>Strategic Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum), delivered vs. due &amp; undelivered Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
       <div class="kpi-row">
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-goals">🎯 Goals</span><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div></div>
           ${goalCountsHtml(curPt)}
           <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta) === 1 ? '' : 's'} Met/Exceeded vs ${prevPt.quarter}</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-goals">🎯 Goals</span><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div></div>
           ${goalCountsHtml(proj2Pt)}
           <div class="kpi-meta">2-quarter forward Goal count projection</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-delivery);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-delivery">📦 Delivery</span><div class="kpi-lbl">Business Epics (${qbr.quarter})</div></div>
           <div class="kpi-val" style="font-size:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">${kpiPairSlide(qbr.completedBusEpics.length, loz('green', 'Delivered'))} ${kpiPairSlide(qbr.dueUnresolvedBusEpics.length, loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered'))}</div>
           <div class="kpi-meta">${qbr.completedBusEpics.length} delivered in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due without Resolution Date</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-wow);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-wow">🧭 WoW</span><div class="kpi-lbl">Ways of Working Health</div></div>
           ${kpiRagSlide(qbr.wowOverall)}
           <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount === 1 ? '' : 's'})</div>
         </div>
@@ -698,7 +698,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   </section>
 
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);"><span class="mpill mpill-goals">🎯 Goals</span> &nbsp;01 · Strategic Goals Trajectory</div>
     <h2 class="slide-title">Goal Attainment Counts — 3-Quarter Trend &amp; 2-Quarter Projection</h2>
     <p class="slide-sub">Counts of Goals at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
     <div style="background:#ffffff;border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-bottom:16px;">${chartSvg}</div>
@@ -730,7 +730,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   </section>
 
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);"><span class="mpill mpill-goals">🎯 Goals</span> &nbsp;01 · Quarterly Goal Scorecard</div>
     <h2 class="slide-title">Goal Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
     <p class="slide-sub">Actual values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} Goals reconciled with Slides 1–2).</p>
     <table>
@@ -762,7 +762,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   </section>
 
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery</span></div>
+    <div class="slide-kicker" style="color:var(--p-delivery);"><span class="mpill mpill-delivery">📦 Delivery</span> &nbsp;02 · Quarter Delivery Outcomes</div>
     <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
     <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
     ${
@@ -831,7 +831,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   </section>
 
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health &amp; Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW</span></div>
+    <div class="slide-kicker" style="color:var(--p-wow);"><span class="mpill mpill-wow">🧭 WoW</span> &nbsp;03 · Execution Health &amp; Operating Model</div>
     <h2 class="slide-title">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
     <p class="slide-sub">Broken down by Portfolio — aggregating Journey Lab level standard healthcheck checks (${qbr.wowOverall.labCount} Journey Lab${qbr.wowOverall.labCount === 1 ? '' : 's'}, ${qbr.wowOverall.total} checks total).</p>
     ${

@@ -346,7 +346,7 @@
 
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 14px 16px; box-shadow: var(--shadow-raised); }
-    .kpi-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+    .kpi-card-head { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
     .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.04em; }
     .kpi-value { font-size: 24px; font-weight: 700; margin: 5px 0 3px; color: var(--text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .kpi-pair { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -4206,22 +4206,22 @@ function renderTrends() {
 
     <div class="kpi-grid">
       <div class="kpi-card metric-wow">
-        <div class="kpi-card-head"><div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div>${metricPillHtml('wow')}</div>
+        <div class="kpi-card-head">${metricPillHtml('wow')}<div class="kpi-label">Latest ${ragLevelLabel} RAG${stageObj ? ' (' + stageObj.code + ')' : ''}</div></div>
         ${kpiRagValuesHtml(dLatest)}
         <div class="kpi-meta">${dLatest.green} Green · ${dLatest.amber} Amber · ${dLatest.red} Red (${dLatest.total} checks${isAggregated ? ' across ' + targetUnits.length + ' ' + ragLevelLabel + 's' : ''})</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Market (TTM)</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${latestPt ? latestPt.ttmDays + 'd' : '—'}</span> ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).rag, evaluateKpiStatus(latestPt.ttmDays, kpi.ttm).label) : ''}</span></div>
         <div class="kpi-meta">Goal ≤${kpi.ttm.goal}d · Min ≤${kpi.ttm.minExpected}d</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">${isAggregated ? 'Avg ' : ''}Time to Elaborate (TTE)</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${latestPt ? latestPt.tteDays + 'd' : '—'}</span> ${latestPt ? ragBadgeHtml(evaluateKpiStatus(latestPt.tteDays, kpi.tte).rag, evaluateKpiStatus(latestPt.tteDays, kpi.tte).label) : ''}</span></div>
         <div class="kpi-meta">Goal ≤${kpi.tte.goal}d · Min ≤${kpi.tte.minExpected}d</div>
       </div>
       <div class="kpi-card metric-wow">
-        <div class="kpi-card-head"><div class="kpi-label">${dFirst ? 'Improvement (First → Latest)' : 'Checks at Green'}</div>${metricPillHtml('wow')}</div>
+        <div class="kpi-card-head">${metricPillHtml('wow')}<div class="kpi-label">${dFirst ? 'Improvement (First → Latest)' : 'Checks at Green'}</div></div>
         <div class="kpi-value"><span class="kpi-pair">${dFirst ? `<span>${(greenShift >= 0 ? '+' : '') + greenShift}%</span> ${ragBadgeHtml(greenShift >= 0 ? 'green' : 'red', 'Green Shift')}` : `<span>${dLatest.green} / ${dLatest.total}</span> ${ragBadgeHtml('green', 'Green Checks')}`}</span></div>
         <div class="kpi-meta">${dFirst ? `Red checks: ${dFirst.red} → ${dLatest.red} (${redShift <= 0 ? redShift : '+' + redShift}) since ${firstPt.periodLabel}` : 'Record another healthcheck to track improvement'}</div>
       </div>
@@ -5550,7 +5550,7 @@ function renderWorkItems() {
         <!-- Schedule Dates & Owning Team OKR Alignment Strip -->
         <div class="two-col" style="margin-bottom:14px;">
           <div class="sop-box" style="border-left:3px solid var(--pillar-delivery);">
-            <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Schedule & Resolution Dates</span>${metricPillHtml('delivery')}</h4>
+            <h4 style="display:flex;align-items:center;gap:6px;">${metricPillHtml('delivery')}<span>Schedule & Resolution Dates</span></h4>
             <div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:8px;font-size:12px;">
               <div><div style="color:var(--text-soft);font-size:10.5px;text-transform:uppercase;font-weight:700;">Target Start</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;">${item.targetStart || '—'}</div></div>
               <div><div style="color:var(--text-soft);font-size:10.5px;text-transform:uppercase;font-weight:700;">Target End</div><div style="font-family:var(--mono);font-weight:700;margin-top:2px;">${item.targetEnd || '—'}</div></div>
@@ -5559,7 +5559,7 @@ function renderWorkItems() {
             </div>
           </div>
           <div class="sop-box" style="border-left:3px solid var(--pillar-goals);">
-            <h4 style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Owning Team Alignment (${unit?.name || '—'})</span>${metricPillHtml('goals')}</h4>
+            <h4 style="display:flex;align-items:center;gap:6px;">${metricPillHtml('goals')}<span>Owning Team Alignment (${unit?.name || '—'})</span></h4>
             <div style="font-size:12px;margin-bottom:6px;">
               <strong style="color:var(--text-soft);">Primary Goal:</strong> ${kpiPillHtml(item.primaryKpiId, true) || '—'} ${primaryKpiObj ? `<span>${primaryKpiObj.name}</span>` : ''}
             </div>
@@ -5853,22 +5853,22 @@ function renderResultsHealthcheck() {
     <!-- SUMMARY METRIC CARDS -->
     <div class="kpi-grid">
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${q})</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Goal Attainment (${q})</div></div>
         ${okrAttainmentCountsHtml({ green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}
         <div class="kpi-meta">${stats.measured} measured Goals (${stats.greenPct}% Met/Exceeded · ${stats.amberPct}% Min Met · ${stats.redPct}% Below Min)</div>
       </div>
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">Goals Captured</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Goals Captured</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${stats.measured} / ${stats.total}</span> ${ragBadgeHtml(stats.measured === stats.total ? 'green' : 'amber', stats.measured === stats.total ? 'Captured' : 'In Progress')}</span></div>
         <div class="kpi-meta">${stats.total - stats.measured === 0 ? 'All Goals have recorded values' : `${stats.total - stats.measured} awaiting value`}</div>
       </div>
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">Quarter-over-Quarter</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Quarter-over-Quarter</div></div>
         <div class="kpi-value"><span class="kpi-pair">${deltaGoals !== null ? `<span>${deltaGoals >= 0 ? '+' : ''}${deltaGoals}</span> ${ragBadgeHtml(deltaGoals >= 0 ? 'green' : 'red', `Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`)}` : '<span>—</span> <span class="badge badge-standard">Baseline Quarter</span>'}</span></div>
         <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.green} → ${stats.green} · Below Min: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
       </div>
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">Telemetry & Snapshot Status</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Telemetry & Snapshot Status</div></div>
         <div class="kpi-value">
           <span class="kpi-pair"><span>${autoLiveCount}</span> <span class="badge badge-standard">⚡ Live Auto</span></span>
           <span class="kpi-pair"><span>${overrideCount}</span> ${overrideCount > 0 ? `<span class="badge rag-amber">Manual Override${overrideCount===1?'':'s'}</span>` : `<span class="badge rag-green">Overrides</span>`}</span>
@@ -6392,17 +6392,17 @@ function renderQbr() {
     <!-- EXECUTIVE HEADLINE STRIP -->
     <div class="kpi-grid">
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">Goal Attainment (${qbr.quarter})</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Goal Attainment (${qbr.quarter})</div></div>
         ${okrAttainmentCountsHtml(curPt)}
         <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs. ${prevPt.quarter}</div>
       </div>
       <div class="kpi-card metric-goals">
-        <div class="kpi-card-head"><div class="kpi-label">2-Quarter Goal Projection (${qbr.projQuarters[1]})</div>${metricPillHtml('goals')}</div>
+        <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">2-Quarter Goal Projection (${qbr.projQuarters[1]})</div></div>
         ${okrAttainmentCountsHtml(proj2Pt)}
         <div class="kpi-meta">Projected from 4-quarter trend (${projGoalDelta >= 0 ? '+' : ''}${projGoalDelta} Goal${Math.abs(projGoalDelta)===1?'':'s'} Met/Exceeded vs. ${qbr.quarter})</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">Business Epics (${qbr.quarter})</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">Business Epics (${qbr.quarter})</div></div>
         <div class="kpi-value">
           <span class="kpi-pair"><span>${qbr.completedBusEpics.length}</span> ${ragBadgeHtml('green', 'Delivered')}</span>
           <span class="kpi-pair"><span>${qbr.dueUnresolvedBusEpics.length}</span> ${ragBadgeHtml(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered')}</span>
@@ -6410,7 +6410,7 @@ function renderQbr() {
         <div class="kpi-meta">${qbr.completedBusEpics.length} delivered (Resolution Date in ${qbr.quarter}) · ${qbr.dueUnresolvedBusEpics.length} due without Resolution Date</div>
       </div>
       <div class="kpi-card metric-wow">
-        <div class="kpi-card-head"><div class="kpi-label">Ways of Working Health (${qbr.quarter})</div>${metricPillHtml('wow')}</div>
+        <div class="kpi-card-head">${metricPillHtml('wow')}<div class="kpi-label">Ways of Working Health (${qbr.quarter})</div></div>
         ${kpiRagValuesHtml(qbr.wowOverall)}
         <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'}) · TTE <strong>${qbr.wowOverall.avgTte}d</strong> · TTM <strong>${qbr.wowOverall.avgTtm}d</strong></div>
       </div>
@@ -6421,8 +6421,8 @@ function renderQbr() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-goals-text);">Section 01 · Strategic Goals</span>
             ${metricPillHtml('goals')}
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-goals-text);">Section 01 · Strategic Goals</span>
           </div>
           <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Goal Attainment Counts — 3-Quarter History, Current Quarter &amp; 2-Quarter Projection</h2>
           <p class="card-sub" style="margin:0;">Headline cards, 6-quarter stacked chart, and scorecard table below all reconcile to the exact same <strong>${qbr.okrRows.length} Goals</strong> (<strong>${qbr.okrScopeLabel}</strong>).</p>
@@ -6487,8 +6487,8 @@ function renderQbr() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-delivery-text);">Section 02 · Quarter Delivery Outcomes</span>
             ${metricPillHtml('delivery')}
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-delivery-text);">Section 02 · Quarter Delivery Outcomes</span>
           </div>
           <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Business Epics in ${qbr.quarter} — Delivered vs. Due &amp; Undelivered</h2>
           <p class="card-sub" style="margin:0;">Counts Business Epics delivered with a <strong>Resolution Date in ${qbr.quarter}</strong> alongside Business Epics whose <strong>Due Date is in ${qbr.quarter} with no Resolution Date set</strong>, grouped by <strong>Portfolio › Portfolio Epic</strong>.</p>
@@ -6640,8 +6640,8 @@ function renderQbr() {
     <div class="card metric-section-wow">
       <div style="margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
-          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-wow-text);">Section 03 · Execution Health & Operating Model</span>
           ${metricPillHtml('wow')}
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--pillar-wow-text);">Section 03 · Execution Health & Operating Model</span>
         </div>
         <h2 class="card-title" style="font-size:17px;margin:2px 0 3px;">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
         <p class="card-sub" style="margin:0;">Broken down by <strong>Portfolio</strong>, showing the aggregated <strong>Journey Lab</strong> level standard checks (direct Green, Amber & Red counts and percentages across <strong>${qbr.wowOverall.labCount}</strong> Journey Lab${qbr.wowOverall.labCount === 1 ? '' : 's'}, <strong>${qbr.wowOverall.total}</strong> checks total).</p>
@@ -6834,22 +6834,22 @@ function buildQbrPresentationHtml(qbr) {
       <p>Strategic Goal counts (Goals Met/Exceeded, Minimums Met, Below Minimum), delivered vs. due &amp; undelivered Business Epics, and Ways of Working RAG breakdown for <strong>${qbr.scopeName}</strong>.</p>
       <div class="kpi-row">
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-goals">🎯 Goals</span><div class="kpi-lbl">Goal Attainment (${qbr.quarter})</div></div>
           ${okrCounts(curPt)}
           <div class="kpi-meta">${curPt.total} measured Goals (${qbr.okrScopeLabel}) · ${qoqGoalDelta >= 0 ? '+' : ''}${qoqGoalDelta} Goal${Math.abs(qoqGoalDelta)===1?'':'s'} Met/Exceeded vs ${prevPt.quarter}</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-goals);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div><span class="mpill mpill-goals">🎯 Goals</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-goals">🎯 Goals</span><div class="kpi-lbl">Projected (${qbr.projQuarters[1]})</div></div>
           ${okrCounts(proj2Pt)}
           <div class="kpi-meta">2-quarter forward Goal count projection</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-delivery);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Business Epics (${qbr.quarter})</div><span class="mpill mpill-delivery">📦 Delivery</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-delivery">📦 Delivery</span><div class="kpi-lbl">Business Epics (${qbr.quarter})</div></div>
           <div class="kpi-val" style="font-size:26px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">${kpiPairSlide(qbr.completedBusEpics.length, loz('green', 'Delivered'))} ${kpiPairSlide(qbr.dueUnresolvedBusEpics.length, loz(qbr.dueUnresolvedBusEpics.length > 0 ? 'amber' : 'green', 'Due · Undelivered'))}</div>
           <div class="kpi-meta">${qbr.completedBusEpics.length} delivered in ${qbr.quarter} · ${qbr.dueUnresolvedBusEpics.length} due in ${qbr.quarter} without Resolution Date</div>
         </div>
         <div class="kpi-box" style="border-top:4px solid var(--p-wow);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;"><div class="kpi-lbl">Ways of Working Health</div><span class="mpill mpill-wow">🧭 WoW</span></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><span class="mpill mpill-wow">🧭 WoW</span><div class="kpi-lbl">Ways of Working Health</div></div>
           ${kpiRagSlide(qbr.wowOverall)}
           <div class="kpi-meta">${qbr.wowOverall.green}G · ${qbr.wowOverall.amber}A · ${qbr.wowOverall.red}R (${qbr.wowOverall.total} Journey Lab checks across ${qbr.wowOverall.labCount} Lab${qbr.wowOverall.labCount===1?'':'s'})</div>
         </div>
@@ -6860,7 +6860,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 2: GOAL TRAJECTORY (-3Q TO +2Q) -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Strategic Goals Trajectory &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);"><span class="mpill mpill-goals">🎯 Goals</span> &nbsp;01 · Strategic Goals Trajectory</div>
     <h2 class="slide-title">Goal Attainment Counts — 3-Quarter Trend &amp; 2-Quarter Projection</h2>
     <p class="slide-sub">Counts of Goals at Goals Met/Exceeded, Minimums Met, and Below Minimum from ${qbr.histQuarters[0]} through ${qbr.projQuarters[1]}.</p>
     <div style="background:#ffffff;border:1px solid var(--border);border-radius:4px;padding:12px 16px;margin-bottom:16px;">${chartSvg}</div>
@@ -6888,7 +6888,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 3: GOAL SCORECARD TABLE -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-goals);">01 · Quarterly Goal Scorecard &nbsp;<span class="mpill mpill-goals">🎯 Goals</span></div>
+    <div class="slide-kicker" style="color:var(--p-goals);"><span class="mpill mpill-goals">🎯 Goals</span> &nbsp;01 · Quarterly Goal Scorecard</div>
     <h2 class="slide-title">Goal Delivery Scorecard (${qbr.histQuarters[0]} → ${qbr.projQuarters[1]})</h2>
     <p class="slide-sub">Actual values across the previous 3 quarters, current quarter attainment, and 2-quarter forward projections — <strong>${qbr.okrScopeLabel}</strong> (${qbr.okrRows.length} Goals reconciled with Slides 1–2).</p>
     <table>
@@ -6917,7 +6917,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 4: DELIVERED & DUE UNDELIVERED BUSINESS EPICS GROUPED BY PORTFOLIO & PORTFOLIO EPIC -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-delivery);">02 · Quarter Delivery Outcomes &nbsp;<span class="mpill mpill-delivery">📦 Delivery</span></div>
+    <div class="slide-kicker" style="color:var(--p-delivery);"><span class="mpill mpill-delivery">📦 Delivery</span> &nbsp;02 · Quarter Delivery Outcomes</div>
     <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
     <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
     ${qbr.deliveryGroups.length ? qbr.deliveryGroups.map(grp => `
@@ -6974,7 +6974,7 @@ function buildQbrPresentationHtml(qbr) {
 
   <!-- SLIDE 5: WAYS OF WORKING HEALTHCHECK OVERVIEW (BY PORTFOLIO · AGGREGATE OF JOURNEY LAB CHECKS) -->
   <section class="slide">
-    <div class="slide-kicker" style="color:var(--p-wow);">03 · Execution Health & Operating Model &nbsp;<span class="mpill mpill-wow">🧭 WoW</span></div>
+    <div class="slide-kicker" style="color:var(--p-wow);"><span class="mpill mpill-wow">🧭 WoW</span> &nbsp;03 · Execution Health & Operating Model</div>
     <h2 class="slide-title">Ways of Working Healthcheck Overview — ${qbr.quarter}</h2>
     <p class="slide-sub">Broken down by Portfolio — aggregating Journey Lab level standard checks (${qbr.wowOverall.labCount} Journey Lab${qbr.wowOverall.labCount===1?'':'s'}, ${qbr.wowOverall.total} checks total).</p>
     ${qbr.portfolioWowGroups.map(pfGrp => `
@@ -8139,22 +8139,22 @@ function renderConfigDeliverables() {
 
     <div class="kpi-grid">
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">Deliverables in Scope</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">Deliverables in Scope</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${visibleItems.length}</span> <span class="badge badge-standard">In Scope</span></span></div>
         <div class="kpi-meta">${pfEpics} Portfolio Epics · ${busEpics} Business Epics · ${caps} Capabilities · ${feats} Features</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">Delivered (Resolution Date Set)</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">Delivered (Resolution Date Set)</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${deliveredCnt}</span> ${ragBadgeHtml('green', 'Delivered')}</span></div>
         <div class="kpi-meta">Plotted on Trends &amp; QBR Section 02</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">In Flight</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">In Flight</div></div>
         <div class="kpi-value"><span class="kpi-pair"><span>${inFlightCnt}</span> ${ragBadgeHtml(inFlightCnt > 0 ? 'amber' : 'green', 'Active')}</span></div>
         <div class="kpi-meta">Open deliverables awaiting Resolution Date</div>
       </div>
       <div class="kpi-card metric-delivery">
-        <div class="kpi-card-head"><div class="kpi-label">Bulk Ingestion</div>${metricPillHtml('delivery')}</div>
+        <div class="kpi-card-head">${metricPillHtml('delivery')}<div class="kpi-label">Bulk Ingestion</div></div>
         <div style="margin:8px 0 4px;display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-secondary btn-xs" onclick="downloadMockupConfigCsv('deliverables')">📤 Export CSV</button>
           <button class="btn btn-secondary btn-xs" onclick="openJiraCsvImportDrawer()">📥 Import Jira CSV</button>
