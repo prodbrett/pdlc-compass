@@ -102,6 +102,12 @@ The interactive prototype is completely self-contained and requires no build ste
 - [x] Unified CSV template export & bulk CSV import across all Configure & Govern sections (Organization Structure, Role Blueprint & Roster, Quarterly Goals, Ways of Working, and Deliverables)
 - [x] Active User session display, Roster User switcher with automatic team filtering across screens, and unrestricted `Administrator` mode
 - [ ] **ToDo: Role-Based Access Control (RBAC)** — Enforce granular view, edit, and governance approval permissions (e.g., PMO → COO approvals, Default Blueprint administration, team-scoped healthchecks) based on the active logged-in user's role and Administrator privileges
+- [ ] **ToDo: Inline Help Documentation** — Contextual in-app help guides, metric & formula explainers, and a slide-over Help reference drawer for every screen
+- [ ] **ToDo: Dynamic Highlighting of Pages for Current User's Role** — Visually highlight and recommend sidebar views and workflows tailored to the currently logged-in user's role
+- [ ] **ToDo: Mapping of Pages to Support Agile Events** — Map and group PDLC Compass screens to standard Agile events and ceremonies (QBR / Big Room Planning, Delivery Review, Ways of Working Retrospective, Three Amigos Refinement, Community of Practice Sync)
+- [ ] **ToDo: Security Review** — Audit CSV/JSON import sanitization, HTML presentation export escaping, external documentation URL validation, and dependency security
+- [ ] **ToDo: Accessibility Review** — Conduct a full WCAG 2.1 AA/AAA accessibility audit across keyboard navigation, focus management, ARIA semantics, and SVG chart accessibility
+- [ ] **ToDo: Design Review** — End-to-end Atlassian Design System (ADS) review of spacing density, typography hierarchy, responsive layouts, and Light/Dark theme consistency
 
 ---
 
