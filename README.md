@@ -108,6 +108,7 @@ The interactive prototype is completely self-contained and requires no build ste
 - [ ] **ToDo: Security Review** — Audit CSV/JSON import sanitization, HTML presentation export escaping, external documentation URL validation, and dependency security
 - [ ] **ToDo: Accessibility Review** — Conduct a full WCAG 2.1 AA/AAA accessibility audit across keyboard navigation, focus management, ARIA semantics, and SVG chart accessibility
 - [ ] **ToDo: Design Review** — End-to-end Atlassian Design System (ADS) review of spacing density, typography hierarchy, responsive layouts, and Light/Dark theme consistency
+- [ ] **ToDo: Dynamic Quarter Calculation** — Dynamically calculate the active quarter, historical results window, and forward planning quarters from the current date instead of static quarter definitions
 
 ---
 
