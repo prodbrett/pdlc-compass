@@ -103,7 +103,7 @@ export function resolveTrendsData(state: AppState): TrendsData {
   const isAggregated = targetUnits.length > 1;
   const stageFilter = state.trendsStageFilter || 'all';
   const stageObj = stageFilter === 'all' ? null : STAGES.find((st) => st.id === stageFilter) || null;
-  const distForRatings = (ratings: Record<string, 'green' | 'amber' | 'red'>) =>
+  const distForRatings = (ratings: Record<string, 'blue' | 'green' | 'amber' | 'red'>) =>
     stageObj ? computeStageRagMap(ragLevel, ratings)[stageObj.id] : computeStandardRagDist(ragLevel, ratings);
 
   let series: TrendSeriesPoint[] = [];
@@ -126,6 +126,7 @@ export function resolveTrendsData(state: AppState): TrendsData {
     unitHcsMap.forEach((hcs) => hcs.forEach((h) => monthsSet.add(h.recordedAt.slice(0, 7))));
     const sortedMonths = Array.from(monthsSet).sort();
     series = sortedMonths.map((ym) => {
+      let b = 0;
       let g = 0;
       let a = 0;
       let r = 0;
@@ -139,6 +140,7 @@ export function resolveTrendsData(state: AppState): TrendsData {
         const match = [...hcs].reverse().find((h) => h.recordedAt.slice(0, 7) <= ym);
         if (match) {
           const d = distForRatings(match.ratings);
+          b += d.blue;
           g += d.green;
           a += d.amber;
           r += d.red;
@@ -153,7 +155,7 @@ export function resolveTrendsData(state: AppState): TrendsData {
         recordedAt: latestDate,
         periodLabel: ym,
         label: `${ym} Aggregate (${cnt} ${LEVEL_INFO[ragLevel].label}${cnt === 1 ? '' : 's'})`,
-        dist: computeRagDistFromCounts(g, a, r),
+        dist: computeRagDistFromCounts(g, a, r, b),
         tteDays: cnt ? +(tteSum / cnt).toFixed(1) : 0,
         ttmDays: cnt ? +(ttmSum / cnt).toFixed(1) : 0,
         teamCount: cnt,

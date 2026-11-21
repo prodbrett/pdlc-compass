@@ -7,11 +7,12 @@ import {
   computeStageRagMap,
   computeReachedRagDist,
   computeUnitProcessWeightSummary,
+  evaluateGoalStatus,
   evaluateKpiStatus,
   validateNamedVersion,
   enforceSingleAccountable,
 } from '@/domain/qualityModel';
-import { getRetrospectiveEvent, getStageProcedure } from '@/domain/orgHelpers';
+import { getLatestHealthcheck, getRetrospectiveEvent, getStageProcedure } from '@/domain/orgHelpers';
 import { computeQbrData, buildQbrPresentationHtml } from '@/domain/qbrEngine';
 import { resolveTrendsData } from '@/domain/trendEngine';
 import { computeCopPeerInsights } from '@/domain/compareEngine';
@@ -27,7 +28,9 @@ import {
 import {
   isManualOverrideOnAutoKpi,
   getLiveAutoMetricValue,
+  getQuarterAttainmentStats,
   getResultKpiActual,
+  hasActiveWorkForGoal,
   ensureKpiRecord,
 } from '@/domain/kpiEngine';
 import { persistStateToStorage, hydrateStateFromStorage, STATE_STORAGE_KEY } from '@/domain/storage';
@@ -66,27 +69,53 @@ describe('BE-01 & Domain Invariants — AC Test Pack', () => {
     expect(dist.greenPct + dist.amberPct + dist.redPct).toBe(100);
   });
 
-  it('AC-FEAT-01.1 & AC-FEAT-01.2: QBR OKR counts reconcile 100% in exec, all, and narrowed scopes', () => {
+  it('AC-FEAT-01.1 & AC-FEAT-01.2: QBR only shows the highest level of OKR based on the scope selector and reconciles 100%', () => {
     const state = createInitialState();
-    state.qbrOkrScope = 'exec';
-    const qbrExec = computeQbrData(state, state.qbrQuarter);
-    expect(qbrExec.canToggleExecOkrs).toBe(true);
-    expect(qbrExec.okrScopeMode).toBe('exec');
-    expect(qbrExec.okrRows.length).toBe(qbrExec.execOkrCount);
-    expect(qbrExec.trajectorySeries[3].total).toBe(qbrExec.okrRows.length);
-    expect(qbrExec.okrRows.every((r) => r.ownerType === 'portfolio' || r.ownerType === 'lab')).toBe(true);
 
-    state.qbrOkrScope = 'all';
-    const qbrAll = computeQbrData(state, state.qbrQuarter);
-    expect(qbrAll.okrScopeMode).toBe('all');
-    expect(qbrAll.okrRows.length).toBe(qbrAll.allOkrCount);
-    expect(qbrAll.trajectorySeries[3].total).toBe(qbrAll.okrRows.length);
-    expect(qbrAll.allOkrCount).toBeGreaterThan(qbrAll.execOkrCount);
+    // 1. Enterprise (All Portfolios) -> Portfolio Goals only
+    const qbrEnt = computeQbrData(state, state.qbrQuarter);
+    expect(qbrEnt.okrScopeLevel).toBe('portfolio');
+    expect(qbrEnt.okrScopeLabel).toBe('Portfolio Goals');
+    expect(qbrEnt.okrRows.length).toBeGreaterThan(0);
+    expect(qbrEnt.okrRows.every((r) => r.ownerType === 'portfolio')).toBe(true);
+    expect(qbrEnt.trajectorySeries[3].total).toBe(qbrEnt.okrRows.length);
 
+    // 2. Specific Portfolio -> that Portfolio's Goals only
+    state.scope = { portfolioId: 'pf_consumer', labId: 'all', domainId: 'all', squadId: 'all' };
+    const qbrPf = computeQbrData(state, state.qbrQuarter);
+    expect(qbrPf.okrScopeLevel).toBe('portfolio');
+    expect(qbrPf.okrScopeLabel).toBe('Portfolio Goals');
+    expect(qbrPf.okrRows.length).toBeGreaterThan(0);
+    expect(qbrPf.okrRows.every((r) => r.ownerType === 'portfolio' && r.ownerId === 'pf_consumer')).toBe(true);
+    expect(qbrPf.okrRows.length).toBeLessThan(qbrEnt.okrRows.length);
+    expect(qbrPf.trajectorySeries[3].total).toBe(qbrPf.okrRows.length);
+
+    // 3. Specific Journey Lab -> that Journey Lab's Goals only (no parent Portfolio or child Domain/Squad Goals)
+    state.scope = { portfolioId: 'pf_consumer', labId: 'lab_purchase', domainId: 'all', squadId: 'all' };
+    const qbrLab = computeQbrData(state, state.qbrQuarter);
+    expect(qbrLab.okrScopeLevel).toBe('lab');
+    expect(qbrLab.okrScopeLabel).toBe('Journey Lab Goals');
+    expect(qbrLab.okrRows.length).toBeGreaterThan(0);
+    expect(qbrLab.okrRows.every((r) => r.ownerType === 'lab' && r.ownerId === 'lab_purchase')).toBe(true);
+    expect(qbrLab.trajectorySeries[3].total).toBe(qbrLab.okrRows.length);
+
+    // 4. Specific Domain -> that Domain's Goals only
     state.scope = { portfolioId: 'pf_consumer', labId: 'lab_purchase', domainId: 'dom_payments', squadId: 'all' };
     const qbrDom = computeQbrData(state, state.qbrQuarter);
-    expect(qbrDom.canToggleExecOkrs).toBe(false);
+    expect(qbrDom.okrScopeLevel).toBe('domain');
+    expect(qbrDom.okrScopeLabel).toBe('Domain Goals');
+    expect(qbrDom.okrRows.length).toBeGreaterThan(0);
+    expect(qbrDom.okrRows.every((r) => r.ownerType === 'domain' && r.ownerId === 'dom_payments')).toBe(true);
     expect(qbrDom.trajectorySeries[3].total).toBe(qbrDom.okrRows.length);
+
+    // 5. Specific Squad -> that Squad's Goals only
+    state.scope = { portfolioId: 'pf_consumer', labId: 'lab_purchase', domainId: 'dom_payments', squadId: 'sq_checkout' };
+    const qbrSq = computeQbrData(state, state.qbrQuarter);
+    expect(qbrSq.okrScopeLevel).toBe('squad');
+    expect(qbrSq.okrScopeLabel).toBe('Squad Goals');
+    expect(qbrSq.okrRows.length).toBeGreaterThan(0);
+    expect(qbrSq.okrRows.every((r) => r.ownerType === 'squad' && r.ownerId === 'sq_checkout')).toBe(true);
+    expect(qbrSq.trajectorySeries[3].total).toBe(qbrSq.okrRows.length);
   });
 
   it('AC-FEAT-01.3 & AC-FEAT-01.4: QBR Business Epics partitioning, Journey Lab WoW healthcheck aggregation & 6-slide HTML presentation export', () => {
@@ -418,5 +447,75 @@ describe('BE-01 & Domain Invariants — AC Test Pack', () => {
     expect(customRetro.name).toBe('Checkout Retro Board');
     expect(customRetro.link?.type).toBe('external');
     expect(customRetro.link?.url).toBe('https://miro.com/checkout-retro');
+  });
+
+  it('AC-FEAT-32.1 & AC-FEAT-32.2: 4-Tier Goal Attainment RAG assigns Blue (Met/Exceeded), Green (Above Min), Amber (Below Min w/ Active Work), and Red (Below Min w/ No Work)', () => {
+    // 1. Direct 4-tier evaluator for higher-is-better and lower-is-better
+    const higherTarget = { direction: 'higher' as const, goal: 10, minExpected: 6 };
+    expect(evaluateGoalStatus(10, higherTarget, false).rag).toBe('blue');
+    expect(evaluateGoalStatus(12, higherTarget, false).rag).toBe('blue');
+    expect(evaluateGoalStatus(7, higherTarget, false).rag).toBe('green');
+    expect(evaluateGoalStatus(6, higherTarget, false).rag).toBe('green');
+    expect(evaluateGoalStatus(4, higherTarget, true).rag).toBe('amber');
+    expect(evaluateGoalStatus(4, higherTarget, false).rag).toBe('red');
+
+    const lowerTarget = { direction: 'lower' as const, goal: 14, minExpected: 18 };
+    expect(evaluateGoalStatus(13.8, lowerTarget, false).rag).toBe('blue');
+    expect(evaluateGoalStatus(16, lowerTarget, false).rag).toBe('green');
+    expect(evaluateGoalStatus(20, lowerTarget, true).rag).toBe('amber');
+    expect(evaluateGoalStatus(20, lowerTarget, false).rag).toBe('red');
+
+    // 2. Active-work detection rolls up from In-Flight deliverables (PUR-51 -> CHK-DROP -> REV-CONV)
+    const state = createInitialState();
+    expect(hasActiveWorkForGoal(state, 'lab', 'lab_purchase', 'CHK-DROP')).toBe(true);
+    expect(hasActiveWorkForGoal(state, 'portfolio', 'pf_consumer', 'REV-CONV')).toBe(true);
+    expect(hasActiveWorkForGoal(state, 'portfolio', 'pf_platform', 'API-SLO')).toBe(true);
+    expect(hasActiveWorkForGoal(state, 'squad', 'sq_wallet', 'WAL-FAIL')).toBe(false);
+
+    // 3. Quarter attainment stats and QBR trajectory reconcile across all 4 buckets (blue + green + amber + red === measured)
+    const allTargets = [
+      ...state.portfolios.map((o) => ({ ownerType: 'portfolio' as const, owner: o })),
+      ...state.journeyLabs.map((o) => ({ ownerType: 'lab' as const, owner: o })),
+      ...state.domains.map((o) => ({ ownerType: 'domain' as const, owner: o })),
+      ...state.squads.map((o) => ({ ownerType: 'squad' as const, owner: o })),
+    ];
+    const stats = getQuarterAttainmentStats(state, allTargets, state.resultsQuarter);
+    expect(stats.blue + stats.green + stats.amber + stats.red).toBe(stats.measured);
+    expect(stats.blue).toBeGreaterThan(0);
+    // WAL-FAIL is below min (1.1% vs 1.0%) with no active work -> Red
+    expect(stats.red).toBeGreaterThanOrEqual(1);
+
+    const qbr = computeQbrData(state, state.qbrQuarter);
+    const curPt = qbr.trajectorySeries[3];
+    expect(curPt.blue + curPt.green + curPt.amber + curPt.red).toBe(curPt.total);
+  });
+
+  it('AC-FEAT-33.1: 4-tier Healthcheck RAG math includes Blue (Exceeded · No Longer Adding Value) and sums to 100%', () => {
+    const dist = computeRagDistFromCounts(2, 1, 1, 2);
+    expect(dist.blue).toBe(2);
+    expect(dist.total).toBe(6);
+    expect(dist.bluePct + dist.greenPct + dist.amberPct + dist.redPct).toBe(100);
+    expect(dist.bluePct).toBe(33);
+
+    const allBlue = computeRagDistFromCounts(0, 0, 0, 3);
+    expect(allBlue.bluePct).toBe(100);
+    expect(allBlue.greenPct).toBe(0);
+
+    const state = createInitialState();
+    const hc = getLatestHealthcheck(state, 'squad', 'sq_checkout');
+    const firstKey = Object.keys(hc.ratings)[0];
+    const modifiedRatings = { ...hc.ratings, [firstKey]: 'blue' as const };
+    const stdDist = computeStandardRagDist('squad', modifiedRatings);
+    expect(stdDist.blue).toBe(1);
+    expect(stdDist.blue + stdDist.green + stdDist.amber + stdDist.red).toBe(stdDist.total);
+    expect(stdDist.bluePct + stdDist.greenPct + stdDist.amberPct + stdDist.redPct).toBe(100);
+
+    const stageMap = computeStageRagMap('squad', modifiedRatings);
+    const totalBlueFromStages = Object.values(stageMap).reduce((acc, s) => acc + s.blue, 0);
+    expect(totalBlueFromStages).toBe(1);
+
+    const reached = computeReachedRagDist('squad', modifiedRatings, 'released');
+    expect(reached.blue).toBe(1);
+    expect(reached.bluePct + reached.greenPct + reached.amberPct + reached.redPct).toBe(100);
   });
 });

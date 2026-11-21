@@ -201,6 +201,10 @@
       .sidebar:not(.force-open) .sidebar-toggle { margin-left: 0; }
     }
     button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    .nav-btn.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 0 2px 2px 0; background: var(--primary); }
+    .rag-blue { background: var(--primary-soft); color: var(--primary-text-soft); }
+    .kpi-value, .data-table { font-variant-numeric: tabular-nums; }
+    .data-table tbody tr:hover { background-color: var(--surface-subtle); }
     @media (max-width: 1100px) {
       .kpi-grid, .hierarchy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -547,6 +551,7 @@
     .rag-choice.sel-red { background: var(--red); border-color: var(--red); color: #fff; }
     .rag-choice.sel-amber { background: var(--amber); border-color: var(--amber); color: #172b4d; }
     .rag-choice.sel-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .rag-choice.sel-blue { background: var(--primary); border-color: var(--primary); color: var(--primary-btn-text); }
 
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
     .stack { display: flex; flex-direction: column; gap: 16px; }
@@ -1134,7 +1139,6 @@ const state = {
   activeQuarter: QUARTERS[0],
   resultsQuarter: RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1], // Defaults to Current Quarter
   qbrQuarter: QUARTERS[0],
-  qbrOkrScope: 'exec', // 'exec' (Portfolio & Journey Lab OKRs) | 'all' (All Org Levels)
   resultsLevelFilter: 'all',
   resultsCollapsedCards: {},
   resultsSnapshots: [],
@@ -1846,6 +1850,39 @@ function evaluateKpiStatus(actual, kpi) {
   if (kpi.direction === 'lower' || !kpi.direction) return actual <= kpi.goal ? { rag: 'green', label: 'Goal Met / Exceeded' } : actual <= kpi.minExpected ? { rag: 'amber', label: 'Minimum Met' } : { rag: 'red', label: 'Below Minimum' };
   return actual >= kpi.goal ? { rag: 'green', label: 'Goal Met / Exceeded' } : actual >= kpi.minExpected ? { rag: 'amber', label: 'Minimum Met' } : { rag: 'red', label: 'Below Minimum' };
 }
+function hasActiveWorkForGoal(ownerType, ownerId, code) {
+  const kpiLookup = new Map();
+  (state.quarterlyKpis || []).forEach(r => {
+    (r.items || []).forEach(it => kpiLookup.set(it.id, { ownerType: r.ownerType, ownerId: r.ownerId, code: it.code, parentKpiRef: it.parentKpiRef }));
+  });
+  const matchesTarget = (kpiId) => {
+    const visited = new Set();
+    let cur = kpiId;
+    while (cur && !visited.has(cur)) {
+      visited.add(cur);
+      const info = kpiLookup.get(cur);
+      if (!info) break;
+      if (info.ownerType === ownerType && info.ownerId === ownerId && info.code === code) return true;
+      cur = info.parentKpiRef;
+    }
+    return false;
+  };
+  return (state.workItems || []).some(w => {
+    if (w.resolutionDate || w.status === 'Completed') return false;
+    if (w.primaryKpiId && matchesTarget(w.primaryKpiId)) return true;
+    return (w.secondaryKpiIds || []).some(id => matchesTarget(id));
+  });
+}
+function evaluateGoalStatus(actual, kpi, hasActiveWork) {
+  if (actual === null || actual === undefined || actual === '—') return { rag: 'amber', label: 'Unmeasured' };
+  const isLower = kpi.direction === 'lower' || !kpi.direction;
+  const metGoal = isLower ? actual <= kpi.goal : actual >= kpi.goal;
+  if (metGoal) return { rag: 'blue', label: 'Goal Met / Exceeded' };
+  const aboveMin = isLower ? actual <= kpi.minExpected : actual >= kpi.minExpected;
+  if (aboveMin) return { rag: 'green', label: 'Above Minimum' };
+  if (hasActiveWork) return { rag: 'amber', label: 'Below Min · In Progress' };
+  return { rag: 'red', label: 'Below Min · No Active Work' };
+}
 function getDefaultWowUnit(level) {
   return {
     id: '__default__',
@@ -1871,10 +1908,11 @@ function getLatestHealthcheck(level, unitId) {
   const ratings = {}; STANDARD_CHECKS.filter(c => c.level === level).forEach(c => ratings[c.id] = 'amber');
   return { id: 'hc_empty', level, unitId, label: 'Initial', recordedAt: '2026-11-19', tteDays: 5.0, ttmDays: 21.0, ratings };
 }
-function computeRagDistFromCounts(g, a, r) {
-  const total = g + a + r;
-  if (!total) return { green: 0, amber: 0, red: 0, total: 0, greenPct: 0, amberPct: 0, redPct: 0 };
+function computeRagDistFromCounts(g, a, r, b = 0) {
+  const total = b + g + a + r;
+  if (!total) return { blue: 0, green: 0, amber: 0, red: 0, total: 0, bluePct: 0, greenPct: 0, amberPct: 0, redPct: 0 };
   const parts = [
+    { key: 'bluePct', exact: (b / total) * 100 },
     { key: 'greenPct', exact: (g / total) * 100 },
     { key: 'amberPct', exact: (a / total) * 100 },
     { key: 'redPct', exact: (r / total) * 100 }
@@ -1883,34 +1921,38 @@ function computeRagDistFromCounts(g, a, r) {
   [...parts].sort((x, y) => y.rem - x.rem).forEach(p => { if (remPts > 0) { p.floor++; remPts--; } });
   const pct = {};
   parts.forEach(p => pct[p.key] = p.floor);
-  return { green: g, amber: a, red: r, total, greenPct: pct.greenPct, amberPct: pct.amberPct, redPct: pct.redPct };
+  return { blue: b, green: g, amber: a, red: r, total, bluePct: pct.bluePct, greenPct: pct.greenPct, amberPct: pct.amberPct, redPct: pct.redPct };
 }
 function computeStandardRagDist(level, ratings) {
   const stdIds = STANDARD_CHECKS.filter(c => c.level === level).map(c => c.id);
   const vals = stdIds.map(id => ratings[id]).filter(Boolean);
+  const b = vals.filter(v => v === 'blue').length;
   const g = vals.filter(v => v === 'green').length;
   const a = vals.filter(v => v === 'amber').length;
   const r = vals.filter(v => v === 'red').length;
-  return computeRagDistFromCounts(g, a, r);
+  return computeRagDistFromCounts(g, a, r, b);
 }
 function dominantRagFromDist(dist) {
   if (!dist || !dist.total) return 'amber';
-  if (dist.red > 0 && dist.red >= dist.green) return 'red';
-  if (dist.red === 0 && dist.green > dist.amber) return 'green';
+  const healthy = (dist.blue || 0) + dist.green;
+  if (dist.red > 0 && dist.red >= healthy) return 'red';
+  if (dist.red === 0 && (dist.blue || 0) > 0 && dist.green === 0 && dist.amber === 0) return 'blue';
+  if (dist.red === 0 && healthy > dist.amber) return 'green';
   return 'amber';
 }
 function computeStageRagMap(level, ratings) {
   const out = {};
   STAGES.forEach(s => {
     const ms = STANDARD_CHECKS.filter(m => m.level === level && m.stageId === s.id);
-    let g = 0, a = 0, r = 0;
+    let b = 0, g = 0, a = 0, r = 0;
     ms.forEach(m => {
       const val = ratings[m.id];
-      if (val === 'green') g++;
+      if (val === 'blue') b++;
+      else if (val === 'green') g++;
       else if (val === 'amber') a++;
       else if (val === 'red') r++;
     });
-    const dist = computeRagDistFromCounts(g, a, r);
+    const dist = computeRagDistFromCounts(g, a, r, b);
     out[s.id] = { ...dist, rag: dominantRagFromDist(dist) };
   });
   return out;
@@ -1951,43 +1993,58 @@ function metricLegendBarHtml(pillars) {
   </div>`;
 }
 function ragBadgeHtml(rag, label, title) {
-  const statusWord = rag === 'green' ? 'Green' : rag === 'amber' ? 'Amber' : 'Red';
+  const statusWord = rag === 'blue' ? 'Blue' : rag === 'green' ? 'Green' : rag === 'amber' ? 'Amber' : 'Red';
   const text = label !== undefined && label !== null && label !== '' ? label : statusWord;
   const tip = title || `${statusWord}: ${text}`;
   return `<span class="badge rag-${rag}" title="${tip}" aria-label="${tip}">${text}</span>`;
 }
 function ragDistLozengesHtml(dist) {
-  return `<div style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;">${ragBadgeHtml('green', dist.greenPct + '%', `Green: ${dist.green} of ${dist.total} (${dist.greenPct}%)`)}${ragBadgeHtml('amber', dist.amberPct + '%', `Amber: ${dist.amber} of ${dist.total} (${dist.amberPct}%)`)}${ragBadgeHtml('red', dist.redPct + '%', `Red: ${dist.red} of ${dist.total} (${dist.redPct}%)`)}</div>`;
+  const b = dist.blue || 0;
+  const bPct = dist.bluePct || 0;
+  return `<div style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;">${b > 0 ? ragBadgeHtml('blue', bPct + '%', `Blue (Exceeded · Retire): ${b} of ${dist.total} (${bPct}%)`) : ''}${ragBadgeHtml('green', dist.greenPct + '%', `Green: ${dist.green} of ${dist.total} (${dist.greenPct}%)`)}${ragBadgeHtml('amber', dist.amberPct + '%', `Amber: ${dist.amber} of ${dist.total} (${dist.amberPct}%)`)}${ragBadgeHtml('red', dist.redPct + '%', `Red: ${dist.red} of ${dist.total} (${dist.redPct}%)`)}</div>`;
 }
 function ragStackedBarHtml(dist) {
   if (!dist || !dist.total) return `<div class="rag-mini-bar"></div>`;
-  return `<div class="rag-mini-bar" title="Green: ${dist.green} (${dist.greenPct}%) · Amber: ${dist.amber} (${dist.amberPct}%) · Red: ${dist.red} (${dist.redPct}%)"><span style="width:${dist.greenPct}%;background:var(--green);"></span><span style="width:${dist.amberPct}%;background:var(--amber);"></span><span style="width:${dist.redPct}%;background:var(--red);"></span></div>`;
+  const b = dist.blue || 0;
+  const bPct = dist.bluePct || 0;
+  return `<div class="rag-mini-bar" title="${b > 0 ? `Blue (Exceeded · Retire): ${b} (${bPct}%) · ` : ''}Green: ${dist.green} (${dist.greenPct}%) · Amber: ${dist.amber} (${dist.amberPct}%) · Red: ${dist.red} (${dist.redPct}%)">${bPct > 0 ? `<span style="width:${bPct}%;background:var(--primary);"></span>` : ''}<span style="width:${dist.greenPct}%;background:var(--green);"></span><span style="width:${dist.amberPct}%;background:var(--amber);"></span><span style="width:${dist.redPct}%;background:var(--red);"></span></div>`;
 }
 function ragStageCellHtml(dist, showCounts) {
-  const tip = `Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
+  const b = dist.blue || 0;
+  const bPct = dist.bluePct || 0;
+  const tip = `${b > 0 ? `Blue (Exceeded · Retire): ${b}/${dist.total} (${bPct}%) · ` : ''}Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
   return `<div class="rag-mini-wrap" title="${tip}">
     <div class="rag-mini-trio">
+      ${b > 0 ? `<span class="rag-mini-pill rag-blue">${bPct}%</span>` : ''}
       <span class="rag-mini-pill rag-green">${dist.greenPct}%</span>
       <span class="rag-mini-pill rag-amber">${dist.amberPct}%</span>
       <span class="rag-mini-pill rag-red">${dist.redPct}%</span>
     </div>
     ${ragStackedBarHtml(dist)}
-    ${showCounts ? `<div class="rag-mini-counts">${dist.green}G · ${dist.amber}A · ${dist.red}R</div>` : ''}
+    ${showCounts ? `<div class="rag-mini-counts">${b > 0 ? `${b}B · ` : ''}${dist.green}G · ${dist.amber}A · ${dist.red}R</div>` : ''}
   </div>`;
 }
 function ragCompactBarCellHtml(dist) {
-  const tip = `Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
+  const b = dist?.blue || 0;
+  const bPct = dist?.bluePct || 0;
+  const tip = `${b > 0 ? `Blue (Exceeded · Retire): ${b}/${dist.total} (${bPct}%) · ` : ''}Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
   let caption = '';
   let colorStyle = 'color:var(--green-text);';
   if (!dist || !dist.total) {
     caption = 'No checks';
     colorStyle = 'color:var(--text-soft);';
   } else if (dist.red > 0) {
-    caption = `${dist.red} Red · ${dist.greenPct}% G`;
+    caption = `${dist.red} Red · ${bPct + dist.greenPct}% G+B`;
     colorStyle = 'color:var(--red-text);font-weight:700;';
   } else if (dist.amber > 0) {
-    caption = `${dist.greenPct}% G · ${dist.amberPct}% A`;
+    caption = `${bPct > 0 ? `${bPct}% B · ` : ''}${dist.greenPct}% G · ${dist.amberPct}% A`;
     colorStyle = 'color:var(--amber-text);font-weight:600;';
+  } else if (b > 0 && dist.green === 0) {
+    caption = `100% Blue · Retire`;
+    colorStyle = 'color:var(--primary-text-soft);font-weight:700;';
+  } else if (b > 0) {
+    caption = `${bPct}% B · ${dist.greenPct}% G`;
+    colorStyle = 'color:var(--primary-text-soft);font-weight:600;';
   } else {
     caption = `100% Green`;
     colorStyle = 'color:var(--green-text);font-weight:600;';
@@ -1998,17 +2055,22 @@ function ragCompactBarCellHtml(dist) {
   </div>`;
 }
 function kpiRagValuesHtml(dist) {
+  const b = dist.blue || 0;
+  const bPct = dist.bluePct || 0;
   return `<div class="kpi-value">
+    ${b > 0 ? `<span class="kpi-pair"><span>${bPct}%</span> ${ragBadgeHtml('blue', 'Blue', `Blue (Exceeded · Retire): ${b} of ${dist.total} (${bPct}%)`)}</span>` : ''}
     <span class="kpi-pair"><span>${dist.greenPct}%</span> ${ragBadgeHtml('green', 'Green', `Green: ${dist.green} of ${dist.total} (${dist.greenPct}%)`)}</span>
     <span class="kpi-pair"><span>${dist.amberPct}%</span> ${ragBadgeHtml('amber', 'Amber', `Amber: ${dist.amber} of ${dist.total} (${dist.amberPct}%)`)}</span>
     <span class="kpi-pair"><span>${dist.redPct}%</span> ${ragBadgeHtml('red', 'Red', `Red: ${dist.red} of ${dist.total} (${dist.redPct}%)`)}</span>
   </div>`;
 }
 function okrAttainmentCountsHtml(pt) {
+  const b = pt.blue || 0;
   return `<div class="kpi-value">
-    <span class="kpi-pair"><span>${pt.green}</span> ${ragBadgeHtml('green', 'Met/Exceeded', `Goals Met or Exceeded: ${pt.green} of ${pt.total}`)}</span>
-    <span class="kpi-pair"><span>${pt.amber}</span> ${ragBadgeHtml('amber', 'Min Met', `Minimum Expected Met (below Goal): ${pt.amber} of ${pt.total}`)}</span>
-    <span class="kpi-pair"><span>${pt.red}</span> ${ragBadgeHtml('red', 'Below Min', `Below Minimum Expected: ${pt.red} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${b}</span> ${ragBadgeHtml('blue', 'Met/Exceeded', `Goals Met or Exceeded: ${b} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${pt.green}</span> ${ragBadgeHtml('green', 'Above Min', `Above Minimum Expected: ${pt.green} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${pt.amber}</span> ${ragBadgeHtml('amber', 'In Progress', `Below Min · Active Work In Progress: ${pt.amber} of ${pt.total}`)}</span>
+    <span class="kpi-pair"><span>${pt.red}</span> ${ragBadgeHtml('red', 'No Work', `Below Min · No Active Work: ${pt.red} of ${pt.total}`)}</span>
   </div>`;
 }
 function getWorkItemPortfolioId(w) {
@@ -3143,7 +3205,7 @@ function buildKpiAlignmentTreeHtml(allTargets, quarter, isFutureQuarter) {
     const parentInfo = getParentKpiOptions(ownerType, owner.id, quarter);
     rec.items.forEach((k, idx) => {
       const act = isFutureQuarter ? null : getResultKpiActual(ownerType, owner.id, quarter, k);
-      const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateKpiStatus(act, k) : null;
+      const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateGoalStatus(act, k, hasActiveWorkForGoal(ownerType, owner.id, k.code)) : null;
       const node = { ownerType, owner, rec, idx, k, parentInfo, act, st };
       nodesById.set(k.id, node);
     });
@@ -3341,7 +3403,7 @@ function renderKpis() {
                     const isAuto = isAutoDerivedKpiCode(k.code);
                     const act = isFutureQuarter ? null : getResultKpiActual(ownerType, owner.id, state.activeQuarter, k);
                     const isOverride = !isFutureQuarter && isManualOverrideOnAutoKpi(ownerType, owner.id, state.activeQuarter, k);
-                    const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateKpiStatus(act, k) : null;
+                    const st = (!isFutureQuarter && act !== null && act !== '') ? evaluateGoalStatus(act, k, hasActiveWorkForGoal(ownerType, owner.id, k.code)) : null;
                     const alignedChildren = getAlignedChildrenForKpi(k.id, state.activeQuarter);
                     const isOrphan = ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef));
                     return `
@@ -3834,7 +3896,7 @@ function renderHealthcheck() {
   const unitCustom = state.customChecks.filter(c => c.level === level && c.unitId === unit.id);
   const carriedActions = state.improvementActions.filter(a => a.level === level && a.unitId === unit.id);
   const meta = state.draftHealthcheckMeta || { date: '2026-11-19', label: 'Nov 2026 Check-in', facilitator: 'Agile Coach' };
-  const greenDelta = stdDist.greenPct - prevDist.greenPct;
+  const greenDelta = (stdDist.bluePct + stdDist.greenPct) - (prevDist.bluePct + prevDist.greenPct);
 
   return `
     <div class="page-header">
@@ -3855,7 +3917,8 @@ function renderHealthcheck() {
               ${ragDistLozengesHtml(stdDist)}
               ${greenDelta !== 0 ? ragBadgeHtml(greenDelta > 0 ? 'green' : 'red', `${greenDelta > 0 ? '+' : ''}${greenDelta}% vs prev`) : `<span style="font-size:11px;color:var(--text-soft);font-weight:600;">Matches ${latest.recordedAt}</span>`}
             </div>
-            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${stdDist.green} Green · ${stdDist.amber} Amber · ${stdDist.red} Red (${stdDist.total} ${LEVEL_INFO[level].label}-level standard checks)</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${stdDist.blue > 0 ? `${stdDist.blue} Blue (Exceeded · Retire) · ` : ''}${stdDist.green} Green · ${stdDist.amber} Amber · ${stdDist.red} Red (${stdDist.total} ${LEVEL_INFO[level].label}-level standard checks)</div>
+            <div style="font-size:11px;color:var(--primary-text-soft);margin-top:3px;"><strong>Blue:</strong> Measure exceeded &amp; no longer adding value to measure (candidate to retire).</div>
           </div>
           <div style="border-left:1px solid var(--border-strong);padding-left:14px;"><div style="font-size:10.5px;font-weight:800;color:var(--violet);text-transform:uppercase;">🌱 Custom (Not Charted)</div><div style="font-size:13px;font-weight:700;margin-top:4px;">${unitCustom.length} team checks</div></div>
           <div style="border-left:1px solid var(--border-strong);padding-left:14px;"><div style="font-size:10.5px;font-weight:800;color:var(--text-soft);text-transform:uppercase;">🎯 Improvement Actions</div><div style="font-size:13px;font-weight:700;margin-top:4px;">${carriedActions.filter(a => a.status === 'open').length + state.draftHealthcheckActions.length} open</div></div>
@@ -3875,7 +3938,7 @@ function renderHealthcheck() {
         const info = stageMap[stage.id];
         return `<div class="card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
-            <div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong>${stage.code}</strong>${ragDistLozengesHtml(info)}<span style="font-size:12px;color:var(--text-muted);">(${info.green} Green · ${info.amber} Amber · ${info.red} Red of ${info.total})</span></div><div style="font-size:12px;color:var(--text-soft);margin-top:3px;"><strong>Goal:</strong> ${state.stageGoals[level][stage.id]}</div></div>
+            <div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><strong>${stage.code}</strong>${ragDistLozengesHtml(info)}<span style="font-size:12px;color:var(--text-muted);">(${info.blue > 0 ? `${info.blue} Blue · ` : ''}${info.green} Green · ${info.amber} Amber · ${info.red} Red of ${info.total})</span></div><div style="font-size:12px;color:var(--text-soft);margin-top:3px;"><strong>Goal:</strong> ${state.stageGoals[level][stage.id]}</div></div>
             <button class="btn btn-secondary btn-xs" onclick="openAddCustomCheckDrawer('${stage.id}')">+ Add Custom Check</button>
           </div>
           <div class="stack" style="gap:8px;">
@@ -3895,12 +3958,12 @@ function renderHealthcheck() {
                     </div>
                     <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${m.green} · <span style="color:var(--red-text);">R:</span> ${m.red}</div>
                   </div>
-                  <div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftRatings['${m.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftRatings['${m.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftRatings['${m.id}']='green'; render();">Green</button></div>
+                  <div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftRatings['${m.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftRatings['${m.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftRatings['${m.id}']='green'; render();">Green</button><button class="rag-choice ${cur==='blue'?'sel-blue':''}" title="Blue — Exceeded: no longer adding value to measure" onclick="state.draftRatings['${m.id}']='blue'; render();">Blue</button></div>
                 </div>
                 ${showNoteBox ? `<input type="text" style="width:100%;font-size:12px;padding:5px 9px;background:var(--bg-canvas);" value="${noteVal.replace(/"/g,'&quot;')}" placeholder="Capture evidence or root cause for this ${cur === 'red' ? 'Red' : 'Amber'} check..." oninput="state.draftCheckNotes['${m.id}']=this.value" />` : ''}
               </div>`;
             }).join('')}
-            ${custMs.map(c => { const cur = state.draftCustomRatings[c.id] || c.latestRag; return `<div class="custom-check-row"><div style="flex:1;min-width:250px;"><div style="font-weight:700;font-size:13px;color:var(--violet);">🌱 ${c.name} <span class="badge badge-custom" style="font-size:9.5px;">Custom · Excluded from Charts</span></div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${c.green} · <span style="color:var(--red-text);">R:</span> ${c.red}</div></div><div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftCustomRatings['${c.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftCustomRatings['${c.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftCustomRatings['${c.id}']='green'; render();">Green</button></div></div>`; }).join('')}
+            ${custMs.map(c => { const cur = state.draftCustomRatings[c.id] || c.latestRag; return `<div class="custom-check-row"><div style="flex:1;min-width:250px;"><div style="font-weight:700;font-size:13px;color:var(--violet);">🌱 ${c.name} <span class="badge badge-custom" style="font-size:9.5px;">Custom · Excluded from Charts</span></div><div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;"><span style="color:var(--green-text);">G:</span> ${c.green} · <span style="color:var(--red-text);">R:</span> ${c.red}</div></div><div class="rag-group"><button class="rag-choice ${cur==='red'?'sel-red':''}" onclick="state.draftCustomRatings['${c.id}']='red'; render();">Red</button><button class="rag-choice ${cur==='amber'?'sel-amber':''}" onclick="state.draftCustomRatings['${c.id}']='amber'; render();">Amber</button><button class="rag-choice ${cur==='green'?'sel-green':''}" onclick="state.draftCustomRatings['${c.id}']='green'; render();">Green</button><button class="rag-choice ${cur==='blue'?'sel-blue':''}" title="Blue — Exceeded: no longer adding value to measure" onclick="state.draftCustomRatings['${c.id}']='blue'; render();">Blue</button></div></div>`; }).join('')}
           </div>
         </div>`;
       }).join('')}
@@ -4132,7 +4195,7 @@ function resolveTrendsData() {
     });
     const sortedMonths = Array.from(monthsSet).sort();
     series = sortedMonths.map(ym => {
-      let g = 0, a = 0, r = 0, tteSum = 0, ttmSum = 0, cnt = 0;
+      let b = 0, g = 0, a = 0, r = 0, tteSum = 0, ttmSum = 0, cnt = 0;
       let latestDate = ym + '-15';
       const includedNames = [];
       targetUnits.forEach(u => {
@@ -4141,7 +4204,7 @@ function resolveTrendsData() {
         const match = [...hcs].reverse().find(h => h.recordedAt.slice(0, 7) <= ym);
         if (match) {
           const d = distForRatings(match.ratings);
-          g += d.green; a += d.amber; r += d.red;
+          b += d.blue || 0; g += d.green; a += d.amber; r += d.red;
           tteSum += match.tteDays || 0; ttmSum += match.ttmDays || 0;
           cnt++;
           includedNames.push(u.name);
@@ -4152,7 +4215,7 @@ function resolveTrendsData() {
         recordedAt: latestDate,
         periodLabel: ym,
         label: `${ym} Aggregate (${cnt} ${LEVEL_INFO[ragLevel].label}${cnt === 1 ? '' : 's'})`,
-        dist: computeRagDistFromCounts(g, a, r),
+        dist: computeRagDistFromCounts(g, a, r, b),
         tteDays: cnt ? +(tteSum / cnt).toFixed(1) : 0,
         ttmDays: cnt ? +(ttmSum / cnt).toFixed(1) : 0,
         teamCount: cnt,
@@ -4374,13 +4437,20 @@ function buildTrendChartSvg(td) {
   const yPct = pct => pad.top + plotH - (pct / 100) * plotH;
   const maxDays = Math.max(35, kpi.ttm.minExpected + 4, ...series.map(p => Math.max(p.ttmDays || 0, p.tteDays || 0))) + 4;
   const yDays = d => pad.top + plotH - (d / maxDays) * plotH;
-  const pts = series.map(sPt => ({
-    pt: sPt, x: xOf(sPt.recordedAt),
-    greenPct: sPt.dist.greenPct,
-    amberTop: Math.min(100, sPt.dist.greenPct + sPt.dist.amberPct),
-    amberPct: sPt.dist.amberPct,
-    redPct: sPt.dist.redPct
-  }));
+  const pts = series.map(sPt => {
+    const bPct = sPt.dist.bluePct || 0;
+    const gTop = Math.min(100, bPct + sPt.dist.greenPct);
+    const aTop = Math.min(100, gTop + sPt.dist.amberPct);
+    return {
+      pt: sPt, x: xOf(sPt.recordedAt),
+      bluePct: bPct,
+      greenTop: gTop,
+      greenPct: sPt.dist.greenPct,
+      amberTop: aTop,
+      amberPct: sPt.dist.amberPct,
+      redPct: sPt.dist.redPct
+    };
+  });
   const areaPath = (topFn, botFn) => pts.length === 1 ? `M ${pts[0].x-28} ${topFn(pts[0])} L ${pts[0].x+28} ${topFn(pts[0])} L ${pts[0].x+28} ${botFn(pts[0])} L ${pts[0].x-28} ${botFn(pts[0])} Z` : pts.map((p,i)=>`${i===0?'M':'L'} ${p.x.toFixed(1)} ${topFn(p).toFixed(1)}`).join(' ') + ' ' + [...pts].reverse().map(p=>`L ${p.x.toFixed(1)} ${botFn(p).toFixed(1)}`).join(' ') + ' Z';
   const ttmLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yDays(p.pt.ttmDays).toFixed(1)}`).join(' ');
   const tteLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yDays(p.pt.tteDays).toFixed(1)}`).join(' ');
@@ -4392,6 +4462,7 @@ function buildTrendChartSvg(td) {
   const cRedArea = dark ? '#5d1f1a' : '#ffd5d2';
   const cAmbArea = dark ? '#533f04' : '#f8e6a0';
   const cGrnArea = dark ? '#164b35' : '#baf3db';
+  const cBlueArea = dark ? '#1c2b41' : '#cce0ff';
   const cGrnLine = dark ? '#4bce97' : '#1f845a';
   const cGrnBg = dark ? '#1c3329' : '#dcfff1';
   const cGrnTxt = dark ? '#7ee2b8' : '#216e4e';
@@ -4412,9 +4483,10 @@ function buildTrendChartSvg(td) {
     ${[0,25,50,75,100].map(pct=>`<line x1="${pad.left}" y1="${yPct(pct)}" x2="${W-pad.right}" y2="${yPct(pct)}" stroke="${cGrid}" stroke-dasharray="${pct===0?'0':'3 3'}" /><text x="${pad.left-10}" y="${yPct(pct)+4}" text-anchor="end" font-size="11" fill="${cAxis}" font-weight="600">${pct}%</text>`).join('')}
     ${[0,10,20,30,40].filter(d=>d<=maxDays).map(d=>`<text x="${W-pad.right+10}" y="${yDays(d)+4}" font-size="10.5" fill="${cAxis}" font-weight="600">${d}d</text>`).join('')}
     <path d="${areaPath(()=>yPct(100), p=>yPct(p.amberTop))}" fill="${cRedArea}" fill-opacity="0.72" />
-    <path d="${areaPath(p=>yPct(p.amberTop), p=>yPct(p.greenPct))}" fill="${cAmbArea}" fill-opacity="0.78" />
-    <path d="${areaPath(p=>yPct(p.greenPct), ()=>yPct(0))}" fill="${cGrnArea}" fill-opacity="0.86" />
-    ${pts.length>1 ? `<path d="${pts.map((p,i)=>`${i===0?'M':'L'} ${p.x.toFixed(1)} ${yPct(p.greenPct).toFixed(1)}`).join(' ')}" fill="none" stroke="${cGrnLine}" stroke-width="1.8" stroke-opacity="0.85" />` : ''}
+    <path d="${areaPath(p=>yPct(p.amberTop), p=>yPct(p.greenTop))}" fill="${cAmbArea}" fill-opacity="0.78" />
+    <path d="${areaPath(p=>yPct(p.greenTop), p=>yPct(p.bluePct))}" fill="${cGrnArea}" fill-opacity="0.86" />
+    <path d="${areaPath(p=>yPct(p.bluePct), ()=>yPct(0))}" fill="${cBlueArea}" fill-opacity="0.88" />
+    ${pts.length>1 ? `<path d="${pts.map((p,i)=>`${i===0?'M':'L'} ${p.x.toFixed(1)} ${yPct(p.greenTop).toFixed(1)}`).join(' ')}" fill="none" stroke="${cGrnLine}" stroke-width="1.8" stroke-opacity="0.85" />` : ''}
     ${state.chartToggles.versions ? versions.map((v,idx)=>{ const vx=xOf(v.effectiveDate), fy=idx%2===0?8:28, bx=Math.max(pad.left,Math.min(W-pad.right-174,vx-80)); return `<g style="cursor:pointer;" onclick="openVersionDetailDrawer('${v.id}')"><line x1="${vx}" y1="${pad.top-8}" x2="${vx}" y2="${pad.top+plotH}" stroke="${cPurp}" stroke-width="1.35" stroke-opacity="0.75" stroke-dasharray="4 4" /><circle cx="${vx}" cy="${pad.top}" r="3.5" fill="${cPurp}" /><rect x="${bx}" y="${fy}" width="168" height="19" rx="3" fill="${cPurpBg}" stroke="${cPurp}" stroke-opacity="0.7" /><text x="${bx+84}" y="${fy+13}" text-anchor="middle" font-size="10" font-weight="700" fill="${cPurpTxt}">🏷️ ${v.name.slice(0,22)} ↗</text><title>Click to inspect WoW Version: ${v.name} (${v.effectiveDate})</title></g>`; }).join('') : ''}
     <!-- TTM Line + Matching Blue TTM Goal & Min Target Lines (Shown together when TTM is toggled on) -->
     ${state.chartToggles.ttm ? `
@@ -4586,6 +4658,7 @@ function renderTrends() {
         <div>
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;">${metricPillHtml('wow')}<span style="font-weight:700;color:var(--text);font-size:11px;text-transform:uppercase;letter-spacing:0.03em;">RAG Distribution</span></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            ${ragBadgeHtml('blue', 'Blue')} <span>Exceeded · retire</span>
             ${ragBadgeHtml('green', 'Green')} <span>High quality</span>
             ${ragBadgeHtml('amber', 'Amber')} <span>Partial / risk</span>
             ${ragBadgeHtml('red', 'Red')} <span>Action needed</span>
@@ -4994,9 +5067,9 @@ function stageStatusBadgeHtml(stageId) {
 function computeReachedRagDist(level, ratings, currentStage) {
   const maxIdx = getStageIndex(currentStage || 'released');
   const checks = STANDARD_CHECKS.filter(c => c.level === level && getStageIndex(c.stageId) <= maxIdx);
-  let g = 0, a = 0, r = 0;
-  checks.forEach(c => { const v = ratings[c.id]; if (v === 'green') g++; else if (v === 'amber') a++; else if (v === 'red') r++; });
-  return computeRagDistFromCounts(g, a, r);
+  let b = 0, g = 0, a = 0, r = 0;
+  checks.forEach(c => { const v = ratings[c.id]; if (v === 'blue') b++; else if (v === 'green') g++; else if (v === 'amber') a++; else if (v === 'red') r++; });
+  return computeRagDistFromCounts(g, a, r, b);
 }
 
 function getAllKpiItemsFlat() {
@@ -5818,7 +5891,8 @@ function renderWorkItemCheckRunner(item) {
             ${currentStageIdx >= 2 ? ragBadgeHtml(tteSt.rag, 'TTE ' + tte + 'd') : ''}
             ${currentStageIdx >= 4 ? ragBadgeHtml(ttmSt.rag, 'TTM ' + ttm + 'd') : ''}
           </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${dist.green} Green · ${dist.amber} Amber · ${dist.red} Red (${dist.total} checks)</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${dist.blue > 0 ? `${dist.blue} Blue (Exceeded · Retire) · ` : ''}${dist.green} Green · ${dist.amber} Amber · ${dist.red} Red (${dist.total} checks)</div>
+          <div style="font-size:10.5px;color:var(--primary-text-soft);margin-top:2px;"><strong>Blue:</strong> Exceeded &amp; no longer adding value to measure.</div>
         </div>
       </div>
 
@@ -5879,7 +5953,7 @@ function renderWorkItemCheckRunner(item) {
                   <strong>${stage.code}</strong>
                   ${isLocked
                     ? `<span class="badge badge-standard">🔒 Upcoming · Locked (Item at ${STAGES[currentStageIdx].code})</span>`
-                    : `${ragDistLozengesHtml(info)}<span style="font-size:12px;color:var(--text-muted);">(${info.green}G · ${info.amber}A · ${info.red}R)</span>`}
+                    : `${ragDistLozengesHtml(info)}<span style="font-size:12px;color:var(--text-muted);">(${info.blue > 0 ? `${info.blue}B · ` : ''}${info.green}G · ${info.amber}A · ${info.red}R)</span>`}
                   ${stage.id === 'ideate' ? '<span class="badge" style="background:var(--cyan-soft);color:var(--cyan);">Counts toward TTE & TTM</span>' : inTtm ? '<span class="badge" style="background:var(--primary-soft);color:var(--primary-text-soft);">Counts toward TTM</span>' : ''}
                 </div>
                 <div style="font-size:11.5px;color:var(--text-soft);margin-top:2px;">${state.stageGoals[item.level][stage.id]}</div>
@@ -5901,6 +5975,7 @@ function renderWorkItemCheckRunner(item) {
                     <button class="rag-choice ${cur==='red'?'sel-red':''}" ${isLocked ? 'disabled' : ''} onclick="state.draftWiCheck.checkRatings['${m.id}']='red'; render();">Red</button>
                     <button class="rag-choice ${cur==='amber'?'sel-amber':''}" ${isLocked ? 'disabled' : ''} onclick="state.draftWiCheck.checkRatings['${m.id}']='amber'; render();">Amber</button>
                     <button class="rag-choice ${cur==='green'?'sel-green':''}" ${isLocked ? 'disabled' : ''} onclick="state.draftWiCheck.checkRatings['${m.id}']='green'; render();">Green</button>
+                    <button class="rag-choice ${cur==='blue'?'sel-blue':''}" ${isLocked ? 'disabled' : ''} title="Blue — Exceeded: no longer adding value to measure" onclick="state.draftWiCheck.checkRatings['${m.id}']='blue'; render();">Blue</button>
                   </div>
                 </div>`;
               }).join('')}
@@ -6219,7 +6294,7 @@ function setAllResultsCardsCollapsed(collapsed, keys) {
 }
 
 function getQuarterAttainmentStats(targets, quarter) {
-  let g = 0, a = 0, r = 0, measured = 0, total = 0;
+  let b = 0, g = 0, a = 0, r = 0, measured = 0, total = 0;
   targets.forEach(({ ownerType, owner }) => {
     const rec = ensureKpiRecord(ownerType, owner.id, quarter);
     rec.items.forEach(k => {
@@ -6227,16 +6302,17 @@ function getQuarterAttainmentStats(targets, quarter) {
       const act = getResultKpiActual(ownerType, owner.id, quarter, k);
       if (act !== null && act !== '') {
         measured++;
-        const st = evaluateKpiStatus(act, k);
-        if (st.rag === 'green') g++;
+        const st = evaluateGoalStatus(act, k, hasActiveWorkForGoal(ownerType, owner.id, k.code));
+        if (st.rag === 'blue') b++;
+        else if (st.rag === 'green') g++;
         else if (st.rag === 'amber') a++;
         else r++;
       }
     });
   });
-  const dist = computeRagDistFromCounts(g, a, r);
+  const dist = computeRagDistFromCounts(b + g, a, r);
   return {
-    green: g, amber: a, red: r, measured, total,
+    blue: b, green: g, amber: a, red: r, measured, total,
     greenPct: dist.greenPct, amberPct: dist.amberPct, redPct: dist.redPct
   };
 }
@@ -6337,8 +6413,8 @@ function renderResultsHealthcheck() {
     <div class="kpi-grid">
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Goal Attainment (${q})</div></div>
-        ${okrAttainmentCountsHtml({ green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}
-        <div class="kpi-meta">${stats.measured} measured Goals (${stats.greenPct}% Met/Exceeded · ${stats.amberPct}% Min Met · ${stats.redPct}% Below Min)</div>
+        ${okrAttainmentCountsHtml({ blue: stats.blue, green: stats.green, amber: stats.amber, red: stats.red, total: stats.measured })}
+        <div class="kpi-meta">${stats.measured} measured Goals (${stats.blue} Met/Exceeded · ${stats.green} Above Min · ${stats.amber} In Progress · ${stats.red} No Work)</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Goals Captured</div></div>
@@ -6347,8 +6423,8 @@ function renderResultsHealthcheck() {
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Quarter-over-Quarter</div></div>
-        <div class="kpi-value"><span class="kpi-pair">${deltaGoals !== null ? `<span>${deltaGoals >= 0 ? '+' : ''}${deltaGoals}</span> ${ragBadgeHtml(deltaGoals >= 0 ? 'green' : 'red', `Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`)}` : '<span>—</span> <span class="badge badge-standard">Baseline Quarter</span>'}</span></div>
-        <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.green} → ${stats.green} · Below Min: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
+        <div class="kpi-value"><span class="kpi-pair">${deltaGoals !== null ? `<span>${deltaGoals >= 0 ? '+' : ''}${deltaGoals}</span> ${ragBadgeHtml(deltaGoals >= 0 ? 'blue' : 'red', `Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`)}` : '<span>—</span> <span class="badge badge-standard">Baseline Quarter</span>'}</span></div>
+        <div class="kpi-meta">${prevQ ? `Goals Met/Exceeded: ${prevStats.blue} → ${stats.blue} · No Work: ${prevStats.red} → ${stats.red} (${deltaBelowMin > 0 ? '+' : ''}${deltaBelowMin}) vs. ${prevQ}` : 'Earliest editable quarter (-3Q)'}</div>
       </div>
       <div class="kpi-card metric-goals">
         <div class="kpi-card-head">${metricPillHtml('goals')}<div class="kpi-label">Telemetry & Snapshot Status</div></div>
@@ -6392,7 +6468,7 @@ function renderResultsHealthcheck() {
                 <span style="font-size:12px;font-weight:500;color:var(--text-soft);">· ${parentTrail}</span>
               </h2>
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                ${teamStats.measured ? `<span class="badge rag-green">${teamStats.green}G</span><span class="badge rag-amber">${teamStats.amber}A</span><span class="badge rag-red">${teamStats.red}R</span>` : ''}
+                ${teamStats.measured ? `<span class="badge rag-blue">${teamStats.blue}B</span><span class="badge rag-green">${teamStats.green}G</span><span class="badge rag-amber">${teamStats.amber}A</span><span class="badge rag-red">${teamStats.red}R</span>` : ''}
                 <span class="badge badge-standard">${rec.items.length} Goal${rec.items.length===1?'':'s'} · ${q}</span>
               </div>
             </div>
@@ -6414,17 +6490,18 @@ function renderResultsHealthcheck() {
                     const liveAuto = getLiveAutoMetricValue(ownerType, owner.id, q, k);
                     const isOverride = isManualOverrideOnAutoKpi(ownerType, owner.id, q, k);
                     const act = getResultKpiActual(ownerType, owner.id, q, k);
-                    const st = act !== null && act !== '' ? evaluateKpiStatus(act, k) : null;
+                    const activeWork = hasActiveWorkForGoal(ownerType, owner.id, k.code);
+                    const st = act !== null && act !== '' ? evaluateGoalStatus(act, k, activeWork) : null;
                     const trajHtml = RESULTS_QUARTERS.map(rq => {
                       const rSet = state.quarterlyKpis.find(x => x.ownerType === ownerType && x.ownerId === owner.id && x.quarter === rq);
                       const matchItem = rSet?.items.find(x => x.code === k.code);
                       const v = matchItem ? getResultKpiActual(ownerType, owner.id, rq, matchItem) : null;
-                      const mSt = (matchItem && v !== null && v !== '') ? evaluateKpiStatus(v, matchItem) : null;
+                      const mSt = (matchItem && v !== null && v !== '') ? evaluateGoalStatus(v, matchItem, activeWork) : null;
                       const isSelQ = rq === q;
                       const uSuffix = k.unit === 'days' ? 'd' : k.unit === '%' ? '%' : '';
                       return `<span title="${rq}: ${v !== null ? v + ' ' + k.unit : 'Not recorded'}" style="display:inline-flex;flex-direction:column;align-items:center;padding:2px 5px;border-radius:var(--radius);border:1px solid ${isSelQ ? 'var(--primary)' : 'var(--border)'};background:${isSelQ ? 'var(--primary-soft)' : 'var(--bg-canvas)'};min-width:44px;">
                         <span style="font-size:9px;color:var(--text-soft);font-weight:700;">${rq.split(' ')[0]}</span>
-                        <span style="font-size:10.5px;font-weight:700;color:${mSt ? (mSt.rag==='green'?'var(--green-text)':mSt.rag==='amber'?'var(--amber-text)':'var(--red-text)') : 'var(--text-soft)'};">${v !== null ? v + uSuffix : '—'}</span>
+                        <span style="font-size:10.5px;font-weight:700;color:${mSt ? (mSt.rag==='blue'?'var(--primary-text-soft)':mSt.rag==='green'?'var(--green-text)':mSt.rag==='amber'?'var(--amber-text)':'var(--red-text)') : 'var(--text-soft)'};">${v !== null ? v + uSuffix : '—'}</span>
                       </span>`;
                     }).join('');
                     return `
@@ -6437,8 +6514,8 @@ function renderResultsHealthcheck() {
                           </div>
                         </td>
                         <td style="font-size:11.5px;white-space:nowrap;">
-                          <div><span style="color:var(--green-text);font-weight:700;">Goal:</span> ${k.direction==='lower'?'≤':'≥'}${k.goal}${k.unit==='days'?'d':k.unit}</div>
-                          <div><span style="color:var(--amber-text);font-weight:700;">Min:</span> ${k.direction==='lower'?'≤':'≥'}${k.minExpected}${k.unit==='days'?'d':k.unit}</div>
+                          <div><span style="color:var(--primary-text-soft);font-weight:700;">Goal:</span> ${k.direction==='lower'?'≤':'≥'}${k.goal}${k.unit==='days'?'d':k.unit}</div>
+                          <div><span style="color:var(--green-text);font-weight:700;">Min:</span> ${k.direction==='lower'?'≤':'≥'}${k.minExpected}${k.unit==='days'?'d':k.unit}</div>
                         </td>
                         <td style="white-space:nowrap;">
                           <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
@@ -6526,9 +6603,27 @@ function computeQbrData(selectedQ) {
   const projQuarters = [1, 2].map(d => shiftQuarter(selectedQ, d));
   const all6Quarters = [...histQuarters, ...projQuarters];
 
-  // Build per-OKR 6-quarter rows (focus on Portfolio & Journey Lab OKRs when viewing All, or current focused level + children)
+  // Determine the single highest OKR org level based on the current Scope Selector
+  let okrScopeLevel = 'portfolio';
+  let okrTargets = scopedPfs.map(o => ({ ownerType: 'portfolio', owner: o }));
+  let okrScopeLabel = 'Portfolio Goals';
+  if (s.squadId !== 'all') {
+    okrScopeLevel = 'squad';
+    okrTargets = scopedSqs.map(o => ({ ownerType: 'squad', owner: o }));
+    okrScopeLabel = 'Squad Goals';
+  } else if (s.domainId !== 'all') {
+    okrScopeLevel = 'domain';
+    okrTargets = scopedDoms.map(o => ({ ownerType: 'domain', owner: o }));
+    okrScopeLabel = 'Domain Goals';
+  } else if (s.labId !== 'all') {
+    okrScopeLevel = 'lab';
+    okrTargets = scopedLabs.map(o => ({ ownerType: 'lab', owner: o }));
+    okrScopeLabel = 'Journey Lab Goals';
+  }
+
+  // Build per-OKR 6-quarter rows strictly for the highest level in scope
   const okrRows = [];
-  allTargets.forEach(({ ownerType, owner }) => {
+  okrTargets.forEach(({ ownerType, owner }) => {
     const curRec = ensureKpiRecord(ownerType, owner.id, selectedQ);
     curRec.items.forEach(curItem => {
       const histVals = histQuarters.map(qLabel => {
@@ -6536,7 +6631,7 @@ function computeQbrData(selectedQ) {
         const mItem = qRec?.items.find(it => it.code === curItem.code);
         if (!mItem) return { quarter: qLabel, val: null, rag: null, label: 'Unmeasured' };
         const val = getResultKpiActual(ownerType, owner.id, qLabel, mItem);
-        const st = val !== null && val !== '' ? evaluateKpiStatus(val, mItem) : null;
+        const st = val !== null && val !== '' ? evaluateGoalStatus(val, mItem, hasActiveWorkForGoal(ownerType, owner.id, curItem.code)) : null;
         return { quarter: qLabel, val, rag: st?.rag || null, label: st?.label || 'Unmeasured' };
       });
       // Compute trend slope from available historical values to project +1Q and +2Q
@@ -6556,7 +6651,7 @@ function computeQbrData(selectedQ) {
         let proj = lastVal !== null ? +(lastVal + slope * (pIdx + 1)).toFixed(decimals) : null;
         if (proj !== null && curItem.unit === '%') proj = Math.max(0, Math.min(100, proj));
         if (proj !== null && curItem.direction === 'lower') proj = Math.max(0, proj);
-        const st = proj !== null ? evaluateKpiStatus(proj, fItem) : null;
+        const st = proj !== null ? evaluateGoalStatus(proj, fItem, hasActiveWorkForGoal(ownerType, owner.id, curItem.code)) : null;
         return { quarter: qLabel, val: proj, goal: fItem.goal, minExpected: fItem.minExpected, rag: st?.rag || null, label: st?.label || 'Projected' };
       });
 
@@ -6569,30 +6664,24 @@ function computeQbrData(selectedQ) {
     });
   });
 
-  // Reconcile OKR scope so Headline Strip, 6-Quarter Stacked Chart, Scorecard Table, and Slides all count the exact same OKR set
-  const canToggleExecOkrs = (s.domainId === 'all' && s.squadId === 'all');
-  const execOkrRows = okrRows.filter(r => r.ownerType === 'portfolio' || r.ownerType === 'lab');
-  const okrScopeMode = canToggleExecOkrs ? (state.qbrOkrScope === 'all' ? 'all' : 'exec') : 'all';
-  const activeOkrRows = (canToggleExecOkrs && okrScopeMode === 'exec') ? execOkrRows : okrRows;
-  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab Goals' : 'All Scoped Org Levels';
-
-  // Aggregate 6-quarter OKR counts (Goals Met/Exceeded, Minimums Met, Below Minimum) from activeOkrRows
+  // Aggregate 6-quarter Goal counts (Blue Met/Exceeded, Green Above Min, Amber In Progress, Red No Work)
   const trajectorySeries = all6Quarters.map((qLabel, idx) => {
     const isProjected = idx >= 4;
-    let g = 0, a = 0, r = 0, total = 0;
-    activeOkrRows.forEach(row => {
+    let b = 0, g = 0, a = 0, r = 0, total = 0;
+    okrRows.forEach(row => {
       const pt = isProjected ? row.projVals[idx - 4] : row.histVals[idx];
       if (pt && pt.rag) {
         total++;
-        if (pt.rag === 'green') g++;
+        if (pt.rag === 'blue') b++;
+        else if (pt.rag === 'green') g++;
         else if (pt.rag === 'amber') a++;
         else r++;
       }
     });
-    const dist = computeRagDistFromCounts(g, a, r);
+    const dist = computeRagDistFromCounts(b + g, a, r);
     return {
       quarter: qLabel, isProjected, isCurrent: idx === 3,
-      green: g, amber: a, red: r, total,
+      blue: b, green: g, amber: a, red: r, total,
       greenPct: dist.greenPct, amberPct: dist.amberPct, redPct: dist.redPct
     };
   });
@@ -6633,46 +6722,48 @@ function computeQbrData(selectedQ) {
   const dueUnresolvedGroups = groupBusEpicsByPortfolio(dueUnresolvedBusEpics);
 
   // Section 3: Current Quarter Ways of Working Healthcheck Overview — broken down by Portfolio, aggregating Journey Lab level checks under each Portfolio
-  let totalGreen = 0, totalAmber = 0, totalRed = 0, tteSum = 0, ttmSum = 0, totalLabCount = 0;
+  let totalBlue = 0, totalGreen = 0, totalAmber = 0, totalRed = 0, tteSum = 0, ttmSum = 0, totalLabCount = 0;
   const stageCounts = {};
-  STAGES.forEach(st => stageCounts[st.id] = { green: 0, amber: 0, red: 0 });
+  STAGES.forEach(st => stageCounts[st.id] = { blue: 0, green: 0, amber: 0, red: 0 });
   const portfolioWowGroups = [];
   let bpTotal = 0, bpFilled = 0, devPending = 0, devEscalated = 0, devApproved = 0;
 
   scopedPfs.forEach(pf => {
     const pfLabs = scopedLabs.filter(l => l.portfolioId === pf.id);
     if (!pfLabs.length) return;
-    let pfG = 0, pfA = 0, pfR = 0, pfTteSum = 0, pfTtmSum = 0;
+    let pfB = 0, pfG = 0, pfA = 0, pfR = 0, pfTteSum = 0, pfTtmSum = 0;
     const pfStageCounts = {};
-    STAGES.forEach(st => pfStageCounts[st.id] = { green: 0, amber: 0, red: 0 });
+    STAGES.forEach(st => pfStageCounts[st.id] = { blue: 0, green: 0, amber: 0, red: 0 });
 
     pfLabs.forEach(lab => {
       const hc = getLatestHealthcheck('lab', lab.id);
       const dist = computeStandardRagDist('lab', hc.ratings);
       const smap = computeStageRagMap('lab', hc.ratings);
-      pfG += dist.green; pfA += dist.amber; pfR += dist.red;
+      pfB += dist.blue || 0; pfG += dist.green; pfA += dist.amber; pfR += dist.red;
       pfTteSum += hc.tteDays || 0; pfTtmSum += hc.ttmDays || 0;
-      totalGreen += dist.green; totalAmber += dist.amber; totalRed += dist.red;
+      totalBlue += dist.blue || 0; totalGreen += dist.green; totalAmber += dist.amber; totalRed += dist.red;
       tteSum += hc.tteDays || 0; ttmSum += hc.ttmDays || 0;
       totalLabCount++;
 
       STAGES.forEach(st => {
+        pfStageCounts[st.id].blue += smap[st.id].blue || 0;
         pfStageCounts[st.id].green += smap[st.id].green;
         pfStageCounts[st.id].amber += smap[st.id].amber;
         pfStageCounts[st.id].red += smap[st.id].red;
+        stageCounts[st.id].blue += smap[st.id].blue || 0;
         stageCounts[st.id].green += smap[st.id].green;
         stageCounts[st.id].amber += smap[st.id].amber;
         stageCounts[st.id].red += smap[st.id].red;
       });
     });
 
-    const pfDist = computeRagDistFromCounts(pfG, pfA, pfR);
+    const pfDist = computeRagDistFromCounts(pfG, pfA, pfR, pfB);
     const pfAvgTte = +(pfTteSum / pfLabs.length).toFixed(1);
     const pfAvgTtm = +(pfTtmSum / pfLabs.length).toFixed(1);
     const pfKpi = getTtmTteTargets('portfolio', pf.id);
     const pfStageOverview = STAGES.map(st => {
       const c = pfStageCounts[st.id];
-      const d = computeRagDistFromCounts(c.green, c.amber, c.red);
+      const d = computeRagDistFromCounts(c.green, c.amber, c.red, c.blue);
       return { stage: st, ...d, rag: dominantRagFromDist(d) };
     });
 
@@ -6716,7 +6807,7 @@ function computeQbrData(selectedQ) {
       return { ...a, unitName: u?.name || a.unitId, levelLabel: LEVEL_INFO[a.level]?.label || a.level, overdue: isImprovementActionOverdue(a) };
     })
     .sort((a, b) => (a.targetDate || '9999').localeCompare(b.targetDate || '9999'));
-  const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed);
+  const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed, totalBlue);
   const wowOverall = {
     ...wowDist,
     labCount: totalLabCount,
@@ -6729,7 +6820,7 @@ function computeQbrData(selectedQ) {
 
   const stageOverview = STAGES.map(st => {
     const c = stageCounts[st.id];
-    const dist = computeRagDistFromCounts(c.green, c.amber, c.red);
+    const dist = computeRagDistFromCounts(c.green, c.amber, c.red, c.blue);
     return { stage: st, ...dist, rag: dominantRagFromDist(dist) };
   });
 
@@ -6743,8 +6834,7 @@ function computeQbrData(selectedQ) {
     quarter: selectedQ,
     scopeName: getScopeDisplayName(),
     histQuarters, projQuarters, all6Quarters,
-    okrRows: activeOkrRows, allOkrCount: okrRows.length, execOkrCount: execOkrRows.length,
-    canToggleExecOkrs, okrScopeMode, okrScopeLabel,
+    okrRows, okrScopeLevel, okrScopeLabel,
     trajectorySeries,
     completedBusEpics, deliveryGroups,
     dueUnresolvedBusEpics, dueUnresolvedGroups,
@@ -6810,24 +6900,29 @@ function buildQbrOkrTrendSvg(qbr, forceLight) {
     ${series.map((p, i) => {
       const cx = xCenter(i);
       const bx = cx - barW / 2;
-      const gTop = yVal(p.green);
-      const gH = Math.max(0, yVal(0) - gTop);
-      const aTop = yVal(p.green + p.amber);
+      const b = p.blue || 0;
+      const bTop = yVal(b);
+      const bH = Math.max(0, yVal(0) - bTop);
+      const gTop = yVal(b + p.green);
+      const gH = Math.max(0, bTop - gTop);
+      const aTop = yVal(b + p.green + p.amber);
       const aH = Math.max(0, gTop - aTop);
-      const rTop = yVal(p.green + p.amber + p.red);
+      const rTop = yVal(b + p.green + p.amber + p.red);
       const rH = Math.max(0, aTop - rTop);
       const opacity = p.isProjected ? 0.72 : 0.94;
       const strokeAttr = p.isProjected ? `stroke="${cPurp}" stroke-width="1.2" stroke-dasharray="3 2"` : '';
       const subLbl = i < 3 ? `${i - 3}Q` : i === 3 ? 'Current' : `+${i - 3}Q Proj`;
-      const pillW = 24, pillGap = 3, pillsTotalW = pillW * 3 + pillGap * 2;
+      const pillW = 20, pillGap = 2, pillsTotalW = pillW * 4 + pillGap * 3;
       const px = cx - pillsTotalW / 2;
       const py = pad.top + plotH + 40;
 
       return `<g>
-        ${p.green > 0 ? `<rect x="${bx}" y="${gTop}" width="${barW}" height="${gH}" fill="${cGrnFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Goals Met / Exceeded: ${p.green}</title></rect>` : ''}
-        ${p.amber > 0 ? `<rect x="${bx}" y="${aTop}" width="${barW}" height="${aH}" fill="${cAmbFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Minimums Met: ${p.amber}</title></rect>` : ''}
-        ${p.red > 0 ? `<rect x="${bx}" y="${rTop}" width="${barW}" height="${rH}" fill="${cRedFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Below Minimum: ${p.red}</title></rect>` : ''}
+        ${b > 0 ? `<rect x="${bx}" y="${bTop}" width="${barW}" height="${bH}" fill="${cBlue}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Goals Met / Exceeded: ${b}</title></rect>` : ''}
+        ${p.green > 0 ? `<rect x="${bx}" y="${gTop}" width="${barW}" height="${gH}" fill="${cGrnFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Above Minimum: ${p.green}</title></rect>` : ''}
+        ${p.amber > 0 ? `<rect x="${bx}" y="${aTop}" width="${barW}" height="${aH}" fill="${cAmbFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Below Min · In Progress: ${p.amber}</title></rect>` : ''}
+        ${p.red > 0 ? `<rect x="${bx}" y="${rTop}" width="${barW}" height="${rH}" fill="${cRedFill}" fill-opacity="${opacity}" ${strokeAttr}><title>${p.quarter} — Below Min · No Work: ${p.red}</title></rect>` : ''}
 
+        ${bH >= 15 ? `<text x="${cx}" y="${bTop + bH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${b}</text>` : ''}
         ${gH >= 15 ? `<text x="${cx}" y="${gTop + gH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.green}</text>` : ''}
         ${aH >= 15 ? `<text x="${cx}" y="${aTop + aH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#172b4d">${p.amber}</text>` : ''}
         ${rH >= 15 ? `<text x="${cx}" y="${rTop + rH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.red}</text>` : ''}
@@ -6836,9 +6931,10 @@ function buildQbrOkrTrendSvg(qbr, forceLight) {
         <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${p.isCurrent ? cBlue : cText}">${p.quarter}</text>
         <text x="${cx}" y="${pad.top + plotH + 32}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${p.isProjected ? cPurp : cAxis}">${subLbl}</text>
 
-        <g><title>Goals Met / Exceeded: ${p.green}</title><rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cGrnBg}" /><text x="${px + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cGrnTxt}">${p.green}</text></g>
-        <g><title>Minimums Met: ${p.amber}</title><rect x="${px + pillW + pillGap}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cAmbBg}" /><text x="${px + pillW + pillGap + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cAmbTxt}">${p.amber}</text></g>
-        <g><title>Below Minimum: ${p.red}</title><rect x="${px + (pillW + pillGap)*2}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cRedBg}" /><text x="${px + (pillW + pillGap)*2 + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cRedTxt}">${p.red}</text></g>
+        <g><title>Goals Met / Exceeded: ${b}</title><rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cBlueSoft}" /><text x="${px + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cBlue}">${b}</text></g>
+        <g><title>Above Minimum: ${p.green}</title><rect x="${px + pillW + pillGap}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cGrnBg}" /><text x="${px + pillW + pillGap + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cGrnTxt}">${p.green}</text></g>
+        <g><title>Below Min · In Progress: ${p.amber}</title><rect x="${px + (pillW + pillGap)*2}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cAmbBg}" /><text x="${px + (pillW + pillGap)*2 + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cAmbTxt}">${p.amber}</text></g>
+        <g><title>Below Min · No Work: ${p.red}</title><rect x="${px + (pillW + pillGap)*3}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cRedBg}" /><text x="${px + (pillW + pillGap)*3 + pillW/2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cRedTxt}">${p.red}</text></g>
       </g>`;
     }).join('')}
   </svg>`;
@@ -6849,8 +6945,8 @@ function renderQbr() {
   const curPt = qbr.trajectorySeries[3];
   const prevPt = qbr.trajectorySeries[2];
   const proj2Pt = qbr.trajectorySeries[5];
-  const qoqGoalDelta = curPt.green - prevPt.green;
-  const projGoalDelta = proj2Pt.green - curPt.green;
+  const qoqGoalDelta = (curPt.blue || 0) - (prevPt.blue || 0);
+  const projGoalDelta = (proj2Pt.blue || 0) - (curPt.blue || 0);
 
   return `
     <div class="page-header">
@@ -6914,15 +7010,10 @@ function renderQbr() {
           <p class="card-sub" style="margin:0;">Headline cards, 6-quarter stacked chart, and scorecard table below all reconcile to the exact same <strong>${qbr.okrRows.length} Goals</strong> (<strong>${qbr.okrScopeLabel}</strong>).</p>
         </div>
         <div style="display:flex;gap:8px;font-size:11.5px;color:var(--text-muted);flex-wrap:wrap;align-items:center;">
-          ${qbr.canToggleExecOkrs ? `
-            <div class="seg" style="margin-right:4px;" title="Choose whether QBR Goal totals, chart, and scorecard reflect Portfolio & Journey Lab Goals or all org levels">
-              <button class="${qbr.okrScopeMode==='exec'?'active':''}" onclick="state.qbrOkrScope='exec'; render();">Portfolio &amp; Lab Goals (${qbr.execOkrCount})</button>
-              <button class="${qbr.okrScopeMode==='all'?'active':''}" onclick="state.qbrOkrScope='all'; render();">All Org Levels (${qbr.allOkrCount})</button>
-            </div>
-          ` : ''}
-          ${ragBadgeHtml('green', 'Goals Met / Exceeded')}
-          ${ragBadgeHtml('amber', 'Minimums Met')}
-          ${ragBadgeHtml('red', 'Below Minimum')}
+          ${ragBadgeHtml('blue', 'Met / Exceeded')}
+          ${ragBadgeHtml('green', 'Above Min')}
+          ${ragBadgeHtml('amber', 'Below Min · In Progress')}
+          ${ragBadgeHtml('red', 'Below Min · No Work')}
         </div>
       </div>
 
@@ -6947,10 +7038,10 @@ function renderQbr() {
                   <div style="font-size:12px;margin-top:2px;color:var(--text-muted);">${row.name}</div>
                 </td>
                 <td style="font-size:11.5px;white-space:nowrap;">
-                  <div><span style="color:var(--green-text);font-weight:700;">Goal:</span> ${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.goal, row.unit)}</div>
-                  <div><span style="color:var(--amber-text);font-weight:700;">Min:</span> ${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.minExpected, row.unit)}</div>
+                  <div><span style="color:var(--primary-text-soft);font-weight:700;">Goal:</span> ${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.goal, row.unit)}</div>
+                  <div><span style="color:var(--green-text);font-weight:700;">Min:</span> ${row.direction==='lower'?'≤':'≥'}${formatKpiVal(row.minExpected, row.unit)}</div>
                 </td>
-                ${row.histVals.slice(0, 3).map(hv => `<td style="text-align:center;font-family:var(--mono);font-size:12px;font-weight:600;color:${hv.rag==='green'?'var(--green-text)':hv.rag==='amber'?'var(--amber-text)':hv.rag==='red'?'var(--red-text)':'var(--text-soft)'};">${formatKpiVal(hv.val, row.unit)}</td>`).join('')}
+                ${row.histVals.slice(0, 3).map(hv => `<td style="text-align:center;font-family:var(--mono);font-size:12px;font-weight:600;color:${hv.rag==='blue'?'var(--primary-text-soft)':hv.rag==='green'?'var(--green-text)':hv.rag==='amber'?'var(--amber-text)':hv.rag==='red'?'var(--red-text)':'var(--text-soft)'};">${formatKpiVal(hv.val, row.unit)}</td>`).join('')}
                 <td style="text-align:center;background:var(--primary-soft);">
                   <div style="font-family:var(--mono);font-weight:700;font-size:13px;margin-bottom:3px;">${formatKpiVal(row.current.val, row.unit)}</div>
                   ${row.current.rag ? ragBadgeHtml(row.current.rag, row.current.label) : '<span class="badge badge-standard">Unmeasured</span>'}
@@ -7398,7 +7489,7 @@ function buildQbrPresentationHtml(qbr) {
         </tr>`).join('')}
       </tbody>
     </table>
-    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} Goals in ${qbr.okrScopeLabel} (+${extraOkrCount} additional Domain/Squad Goals included in Slides 1–2 totals).</div>` : ''}
+    ${extraOkrCount > 0 ? `<div style="margin-top:8px;font-size:11.5px;color:var(--soft);">Showing first ${slideOkrRows.length} of ${qbr.okrRows.length} Goals in ${qbr.okrScopeLabel}.</div>` : ''}
     <div class="slide-footer"><span>PDLC Compass · ${qbr.quarter} QBR</span><span>${qbr.scopeName}</span><span>Slide 3 / 6</span></div>
   </section>
 
@@ -8382,9 +8473,9 @@ document.addEventListener('keydown', e => {
 const STATE_STORAGE_KEY = 'pdlc-compass:state-v1';
 const PERSIST_KEYS = [
   'portfolios', 'journeyLabs', 'domains', 'squads', 'blueprintRoles', 'stageGoals',
-  'defaultStageProcedures', 'defaultWowVersionNames', 'quarterlyKpis',
+  'defaultStageProcedures', 'defaultRetrospectiveEvents', 'defaultWowVersionNames', 'quarterlyKpis',
   'healthchecks', 'customChecks', 'approachVersions', 'workItems',
-  'improvementActions', 'resultsSnapshots', 'currentUserId'
+  'improvementActions', 'resultsSnapshots', 'workMixCategories', 'currentUserId'
 ];
 if (!state.currentUserId) state.currentUserId = 'admin';
 

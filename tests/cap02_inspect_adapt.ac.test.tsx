@@ -181,4 +181,35 @@ describe('CAP-02: Inspect & Adapt (FEAT-09 .. FEAT-11) — AC Test Pack', () => 
     await user.keyboard('{Enter}');
     expect(screen.getByRole('heading', { name: /Playbooks/i })).toBeInTheDocument();
   });
+
+  it('AC-FEAT-33.2 & AC-FEAT-33.3: Blue (Exceeded · Retire) rating is selectable and persists in Ways of Working & Delivery Healthchecks', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Ways of Working Healthcheck: rate first standard check Blue
+    await user.click(screen.getByRole('button', { name: /Ways of Working Healthcheck/i }));
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+    expect(screen.getByText(/no longer adding value to measure/i)).toBeInTheDocument();
+    const wowBlueButtons = screen.getAllByRole('button', { name: /^Blue$/i });
+    expect(wowBlueButtons.length).toBeGreaterThan(0);
+    await user.click(wowBlueButtons[0]);
+    expect(wowBlueButtons[0].className).toContain('sel-blue');
+    expect(screen.getAllByTitle(/Blue \(Exceeded · Retire\)/i).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: /Save Healthcheck/i }));
+    expect(screen.getByTestId('toast')).toBeInTheDocument();
+
+    // 2. Delivery Healthcheck: rate a reached check Blue and save
+    await user.click(screen.getByRole('button', { name: /Delivery Healthcheck/i }));
+    await user.click(screen.getByRole('button', { name: /Expand All/i }));
+    const hcButtons = screen.getAllByRole('button', { name: /✅ Healthcheck/i });
+    await user.click(hcButtons[0]);
+    expect(screen.getByText(/no longer adding value to measure/i)).toBeInTheDocument();
+    const delBlueButtons = screen.getAllByRole('button', { name: /^Blue$/i }).filter((b) => !(b as HTMLButtonElement).disabled);
+    expect(delBlueButtons.length).toBeGreaterThan(0);
+    await user.click(delBlueButtons[0]);
+    expect(delBlueButtons[0].className).toContain('sel-blue');
+    expect(screen.getAllByTitle(/Blue \(Exceeded · Retire\)/i).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: /Save Changes/i }));
+    expect(screen.getByTestId('toast')).toBeInTheDocument();
+  });
 });

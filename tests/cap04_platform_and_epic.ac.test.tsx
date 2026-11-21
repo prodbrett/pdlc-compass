@@ -293,4 +293,26 @@ describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21)
       `${QUARTERS[5]} (+5Q)`,
     ]);
   });
+
+  it('AC-FEAT-31.1 & AC-FEAT-31.2: Official Atlassian Design System (ADS) navigation semantics, active sidebar indicator, card/table structure & modal accessibility are enforced', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Active sidebar item has .active, aria-current="page", and tooltip title
+    const qbrNav = document.querySelector('button[data-view="qbr"]') as HTMLButtonElement;
+    expect(qbrNav).toBeTruthy();
+    expect(qbrNav.classList.contains('active')).toBe(true);
+    expect(qbrNav.getAttribute('aria-current')).toBe('page');
+    expect(qbrNav.getAttribute('title')).toBe('Quarterly Business Review');
+
+    // 2. Cards, KPI cards, and data tables render with ADS classes
+    expect(document.querySelectorAll('.kpi-card').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.card').length).toBeGreaterThan(0);
+    expect(document.querySelectorAll('.data-table').length).toBeGreaterThan(0);
+
+    // 3. Quick Jump modal enforces aria-modal="true"
+    await user.click(screen.getByRole('button', { name: /Quick Jump/i }));
+    const dialog = screen.getByRole('dialog', { name: /Quick Jump/i });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+  });
 });

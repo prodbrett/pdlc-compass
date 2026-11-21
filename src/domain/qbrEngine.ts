@@ -1,6 +1,7 @@
 import type {
   AppState,
   ApproachVersion,
+  GoalRagScore,
   ImprovementAction,
   OrgLevel,
   Portfolio,
@@ -15,6 +16,7 @@ import {
   computeStageRagMap,
   computeStandardRagDist,
   dominantRagFromDist,
+  evaluateGoalStatus,
   evaluateKpiStatus,
   formatKpiVal,
   getQuarterForIsoDate,
@@ -30,7 +32,12 @@ import {
   getSquadsForScope,
   getUnitsForLevel,
 } from '@/domain/orgHelpers';
-import { ensureKpiRecord, getResultKpiActual, getTtmTteTargets } from '@/domain/kpiEngine';
+import {
+  ensureKpiRecord,
+  getResultKpiActual,
+  getTtmTteTargets,
+  hasActiveWorkForGoal,
+} from '@/domain/kpiEngine';
 import {
   computeWorkItemFlow,
   computeWorkMixAndOutcomeSummary,
@@ -41,7 +48,7 @@ import {
 export interface QbrOkrPoint {
   quarter: string;
   val: number | null;
-  rag: RagScore | null;
+  rag: GoalRagScore | null;
   label: string;
 }
 
@@ -65,6 +72,7 @@ export interface QbrTrajectoryPoint {
   quarter: string;
   isProjected: boolean;
   isCurrent: boolean;
+  blue: number;
   green: number;
   amber: number;
   red: number;
@@ -104,10 +112,7 @@ export interface QbrData {
   projQuarters: string[];
   all6Quarters: string[];
   okrRows: QbrOkrRow[];
-  allOkrCount: number;
-  execOkrCount: number;
-  canToggleExecOkrs: boolean;
-  okrScopeMode: 'exec' | 'all';
+  okrScopeLevel: OrgLevel;
   okrScopeLabel: string;
   trajectorySeries: QbrTrajectoryPoint[];
   completedBusEpics: WorkItem[];
@@ -152,10 +157,31 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
   const projQuarters = [1, 2].map((d) => shiftQuarter(selectedQ, d));
   const all6Quarters = [...histQuarters, ...projQuarters];
 
+  // Show only the single highest OKR org level based on the current Scope Selector
+  let okrScopeLevel: OrgLevel = 'portfolio';
+  let okrTargets: Array<{ ownerType: OrgLevel; owner: (typeof scopedPfs)[number] | (typeof scopedLabs)[number] | (typeof scopedDoms)[number] | (typeof scopedSqs)[number] }> =
+    scopedPfs.map((o) => ({ ownerType: 'portfolio' as const, owner: o }));
+  let okrScopeLabel = 'Portfolio Goals';
+
+  if (s.squadId !== 'all') {
+    okrScopeLevel = 'squad';
+    okrTargets = scopedSqs.map((o) => ({ ownerType: 'squad' as const, owner: o }));
+    okrScopeLabel = 'Squad Goals';
+  } else if (s.domainId !== 'all') {
+    okrScopeLevel = 'domain';
+    okrTargets = scopedDoms.map((o) => ({ ownerType: 'domain' as const, owner: o }));
+    okrScopeLabel = 'Domain Goals';
+  } else if (s.labId !== 'all') {
+    okrScopeLevel = 'lab';
+    okrTargets = scopedLabs.map((o) => ({ ownerType: 'lab' as const, owner: o }));
+    okrScopeLabel = 'Journey Lab Goals';
+  }
+
   const okrRows: QbrOkrRow[] = [];
-  allTargets.forEach(({ ownerType, owner }) => {
+  okrTargets.forEach(({ ownerType, owner }) => {
     const curRec = ensureKpiRecord(state, ownerType, owner.id, selectedQ);
     curRec.items.forEach((curItem) => {
+      const activeWork = hasActiveWorkForGoal(state, ownerType, owner.id, curItem.code);
       const histVals: QbrOkrPoint[] = histQuarters.map((qLabel) => {
         const qRec = state.quarterlyKpis.find(
           (r) => r.ownerType === ownerType && r.ownerId === owner.id && r.quarter === qLabel
@@ -163,7 +189,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
         const mItem = qRec?.items.find((it) => it.code === curItem.code);
         if (!mItem) return { quarter: qLabel, val: null, rag: null, label: 'Unmeasured' };
         const val = getResultKpiActual(state, ownerType, owner.id, qLabel, mItem);
-        const st = val !== null ? evaluateKpiStatus(val, mItem) : null;
+        const st = val !== null ? evaluateGoalStatus(val, mItem, activeWork) : null;
         return { quarter: qLabel, val, rag: st?.rag || null, label: st?.label || 'Unmeasured' };
       });
       const validPts = histVals
@@ -190,7 +216,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
         let proj = lastVal !== null ? +(lastVal + slope * (pIdx + 1)).toFixed(decimals) : null;
         if (proj !== null && curItem.unit === '%') proj = Math.max(0, Math.min(100, proj));
         if (proj !== null && curItem.direction === 'lower') proj = Math.max(0, proj);
-        const st = proj !== null ? evaluateKpiStatus(proj, fItem) : null;
+        const st = proj !== null ? evaluateGoalStatus(proj, fItem, activeWork) : null;
         return { quarter: qLabel, val: proj, rag: st?.rag || null, label: st?.label || 'Projected' };
       });
 
@@ -212,32 +238,29 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     });
   });
 
-  const canToggleExecOkrs = s.domainId === 'all' && s.squadId === 'all';
-  const execOkrRows = okrRows.filter((r) => r.ownerType === 'portfolio' || r.ownerType === 'lab');
-  const okrScopeMode: 'exec' | 'all' = canToggleExecOkrs ? (state.qbrOkrScope === 'all' ? 'all' : 'exec') : 'all';
-  const activeOkrRows = canToggleExecOkrs && okrScopeMode === 'exec' ? execOkrRows : okrRows;
-  const okrScopeLabel = okrScopeMode === 'exec' ? 'Portfolio & Journey Lab Goals' : 'All Scoped Org Levels';
-
   const trajectorySeries: QbrTrajectoryPoint[] = all6Quarters.map((qLabel, idx) => {
     const isProjected = idx >= 4;
+    let b = 0;
     let g = 0;
     let a = 0;
     let r = 0;
     let total = 0;
-    activeOkrRows.forEach((row) => {
+    okrRows.forEach((row) => {
       const pt = isProjected ? row.projVals[idx - 4] : row.histVals[idx];
       if (pt && pt.rag) {
         total += 1;
-        if (pt.rag === 'green') g += 1;
+        if (pt.rag === 'blue') b += 1;
+        else if (pt.rag === 'green') g += 1;
         else if (pt.rag === 'amber') a += 1;
         else r += 1;
       }
     });
-    const dist = computeRagDistFromCounts(g, a, r);
+    const dist = computeRagDistFromCounts(b + g, a, r);
     return {
       quarter: qLabel,
       isProjected,
       isCurrent: idx === 3,
+      blue: b,
       green: g,
       amber: a,
       red: r,
@@ -286,15 +309,16 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     return groups;
   };
 
+  let totalBlue = 0;
   let totalGreen = 0;
   let totalAmber = 0;
   let totalRed = 0;
   let tteSum = 0;
   let ttmSum = 0;
   let totalLabCount = 0;
-  const stageCounts: Record<string, { green: number; amber: number; red: number }> = {};
+  const stageCounts: Record<string, { blue: number; green: number; amber: number; red: number }> = {};
   STAGES.forEach((st) => {
-    stageCounts[st.id] = { green: 0, amber: 0, red: 0 };
+    stageCounts[st.id] = { blue: 0, green: 0, amber: 0, red: 0 };
   });
   const portfolioWowGroups: QbrPortfolioWowGroup[] = [];
   let bpTotal = 0;
@@ -307,14 +331,15 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     const pfLabs = scopedLabs.filter((l) => l.portfolioId === pf.id);
     const pfBusEpics = scopedBusEpics.filter((be) => getWorkItemPortfolioId(state, be) === pf.id);
     if (!pfLabs.length) return;
+    let pfB = 0;
     let pfG = 0;
     let pfA = 0;
     let pfR = 0;
     let pfTteSum = 0;
     let pfTtmSum = 0;
-    const pfStageCounts: Record<string, { green: number; amber: number; red: number }> = {};
+    const pfStageCounts: Record<string, { blue: number; green: number; amber: number; red: number }> = {};
     STAGES.forEach((st) => {
-      pfStageCounts[st.id] = { green: 0, amber: 0, red: 0 };
+      pfStageCounts[st.id] = { blue: 0, green: 0, amber: 0, red: 0 };
     });
 
     pfLabs.forEach((lab) => {
@@ -322,12 +347,14 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
       const dist = computeStandardRagDist('lab', hc.ratings);
       const smap = computeStageRagMap('lab', hc.ratings);
 
+      pfB += dist.blue;
       pfG += dist.green;
       pfA += dist.amber;
       pfR += dist.red;
       pfTteSum += hc.tteDays || 0;
       pfTtmSum += hc.ttmDays || 0;
 
+      totalBlue += dist.blue;
       totalGreen += dist.green;
       totalAmber += dist.amber;
       totalRed += dist.red;
@@ -336,16 +363,18 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
       totalLabCount += 1;
 
       STAGES.forEach((st) => {
+        pfStageCounts[st.id].blue += smap[st.id].blue;
         pfStageCounts[st.id].green += smap[st.id].green;
         pfStageCounts[st.id].amber += smap[st.id].amber;
         pfStageCounts[st.id].red += smap[st.id].red;
+        stageCounts[st.id].blue += smap[st.id].blue;
         stageCounts[st.id].green += smap[st.id].green;
         stageCounts[st.id].amber += smap[st.id].amber;
         stageCounts[st.id].red += smap[st.id].red;
       });
     });
 
-    const pfDist = computeRagDistFromCounts(pfG, pfA, pfR);
+    const pfDist = computeRagDistFromCounts(pfG, pfA, pfR, pfB);
     const pfAvgTte = +(pfTteSum / pfLabs.length).toFixed(1);
     const pfAvgTtm = +(pfTtmSum / pfLabs.length).toFixed(1);
     const pfKpi = getTtmTteTargets(state, 'portfolio', pf.id);
@@ -366,7 +395,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
       dist: pfDist,
       stageOverview: STAGES.map((st) => {
         const c = pfStageCounts[st.id];
-        const d = computeRagDistFromCounts(c.green, c.amber, c.red);
+        const d = computeRagDistFromCounts(c.green, c.amber, c.red, c.blue);
         return { stage: st, ...d, rag: dominantRagFromDist(d) };
       }),
       avgTte: pfAvgTte,
@@ -404,10 +433,10 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     })
     .sort((a, b) => (a.targetDate || '9999').localeCompare(b.targetDate || '9999'));
 
-  const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed);
+  const wowDist = computeRagDistFromCounts(totalGreen, totalAmber, totalRed, totalBlue);
   const stageOverview = STAGES.map((st) => {
     const c = stageCounts[st.id];
-    const dist = computeRagDistFromCounts(c.green, c.amber, c.red);
+    const dist = computeRagDistFromCounts(c.green, c.amber, c.red, c.blue);
     return { stage: st, ...dist, rag: dominantRagFromDist(dist) };
   });
 
@@ -422,11 +451,8 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     histQuarters,
     projQuarters,
     all6Quarters,
-    okrRows: activeOkrRows,
-    allOkrCount: okrRows.length,
-    execOkrCount: execOkrRows.length,
-    canToggleExecOkrs,
-    okrScopeMode,
+    okrRows,
+    okrScopeLevel,
     okrScopeLabel,
     trajectorySeries,
     completedBusEpics,
@@ -513,33 +539,38 @@ function buildQbrGoalTrendSvgHtml(qbr: QbrData, dark: boolean): string {
       .map((p, i) => {
         const cx = xCenter(i);
         const bx = cx - barW / 2;
-        const gTop = yVal(p.green);
-        const gH = Math.max(0, yVal(0) - gTop);
-        const aTop = yVal(p.green + p.amber);
+        const bTop = yVal(p.blue);
+        const bH = Math.max(0, yVal(0) - bTop);
+        const gTop = yVal(p.blue + p.green);
+        const gH = Math.max(0, bTop - gTop);
+        const aTop = yVal(p.blue + p.green + p.amber);
         const aH = Math.max(0, gTop - aTop);
-        const rTop = yVal(p.green + p.amber + p.red);
+        const rTop = yVal(p.blue + p.green + p.amber + p.red);
         const rH = Math.max(0, aTop - rTop);
         const opacity = p.isProjected ? 0.72 : 0.94;
         const strokeAttr = p.isProjected ? `stroke="${cPurp}" stroke-width="1.2" stroke-dasharray="3 2"` : '';
         const subLbl = i < 3 ? `${i - 3}Q` : i === 3 ? 'Current' : `+${i - 3}Q Proj`;
-        const pillW = 24;
-        const pillGap = 3;
-        const pillsTotalW = pillW * 3 + pillGap * 2;
+        const pillW = 20;
+        const pillGap = 2;
+        const pillsTotalW = pillW * 4 + pillGap * 3;
         const px = cx - pillsTotalW / 2;
         const py = pad.top + plotH + 40;
         return `<g>
+          ${p.blue > 0 ? `<rect x="${bx}" y="${bTop}" width="${barW}" height="${bH}" fill="${cBlue}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
           ${p.green > 0 ? `<rect x="${bx}" y="${gTop}" width="${barW}" height="${gH}" fill="${cGrnFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
           ${p.amber > 0 ? `<rect x="${bx}" y="${aTop}" width="${barW}" height="${aH}" fill="${cAmbFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
           ${p.red > 0 ? `<rect x="${bx}" y="${rTop}" width="${barW}" height="${rH}" fill="${cRedFill}" fill-opacity="${opacity}" ${strokeAttr} />` : ''}
+          ${bH >= 15 ? `<text x="${cx}" y="${bTop + bH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.blue}</text>` : ''}
           ${gH >= 15 ? `<text x="${cx}" y="${gTop + gH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.green}</text>` : ''}
           ${aH >= 15 ? `<text x="${cx}" y="${aTop + aH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#172b4d">${p.amber}</text>` : ''}
           ${rH >= 15 ? `<text x="${cx}" y="${rTop + rH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${p.red}</text>` : ''}
           <text x="${cx}" y="${rTop - 8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.isProjected ? cPurp : cAxis}">${p.total} Goals</text>
           <text x="${cx}" y="${pad.top + plotH + 18}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${p.isCurrent ? cBlue : cText}">${p.quarter}</text>
           <text x="${cx}" y="${pad.top + plotH + 32}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${p.isProjected ? cPurp : cAxis}">${subLbl}</text>
-          <rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cGrnBg}" /><text x="${px + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cGrnTxt}">${p.green}</text>
-          <rect x="${px + pillW + pillGap}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cAmbBg}" /><text x="${px + pillW + pillGap + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cAmbTxt}">${p.amber}</text>
-          <rect x="${px + (pillW + pillGap) * 2}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cRedBg}" /><text x="${px + (pillW + pillGap) * 2 + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cRedTxt}">${p.red}</text>
+          <rect x="${px}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cBlueSoft}" /><text x="${px + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cBlue}">${p.blue}</text>
+          <rect x="${px + pillW + pillGap}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cGrnBg}" /><text x="${px + pillW + pillGap + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cGrnTxt}">${p.green}</text>
+          <rect x="${px + (pillW + pillGap) * 2}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cAmbBg}" /><text x="${px + (pillW + pillGap) * 2 + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cAmbTxt}">${p.amber}</text>
+          <rect x="${px + (pillW + pillGap) * 3}" y="${py}" width="${pillW}" height="17" rx="3" fill="${cRedBg}" /><text x="${px + (pillW + pillGap) * 3 + pillW / 2}" y="${py + 12}" text-anchor="middle" font-size="10" font-weight="700" fill="${cRedTxt}">${p.red}</text>
         </g>`;
       })
       .join('')}
@@ -550,7 +581,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   const curPt = qbr.trajectorySeries[3];
   const prevPt = qbr.trajectorySeries[2];
   const proj2Pt = qbr.trajectorySeries[5];
-  const qoqGoalDelta = curPt.green - prevPt.green;
+  const qoqGoalDelta = curPt.blue - prevPt.blue;
   const slideOkrRows = qbr.okrRows.slice(0, 12);
   const extraOkrCount = Math.max(0, qbr.okrRows.length - slideOkrRows.length);
   const focusStages = [...qbr.stageOverview].sort((a, b) => b.redPct - a.redPct || a.greenPct - b.greenPct).slice(0, 2);
@@ -566,7 +597,7 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
   const kpiRagSlide = (d: RagDistribution) =>
     `<div class="kpi-val" style="font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;">${kpiPairSlide(`${d.greenPct}%`, loz('green', 'Green'))} ${kpiPairSlide(`${d.amberPct}%`, loz('amber', 'Amber'))} ${kpiPairSlide(`${d.redPct}%`, loz('red', 'Red'))}</div>`;
   const goalCountsHtml = (pt: QbrTrajectoryPoint) =>
-    `<div class="kpi-val" style="font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;">${kpiPairSlide(pt.green, loz('green', 'Met/Exceeded'))} ${kpiPairSlide(pt.amber, loz('amber', 'Min Met'))} ${kpiPairSlide(pt.red, loz('red', 'Below Min'))}</div>`;
+    `<div class="kpi-val" style="font-size:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px;">${kpiPairSlide(pt.blue, loz('blue', 'Met/Exceeded'))} ${kpiPairSlide(pt.green, loz('green', 'Above Min'))} ${kpiPairSlide(pt.amber, loz('amber', 'In Progress'))} ${kpiPairSlide(pt.red, loz('red', 'No Work'))}</div>`;
   const chartSvg = buildQbrGoalTrendSvgHtml(qbr, false);
 
   return `<!DOCTYPE html>
@@ -713,20 +744,20 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
       <div class="panel">
         <h3>Key Trajectory Highlights</h3>
         <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;">
-          <li><strong>Goals Met / Exceeded</strong> moved from <strong>${qbr.trajectorySeries[0].green}</strong> (${qbr.histQuarters[0]}) to <strong>${curPt.green}</strong> in <strong>${qbr.quarter}</strong>.</li>
-          <li>Currently <strong>${curPt.amber}</strong> Goals are at <strong>Minimums Met</strong> and <strong>${curPt.red}</strong> are <strong>Below Minimum</strong> (out of ${curPt.total} measured).</li>
-          <li>4-quarter trend projects <strong>${qbr.trajectorySeries[4].green}</strong> Goals Met/Exceeded in ${qbr.projQuarters[0]} and <strong>${proj2Pt.green}</strong> by ${qbr.projQuarters[1]} (${proj2Pt.red} Below Minimum).</li>
+          <li><strong>Goals Met / Exceeded (Blue)</strong> moved from <strong>${qbr.trajectorySeries[0].blue}</strong> (${qbr.histQuarters[0]}) to <strong>${curPt.blue}</strong> in <strong>${qbr.quarter}</strong>.</li>
+          <li>Currently <strong>${curPt.green}</strong> Goals are <strong>Above Minimum</strong>, <strong>${curPt.amber}</strong> are <strong>Below Min (In Progress)</strong>, and <strong>${curPt.red}</strong> are <strong>Below Min (No Active Work)</strong> (out of ${curPt.total} measured).</li>
+          <li>4-quarter trend projects <strong>${qbr.trajectorySeries[4].blue}</strong> Goals Met/Exceeded in ${qbr.projQuarters[0]} and <strong>${proj2Pt.blue}</strong> by ${qbr.projQuarters[1]} (${proj2Pt.red} Below Min · No Work).</li>
         </ul>
       </div>
       <div class="panel">
         <h3>Quarter-by-Quarter Goal Counts</h3>
         <table>
-          <thead><tr><th>Quarter</th><th>Goals Met/Exceeded</th><th>Minimums Met</th><th>Below Min</th><th>Status</th></tr></thead>
+          <thead><tr><th>Quarter</th><th>Met/Exc</th><th>Above Min</th><th>In Prog</th><th>No Work</th><th>Status</th></tr></thead>
           <tbody>
             ${qbr.trajectorySeries
               .map(
                 (pt) =>
-                  `<tr><td><strong>${pt.quarter}</strong></td><td>${loz('green', String(pt.green))}</td><td>${loz('amber', String(pt.amber))}</td><td>${loz('red', String(pt.red))}</td><td>${pt.isCurrent ? loz('blue', 'Current') : pt.isProjected ? loz('purp', 'Projected') : loz('neutral', 'Historical')}</td></tr>`
+                  `<tr><td><strong>${pt.quarter}</strong></td><td>${loz('blue', String(pt.blue))}</td><td>${loz('green', String(pt.green))}</td><td>${loz('amber', String(pt.amber))}</td><td>${loz('red', String(pt.red))}</td><td>${pt.isCurrent ? loz('blue', 'Current') : pt.isProjected ? loz('purp', 'Projected') : loz('neutral', 'Historical')}</td></tr>`
               )
               .join('')}
           </tbody>

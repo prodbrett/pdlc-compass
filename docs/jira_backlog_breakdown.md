@@ -9,7 +9,7 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | Key | Issue Type | Parent Key | Child Keys | Title | Named User Group / Domain |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BE-01** | Business Epic | — | `CAP-01`, `CAP-02`, `CAP-03`, `CAP-04` | PDLC Compass — Operating Model Visibility, Continuous Improvement & Delivery Governance Platform | Enterprise Product, Engineering, Agile & Executive Leadership |
-| **CAP-01** | Capability | `BE-01` | `FEAT-01` .. `FEAT-08`, `FEAT-26`, `FEAT-28` | Review & Insights — Executive Reporting, Ways of Working Visibility, Work Mix & Outcome Hit-Rate, Stage Causality Diagnostics & Peer Learning | Executives, Portfolio & Journey Lab Leaders, Agile Coaches, Team Members & New Joiners |
+| **CAP-01** | Capability | `BE-01` | `FEAT-01` .. `FEAT-08`, `FEAT-26`, `FEAT-28`, `FEAT-29` | Review & Insights — Executive Reporting, Ways of Working Visibility & Agile Events, Work Mix & Outcome Hit-Rate, Stage Causality Diagnostics & Peer Learning | Executives, Portfolio & Journey Lab Leaders, Agile Coaches, Team Members & New Joiners |
 | **FEAT-01** | Feature | `CAP-01` | — | Quarterly Business Review (QBR) & Full-Screen Presentation Export | Review & Insights · Page 1 (`qbr`) |
 | **FEAT-02** | Feature | `CAP-01` | — | Delivery Rollup | Review & Insights · Page 2 (`portfolio`) |
 | **FEAT-03** | Feature | `CAP-01` | — | Ways of Working Improvement | Review & Insights · Page 3 (`trends`) |
@@ -19,12 +19,15 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-07** | Feature | `CAP-01` | — | Playbooks | Review & Insights · Page 7 (`onboarding`) |
 | **FEAT-08** | Feature | `CAP-01` | — | Delivery Reviews | Review & Insights · Page 8 (`workitems`) |
 | **FEAT-26** | Feature | `CAP-01` | — | Stage-to-Outcome & Stage-to-TTM Causality Diagnostic Callouts | Review & Insights · `trends` & `workitems` |
-| **FEAT-28** | Feature | `CAP-01` | — | Outcome Hit-Rate & Work Mix (`Strategic` / `Simplification` / `Resilience` / `KTLO`) on Deliverables & QBR | Review & Insights + Configure (`qbr`, `workitems`, `run_review`, `config_deliverables`) |
-| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27` | Inspect & Adapt — Periodic Healthchecks & Simplification Tracking for Ways of Working, Delivery & Goals | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
+| **FEAT-28** | Feature | `CAP-01` | — | Configurable Outcome Hit-Rate & Work Mix Cascade on KPIs, Portfolio Epics & QBR | Review & Insights + Configure (`kpis`, `qbr`, `workitems`, `run_review`, `config_deliverables`) |
+| **FEAT-29** | Feature | `CAP-01` | — | Ways of Working Agile Events, Separate Docs/Event Deep-Linking & All-Stages Retrospective Event | Review & Insights + Configure (`grid`, `config_wow`, `onboarding`) |
+| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27`, `FEAT-32`, `FEAT-33` | Inspect & Adapt — Periodic Healthchecks, 4-Tier Goal & Healthcheck RAG & Simplification Tracking | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
 | **FEAT-09** | Feature | `CAP-02` | — | Ways of Working Healthcheck | Inspect & Adapt · Page 1 (`healthcheck`) |
 | **FEAT-10** | Feature | `CAP-02` | — | Delivery Healthcheck | Inspect & Adapt · Page 2 (`run_review`) |
 | **FEAT-11** | Feature | `CAP-02` | — | Goals Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
 | **FEAT-27** | Feature | `CAP-02` | — | Simplification Tracking (Process Weight / Consultation Bloat Warnings, Action WIP Guard & Verified Action Impact) | Inspect & Adapt + Ways of Working (`grid`, `config_wow`, `healthcheck`, `trends`) |
+| **FEAT-32** | Feature | `CAP-02` | — | 4-Tier Goal Attainment RAG (`Blue` Met/Exceeded · `Green` Above Min · `Amber` Below Min w/ Active Work · `Red` Below Min w/ No Work) | Inspect & Adapt + QBR + Quarterly Goals (`results_healthcheck`, `qbr`, `kpis`) |
+| **FEAT-33** | Feature | `CAP-02` | — | Blue Healthcheck RAG Tier (`Blue` — Exceeded & No Longer Adding Value to Measure / Candidate to Retire) | Inspect & Adapt + Rollups + Trends + QBR (`healthcheck`, `run_review`, `portfolio`, `trends`, `qbr`) |
 | **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15`, `FEAT-22`, `FEAT-23` | Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working, Deliverables & Bulk CSV Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
 | **FEAT-12** | Feature | `CAP-03` | — | Organization Structure | Configure & Govern · Page 1 (`org`) |
 | **FEAT-13** | Feature | `CAP-03` | — | Role Blueprint & Roster (incl. Governance Deviation Queue) | Configure & Govern · Page 2 (`som`) |
@@ -32,7 +35,7 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-15** | Feature | `CAP-03` | — | Ways of Working & Stage Goals | Configure & Govern · Page 4 (`config_wow`) |
 | **FEAT-22** | Feature | `CAP-03` | — | Deliverables & Jira Import | Configure & Govern · Page 5 (`config_deliverables`) |
 | **FEAT-23** | Feature | `CAP-03` | — | Configure & Govern CSV Template Export & Bulk CSV Import | Configure & Govern · All 5 Admin Sections (`org`, `som`, `kpis`, `config_wow`, `config_deliverables`) |
-| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21`, `FEAT-24`, `FEAT-25` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Active User Session, Dynamic Quarter Calculation, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
+| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21`, `FEAT-24`, `FEAT-25`, `FEAT-30`, `FEAT-31` | Cross-Cutting Platform Experience — Search, ADS Alignment, 3-Pillar Visual System, Active User Session, Dynamic Quarter Calculation, Usability Hardening & Persistence | All PDLC Compass Users |
 | **FEAT-16** | Feature | `CAP-04` | — | Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`) | Cross-Cutting · Search & Discovery |
 | **FEAT-17** | Feature | `CAP-04` | — | Appearance, Official ADS Color Alignment & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
 | **FEAT-18** | Feature | `CAP-04` | — | Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips | Cross-Cutting · Hierarchy Navigation & Context |
@@ -41,6 +44,8 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-21** | Feature | `CAP-04` | — | 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`) | Cross-Cutting · Metric Identity & Disambiguation |
 | **FEAT-24** | Feature | `CAP-04` | — | Active User Display, Roster User Switcher & Team Auto-Filtering | Cross-Cutting · User Session & Auto-Scoping |
 | **FEAT-25** | Feature | `CAP-04` | — | Dynamic Quarter Calculation (Current Quarter, Historical Results Window & Forward Planning Horizon) | Cross-Cutting · Temporal Horizon & Quarter Engine |
+| **FEAT-30** | Feature | `CAP-04` | — | Usability & Accessibility Hardening (P0/P1 Audit Remediation) | Cross-Cutting · Ergonomics, Keyboard Navigation & WCAG 2.1 AA |
+| **FEAT-31** | Feature | `CAP-04` | — | Atlassian Design System (ADS) Elevation, Spacing, Typography & Interaction Alignment | Cross-Cutting · Official ADS Visual Design System |
 
 ```mermaid
 flowchart TD
@@ -59,12 +64,15 @@ flowchart TD
   C1 --> F7["FEAT-07: Playbooks"]
   C1 --> F8["FEAT-08: Delivery Reviews"]
   C1 --> F26["FEAT-26: Stage Causality Diagnostics"]
-  C1 --> F28["FEAT-28: Outcome Hit-Rate & Work Mix"]
+  C1 --> F28["FEAT-28: Configurable Work Mix & Hit-Rate"]
+  C1 --> F29["FEAT-29: WoW Agile Events & Retrospective"]
 
   C2 --> F9["FEAT-09: Ways of Working Healthcheck"]
   C2 --> F10["FEAT-10: Delivery Healthcheck"]
   C2 --> F11["FEAT-11: Goals Healthcheck"]
   C2 --> F27["FEAT-27: Simplification Tracking"]
+  C2 --> F32["FEAT-32: 4-Tier Goal Attainment RAG"]
+  C2 --> F33["FEAT-33: Blue Healthcheck RAG Tier"]
 
   C3 --> F12["FEAT-12: Organization Structure"]
   C3 --> F13["FEAT-13: Role Blueprint & Roster"]
@@ -81,6 +89,8 @@ flowchart TD
   C4 --> F21["FEAT-21: 3-Pillar Metric Visual System"]
   C4 --> F24["FEAT-24: Active User & Team Auto-Filter"]
   C4 --> F25["FEAT-25: Dynamic Quarter Calculation"]
+  C4 --> F30["FEAT-30: Usability & A11y Hardening"]
+  C4 --> F31["FEAT-31: ADS Design Alignment"]
 ```
 
 ---
@@ -107,7 +117,7 @@ flowchart TD
 - **AC-BE-01.2 (Transparent Direct RAG Math Invariant):**
   - **Given** any team, stage, rollup, trend point, or QBR Ways of Working summary across the application with at least 1 standard healthcheck rating
   - **When** RAG percentages are computed and rendered
-  - **Then** `greenPct + amberPct + redPct === 100`, `green + amber + red === total`, and custom team self-improvement checks are excluded from `total`.
+  - **Then** `bluePct + greenPct + amberPct + redPct === 100`, `blue + green + amber + red === total`, and custom team self-improvement checks are excluded from `total`.
 - **AC-BE-01.3 (Full 16-View Navigation & Scope Integrity):**
   - **Given** the application is loaded with default seed data
   - **When** an automated runner clicks each of the 16 sidebar navigation views across `Review & Insights`, `Inspect & Adapt`, and `Configure & Govern`
@@ -123,7 +133,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-01`, `FEAT-02`, `FEAT-03`, `FEAT-04`, `FEAT-05`, `FEAT-06`, `FEAT-07`, `FEAT-08`, `FEAT-26`
+- **Child Keys:** `FEAT-01`, `FEAT-02`, `FEAT-03`, `FEAT-04`, `FEAT-05`, `FEAT-06`, `FEAT-07`, `FEAT-08`, `FEAT-26`, `FEAT-28`, `FEAT-29`
 - **Named User Groups & Capability Statement:**
   Gives **Executives, Portfolio Leaders, Journey Lab Leads, Agile Coaches, Engineering/Product Managers, and New Joiners** a read-first visibility suite ordered from broadest executive scope (`Quarterly Business Review`) to narrowest team/deliverable scope (`Delivery Reviews`), enabling them to track OKR delivery, compare peer practices, inspect stage-level Ways of Working improvement, review version history, onboard new role holders, and audit delivered work without risking accidental configuration edits.
 
@@ -147,16 +157,16 @@ flowchart TD
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-01`
 - **View Key:** `qbr`
-- **Description:** Executive QBR view combining (1) 6-quarter Goal attainment counts (`Goals Met / Exceeded`, `Minimums Met`, `Below Minimum`) across 3 historical quarters, the selected quarter, and 2 projected quarters with a `Portfolio & Lab Goals` vs. `All Org Levels` toggle and non-overlapping `CURRENT` / `2-QUARTER PROJECTION` top chart pills, (2) Business Epics delivered in the quarter (`Resolution Date` in quarter) vs. due in the quarter without a `Resolution Date` grouped by `Portfolio › Portfolio Epic`, (3) Ways of Working Healthcheck overview broken down by Portfolio aggregating Journey Lab standard checks and open Improvement Actions, and (4) an uncluttered executive layout (omitting methodology links, Goal short codes, and Jira reference IDs) with true full-screen 6-slide HTML presentation launch (`window.open` Blob URL + `100vw × 100vh` fallback overlay).
+- **Description:** Executive QBR view combining (1) 6-quarter Goal attainment counts (`Goals Met / Exceeded`, `Minimums Met`, `Below Minimum`) across 3 historical quarters, the selected quarter, and 2 projected quarters filtered strictly to the single highest Goal org level based on the Scope Selector (`All Portfolios` / Portfolio → `Portfolio Goals`; Journey Lab → `Journey Lab Goals`; Domain → `Domain Goals`; Squad → `Squad Goals`) with non-overlapping `CURRENT` / `2-QUARTER PROJECTION` top chart pills, (2) Business Epics delivered in the quarter (`Resolution Date` in quarter) vs. due in the quarter without a `Resolution Date` grouped by `Portfolio › Portfolio Epic`, (3) Ways of Working Healthcheck overview broken down by Portfolio aggregating Journey Lab standard checks and open Improvement Actions, and (4) an uncluttered executive layout (omitting methodology links, Goal short codes, and Jira reference IDs) with true full-screen 6-slide HTML presentation launch (`window.open` Blob URL + `100vw × 100vh` fallback overlay).
 - **Acceptance Criteria:**
-  - **AC-FEAT-01.1 (100% Goal Reconciliation Across Headline, Chart & Scorecard):**
-    - **Given** the user is on `qbr` with Enterprise scope (`All Portfolios`) and `Portfolio & Lab Goals` toggle active (`state.qbrOkrScope === 'exec'`)
+  - **AC-FEAT-01.1 (100% Goal Reconciliation & Highest-Level Portfolio Scoping at Enterprise / Portfolio Scope):**
+    - **Given** the user is on `qbr` with Enterprise scope (`All Portfolios`) or a specific Portfolio selected (`portfolioId !== 'all'`, `labId === 'all'`, `domainId === 'all'`, `squadId === 'all'`)
     - **When** comparing the current-quarter total in the Executive Headline Card, the current-quarter stacked bar in the 6-quarter SVG chart, and the row count of the Goal Scorecard Table
-    - **Then** all three counts are strictly equal (`trajectorySeries[3].total === okrRows.length`) and every scorecard row belongs to `portfolio` or `lab`.
-  - **AC-FEAT-01.2 (All Org Levels Toggle & Narrowed Scope Behavior):**
-    - **Given** the user clicks `All Org Levels` in Section 01 on `qbr`
-    - **When** the view re-renders
-    - **Then** the Headline Card, 6-quarter chart, and Scorecard Table all update to the full scoped Goal count (`33` at Enterprise scope); and when scoped to a Domain or Squad, the `Portfolio & Lab Goals` toggle is hidden while totals still reconcile 100%.
+    - **Then** all three counts are strictly equal (`trajectorySeries[3].total === okrRows.length`), every scorecard row belongs exclusively to `portfolio` (`okrScopeLevel === 'portfolio'`, `okrScopeLabel === 'Portfolio Goals'`), and no `Portfolio & Lab Goals` / `All Org Levels` toggle is rendered.
+  - **AC-FEAT-01.2 (Highest-Level Goal Scoping Across Journey Lab, Domain & Squad Selections):**
+    - **Given** the user narrows the Scope Selector on `qbr` to a specific Journey Lab, Domain, or Squad
+    - **When** `computeQbrData` and `QbrView` re-render
+    - **Then** QBR shows **only** Goals for that single highest selected org level (`lab` → `Journey Lab Goals`, `domain` → `Domain Goals`, `squad` → `Squad Goals`), excludes parent-level and child-level Goals from the Headline Card, 6-quarter chart, Scorecard Table, and Slides 1–3, and reconciles `trajectorySeries[3].total === okrRows.length` 100%.
   - **AC-FEAT-01.3 (Business Epics Quarter Partitioning — Delivered vs. Due & Undelivered):**
     - **Given** a selected QBR quarter `Q`
     - **When** Section 02 renders
@@ -383,7 +393,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27`
+- **Child Keys:** `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27`, `FEAT-32`, `FEAT-33`
 - **Named User Groups & Capability Statement:**
   Gives **Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches, and Delivery Leads** structured, cadence-driven assessment workflows to inspect execution health, evaluate in-flight and completed deliverables, capture quarterly KPI actuals with transparent telemetry vs. override tracking, and convert findings into owned Improvement Actions.
 
@@ -462,7 +472,49 @@ flowchart TD
   - **AC-FEAT-11.3 (Collapsible Team Cards & Non-Duplicate Quarter Chrome):**
     - **Given** `Results Healthcheck` renders
     - **When** clicking `Collapse All` / `Expand All` or clicking a team card header
-    - **Then** team tables collapse/expand while keeping team G/A/R attainment badges visible, and only one quarter selector exists on the page (no duplicate 4-button quarter KPI card).
+    - **Then** team tables collapse/expand while keeping team B/G/A/R attainment badges visible, and only one quarter selector exists on the page (no duplicate 4-button quarter KPI card).
+
+---
+
+#### `FEAT-32`: 4-Tier Goal Attainment RAG (`Blue` / `Green` / `Amber` / `Red` with Active-Work Awareness)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Keys:** `results_healthcheck`, `qbr`, `kpis`
+- **Description:** Upgrades Goal measurement across **Quarterly Business Review**, **Goals Healthcheck**, and **Quarterly Goals & Alignment** to a 4-tier RAG model (`GoalRagScore = 'blue' | 'green' | 'amber' | 'red'`): **Blue** = Goal Met or Exceeded; **Green** = Above Minimum Expected (not yet at Goal); **Amber** = Below Minimum Expected with active In-Flight work linked directly or via aligned child Goals; **Red** = Below Minimum Expected with no active In-Flight work.
+- **Acceptance Criteria:**
+  - **AC-FEAT-32.1 (4-Tier Goal Evaluator & Active-Work Detection):**
+    - **Given** a Goal target (`goal`, `minExpected`, `direction`) and an actual value
+    - **When** `evaluateGoalStatus(val, target, hasActiveWork)` and `hasActiveWorkForGoal(state, ownerType, ownerId, code)` execute
+    - **Then** meeting/exceeding `goal` returns `rag: 'blue'` (`Goal Met / Exceeded`); meeting/exceeding `minExpected` (below `goal`) returns `rag: 'green'` (`Above Minimum`); falling below `minExpected` with `hasActiveWork === true` returns `rag: 'amber'` (`Below Min · In Progress`); and falling below `minExpected` with `hasActiveWork === false` returns `rag: 'red'` (`Below Min · No Active Work`).
+  - **AC-FEAT-32.2 (Active-Work Rollup via Parent Goal Alignment):**
+    - **Given** an In-Flight deliverable (`!resolutionDate`) linked to a Journey Lab Goal (`CHK-DROP`) that aligns up `parentKpiRef` to a Portfolio Goal (`REV-CONV`)
+    - **When** `hasActiveWorkForGoal` checks both `CHK-DROP` and `REV-CONV` vs. an unlinked Goal (`WAL-FAIL`)
+    - **Then** both `CHK-DROP` and `REV-CONV` return `true` (so if below min they score **Amber**), while `WAL-FAIL` returns `false` (so below min it scores **Red**).
+  - **AC-FEAT-32.3 (UI & QBR 4-Bucket Goal Attainment Counts & Chart):**
+    - **Given** the user views `Quarterly Business Review`, `Goals Healthcheck`, and `Quarterly Goals & Alignment`
+    - **When** inspecting Goal attainment cards, per-Goal status badges, the 6-quarter QBR stacked chart, and exported QBR presentation Slides 1–3
+    - **Then** all four tiers (`Blue` Met/Exceeded, `Green` Above Min, `Amber` Below Min · Active Work, `Red` Below Min · No Work) are rendered consistently and reconcile 100% across cards, charts, and tables.
+
+---
+
+#### `FEAT-33`: Blue Healthcheck RAG Tier (`Blue` — Exceeded & No Longer Adding Value to Measure)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Keys:** `healthcheck`, `run_review`, `portfolio`, `trends`, `qbr`
+- **Description:** Adds a **Blue** RAG category across all Healthchecks (**Ways of Working Healthcheck** and **Delivery Healthcheck**) and all downstream rollups, stage compact bars, longitudinal RAG trend charts, and QBR Section 03 summaries to indicate that a measure has been **exceeded and is no longer adding value to measure** (candidate to retire).
+- **Acceptance Criteria:**
+  - **AC-FEAT-33.1 (4-Tier Healthcheck RAG Math & Healthy Rollup Semantics):**
+    - **Given** standard healthcheck ratings containing `'blue'`, `'green'`, `'amber'`, and `'red'` values
+    - **When** `computeRagDistFromCounts(g, a, r, b)`, `computeStandardRagDist`, `computeStageRagMap`, and `computeReachedRagDist` execute
+    - **Then** `blue + green + amber + red === total`, `bluePct + greenPct + amberPct + redPct === 100`, `dominantRagFromDist` returns `'blue'` when all checks are Blue, and downstream healthy metrics (`Q-GREEN`, stage causality flags) treat `blue` as exceeded/healthy.
+  - **AC-FEAT-33.2 (Blue Rating Selection & Persistence in Ways of Working Healthcheck):**
+    - **Given** a team is selected in `Ways of Working Healthcheck` (`healthcheck`)
+    - **When** the user rates one or more standard checks as `Blue` and saves the healthcheck
+    - **Then** the Blue choice button highlights with `sel-blue`, the summary distribution renders a Blue lozenge (`rag-blue`), and the saved healthcheck persists `'blue'` ratings for trend charts and QBR rollups.
+  - **AC-FEAT-33.3 (Blue Rating Selection & Persistence in Delivery Healthcheck):**
+    - **Given** a deliverable is opened in `Delivery Healthcheck` (`run_review`)
+    - **When** the user rates a reached stage check as `Blue` and saves
+    - **Then** the reached-stage RAG summary renders a Blue lozenge (`rag-blue`) and the saved deliverable persists `'blue'` in `checkRatings` and `checksHistory`.
 
 ---
 
@@ -649,7 +701,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`, `FEAT-21`, `FEAT-24`, `FEAT-25`
+- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`, `FEAT-21`, `FEAT-24`, `FEAT-25`, `FEAT-30`, `FEAT-31`
 - **Named User Groups & Capability Statement:**
   Gives **All PDLC Compass Users** fast cross-application navigation, accessible visual themes, unambiguous dual-hierarchy context, responsive viewport ergonomics, and safe local state persistence—supporting every core workflow without being tied to a single business page.
 
@@ -837,6 +889,22 @@ flowchart TD
 
 ---
 
+#### `FEAT-31`: Atlassian Design System (ADS) Elevation, Spacing, Typography & Interaction Alignment
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Completes the end-to-end Atlassian Design System (ADS) design review and aligns spacing, elevation shadows, typography, navigation indicators, button interaction states, and table scanability across Light and Dark themes.
+- **Acceptance Criteria:**
+  - **AC-FEAT-31.1 (ADS 4px/8px Spacing Grid, Elevation Shadows & Typography):**
+    - **Given** `src/index.css` and `mockup/pdlc-compass-mockup.html` are loaded in Light or Dark mode
+    - **When** inspecting surface tokens, cards, drawers, modals, and headings
+    - **Then** official ADS `--space-*`, `--shadow-raised`, and `--shadow-overlay` tokens are applied consistently, headings follow ADS scale (`24px` page title, `16px` card title), and numeric tables/KPIs use `tabular-nums`.
+  - **AC-FEAT-31.2 (ADS Interactive States — Sidebar Accent, Button Variants & Table Row Hover):**
+    - **Given** a user interacts with navigation items, buttons, and data tables
+    - **When** hovering, activating, or disabling `.btn` variants, viewing the active sidebar item, or scanning `.data-table` rows
+    - **Then** `.nav-btn.active::before` renders the 3px ADS Brand Blue indicator bar, all button variants (`primary`, `secondary`, `ghost`, `danger`) provide distinct `:hover`/`:active`/`:disabled` states, and `.data-table tbody tr:hover` highlights rows using theme-aware `--surface-hovered`.
+
+---
+
 ## 4. Roadmap ToDos (Planned Future Backlog)
 
 - **`TODO-RBAC` — Role-Based Access Control (RBAC):** Enforce granular view, edit, and approval permissions based on the active logged-in user's roster role and `Administrator` privileges (e.g., restricting `Configure & Govern` configuration writes, Default Role Blueprint modifications, and `PMO → COO` Deviation approvals to authorized governance roles or `Administrator`, while scoping team contributors to their own team's `Inspect & Adapt` workflows).
@@ -844,4 +912,3 @@ flowchart TD
 - **`TODO-ROLE-NAV` — Dynamic Highlighting of Pages for Current User's Role:** Dynamically highlight and badge sidebar pages and recommended actions that best support the currently logged-in user's role (e.g., highlighting `Playbooks`, `Delivery Healthcheck`, and `Quarterly Goals` for a Product Manager, or `Role Blueprint & Roster › Deviation Queue` and `QBR` for a Portfolio Agile PMO Lead).
 - **`TODO-SECURITY` — Security Review:** Perform a security review covering RFC-4180 CSV & JSON payload sanitization, HTML escaping in exported QBR presentation decks, safe external URL handling (`https://` allowlisting for `docUrl`), and automated dependency auditing.
 - **`TODO-A11Y` — Accessibility Review:** Perform a full WCAG 2.1 AA/AAA accessibility review covering keyboard focus traps in modals/drawers, ARIA semantics on interactive SVG charts and tables, and screen-reader announcements.
-- **`TODO-DESIGN` — Design Review:** Perform a comprehensive Atlassian Design System (ADS) design review covering visual hierarchy, card & table spacing density, responsive breakpoints, and Light/Dark theme polish.

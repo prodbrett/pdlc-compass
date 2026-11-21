@@ -6,7 +6,11 @@ import type {
   QuarterlyKpiRecord,
 } from '@/types/pdlc';
 import { RESULTS_QUARTERS } from '@/data/framework';
-import { computeRagDistFromCounts, computeStandardRagDist, evaluateKpiStatus } from '@/domain/qualityModel';
+import {
+  computeRagDistFromCounts,
+  computeStandardRagDist,
+  evaluateGoalStatus,
+} from '@/domain/qualityModel';
 import { getLatestHealthcheck, getLineageFor, getUnitsForLevel } from '@/domain/orgHelpers';
 
 export function isAutoDerivedKpiCode(code: string): boolean {
@@ -85,7 +89,10 @@ export function getLiveAutoMetricValue(
   const hc = getLatestHealthcheck(state, ownerType, ownerId);
   if (kItem.code === 'TTM') return hc.ttmDays;
   if (kItem.code === 'TTE') return hc.tteDays;
-  if (kItem.code === 'Q-GREEN') return computeStandardRagDist(ownerType, hc.ratings).greenPct;
+  if (kItem.code === 'Q-GREEN') {
+    const dist = computeStandardRagDist(ownerType, hc.ratings);
+    return dist.bluePct + dist.greenPct;
+  }
   return null;
 }
 
@@ -148,11 +155,57 @@ export function getTtmTteTargets(
   };
 }
 
+export function hasActiveWorkForGoal(
+  state: AppState,
+  ownerType: OrgLevel,
+  ownerId: string,
+  code: string
+): boolean {
+  const kpiLookup = new Map<
+    string,
+    { ownerType: OrgLevel; ownerId: string; code: string; parentKpiRef?: string | null }
+  >();
+  state.quarterlyKpis.forEach((r) => {
+    r.items.forEach((it) => {
+      kpiLookup.set(it.id, {
+        ownerType: r.ownerType,
+        ownerId: r.ownerId,
+        code: it.code,
+        parentKpiRef: it.parentKpiRef,
+      });
+    });
+  });
+
+  const matchesGoalChain = (kpiId?: string | null): boolean => {
+    if (!kpiId) return false;
+    const visited = new Set<string>();
+    let cur: string | null | undefined = kpiId;
+    while (cur && !visited.has(cur)) {
+      visited.add(cur);
+      const info = kpiLookup.get(cur);
+      if (!info) break;
+      if (info.ownerType === ownerType && info.ownerId === ownerId && info.code === code) {
+        return true;
+      }
+      cur = info.parentKpiRef;
+    }
+    return false;
+  };
+
+  return state.workItems.some((w) => {
+    const isInFlight = !w.resolutionDate && w.status !== 'Completed';
+    if (!isInFlight) return false;
+    if (matchesGoalChain(w.primaryKpiId)) return true;
+    return (w.secondaryKpiIds || []).some((id) => matchesGoalChain(id));
+  });
+}
+
 export function getQuarterAttainmentStats(
   state: AppState,
   targets: Array<{ ownerType: OrgLevel; owner: BaseOrgUnit }>,
   quarter: string
 ) {
+  let b = 0;
   let g = 0;
   let a = 0;
   let r = 0;
@@ -165,15 +218,18 @@ export function getQuarterAttainmentStats(
       const act = getResultKpiActual(state, ownerType, owner.id, quarter, k);
       if (act !== null) {
         measured += 1;
-        const st = evaluateKpiStatus(act, k);
-        if (st.rag === 'green') g += 1;
+        const activeWork = hasActiveWorkForGoal(state, ownerType, owner.id, k.code);
+        const st = evaluateGoalStatus(act, k, activeWork);
+        if (st.rag === 'blue') b += 1;
+        else if (st.rag === 'green') g += 1;
         else if (st.rag === 'amber') a += 1;
         else r += 1;
       }
     });
   });
-  const dist = computeRagDistFromCounts(g, a, r);
+  const dist = computeRagDistFromCounts(b + g, a, r);
   return {
+    blue: b,
     green: g,
     amber: a,
     red: r,

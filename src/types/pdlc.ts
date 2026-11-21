@@ -9,7 +9,8 @@ export const PDLC_STAGE_IDS = [
 ] as const;
 
 export type StageId = (typeof PDLC_STAGE_IDS)[number];
-export type RagScore = 'green' | 'amber' | 'red';
+export type RagScore = 'blue' | 'green' | 'amber' | 'red';
+export type GoalRagScore = 'blue' | 'green' | 'amber' | 'red';
 export type OrgLevel = 'portfolio' | 'lab' | 'domain' | 'squad';
 export type RaciValue = 'A' | 'R' | 'C' | 'I' | '';
 export type DeviationStatus = 'pending_pmo' | 'escalated_coo' | 'approved_coo' | 'rejected';
@@ -208,10 +209,12 @@ export interface WorkItemCheckHistoryEntry {
   date: string;
   label: string;
   facilitator: string;
+  blue?: number;
   green: number;
   amber: number;
   red: number;
   total: number;
+  bluePct?: number;
   greenPct: number;
   amberPct: number;
   redPct: number;
@@ -264,6 +267,7 @@ export interface ResultsSnapshot {
   id: string;
   quarter: string;
   savedAt: string;
+  blue?: number;
   green: number;
   amber: number;
   red: number;
@@ -293,10 +297,12 @@ export interface SingleTeamSelection {
 }
 
 export interface RagDistribution {
+  blue: number;
   green: number;
   amber: number;
   red: number;
   total: number;
+  bluePct: number;
   greenPct: number;
   amberPct: number;
   redPct: number;
@@ -308,7 +314,6 @@ export interface AppState {
   activeQuarter: string;
   resultsQuarter: string;
   qbrQuarter: string;
-  qbrOkrScope: 'exec' | 'all';
   resultsLevelFilter: 'all' | OrgLevel;
   resultsCollapsedCards: Record<string, boolean>;
   resultsSnapshots: ResultsSnapshot[];

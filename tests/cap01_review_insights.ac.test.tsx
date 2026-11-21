@@ -21,24 +21,46 @@ describe('CAP-01: Review & Insights (FEAT-01 .. FEAT-08) — AC Test Pack', () =
     ]);
   });
 
-  it('AC-FEAT-01.1..01.4: QBR reconciles OKR counts across toggle, separates Business Epics, and opens 6-slide presentation', async () => {
+  it('AC-FEAT-01.1..01.4: QBR only shows highest-level Goals based on scope selector, separates Business Epics, and renders WoW overview', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Default view is QBR in exec mode (Portfolio & Lab Goals)
+    // Default view is QBR at Enterprise scope -> shows Portfolio Goals only and no exec/all toggle
     expect(screen.getByRole('heading', { name: /Quarterly Business Review/i })).toBeInTheDocument();
-    const execToggle = screen.getByRole('button', { name: /Portfolio & Lab Goals \(16\)/i });
-    const allToggle = screen.getByRole('button', { name: /All Org Levels \(33\)/i });
-    expect(execToggle).toBeInTheDocument();
-    expect(allToggle).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Portfolio & Lab Goals/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /All Org Levels/i })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Portfolio Goals/i).length).toBeGreaterThan(0);
 
-    const tableRowsExec = document.querySelectorAll('[data-testid="qbr-okr-scorecard"] tbody tr');
-    expect(tableRowsExec.length).toBe(16);
+    const getScorecardLevelTexts = () =>
+      Array.from(document.querySelectorAll('[data-testid="qbr-okr-scorecard"] tbody tr .hier-level-tag')).map((el) =>
+        el.textContent?.trim()
+      );
+    const entTags = getScorecardLevelTexts();
+    expect(entTags.length).toBeGreaterThan(0);
+    expect(entTags.every((t) => t === 'Portfolio')).toBe(true);
 
-    // Switch to All Org Levels
-    await user.click(allToggle);
-    const tableRowsAll = document.querySelectorAll('[data-testid="qbr-okr-scorecard"] tbody tr');
-    expect(tableRowsAll.length).toBe(33);
+    // Narrow scope to Journey Lab -> shows Journey Lab Goals only
+    await user.selectOptions(screen.getByLabelText(/Portfolio scope/i), 'pf_consumer');
+    await user.selectOptions(screen.getByLabelText(/Journey Lab scope/i), 'lab_purchase');
+    const labTags = getScorecardLevelTexts();
+    expect(labTags.length).toBeGreaterThan(0);
+    expect(labTags.every((t) => t === 'Journey Lab')).toBe(true);
+    expect(screen.getAllByText(/Journey Lab Goals/i).length).toBeGreaterThan(0);
+
+    // Narrow scope to Domain -> shows Domain Goals only
+    await user.selectOptions(screen.getByLabelText(/Domain scope/i), 'dom_payments');
+    const domTags = getScorecardLevelTexts();
+    expect(domTags.length).toBeGreaterThan(0);
+    expect(domTags.every((t) => t === 'Domain')).toBe(true);
+
+    // Narrow scope to Squad -> shows Squad Goals only
+    await user.selectOptions(screen.getByLabelText(/Squad scope/i), 'sq_checkout');
+    const sqTags = getScorecardLevelTexts();
+    expect(sqTags.length).toBeGreaterThan(0);
+    expect(sqTags.every((t) => t === 'Squad')).toBe(true);
+
+    // Reset scope to All Portfolios to verify Sections 02 & 03
+    await user.selectOptions(screen.getByLabelText(/Portfolio scope/i), 'all');
 
     // Section 02 shows both Delivered and Due & Undelivered Business Epics
     expect(screen.getByText(/1\. Delivered Business Epics/i)).toBeInTheDocument();
@@ -316,5 +338,20 @@ describe('CAP-01: Review & Insights (FEAT-01 .. FEAT-08) — AC Test Pack', () =
     // 4. Playbooks also shows the updated All-Stages Retrospective Event banner
     await user.click(screen.getByRole('button', { name: /Playbooks/i }));
     expect(screen.getByTestId('wow-retrospective-banner').textContent).toMatch(/Checkout Bi-Weekly Retro/i);
+  });
+
+  it('AC-FEAT-32.3: QBR and Goals Healthcheck display 4-tier Goal Attainment badges (Blue Met/Exceeded, Green Above Min, Amber In Progress, Red No Work)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. QBR Section 01 legend and headline cards show all 4 Goal attainment tiers
+    expect(screen.getAllByText(/Met\/Exceeded/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Above Min/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/In Progress/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/No Work/i).length).toBeGreaterThan(0);
+
+    // 2. Goals Healthcheck renders Blue, Green, Amber, and Red Goal badges
+    await user.click(screen.getByRole('button', { name: /Goals Healthcheck/i }));
+    expect(document.querySelectorAll('.badge.rag-blue').length).toBeGreaterThan(0);
   });
 });

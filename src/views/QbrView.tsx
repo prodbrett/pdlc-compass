@@ -26,8 +26,8 @@ export const QbrView: React.FC = () => {
   const curPt = qbr.trajectorySeries[3];
   const prevPt = qbr.trajectorySeries[2];
   const proj2Pt = qbr.trajectorySeries[5];
-  const qoqDelta = curPt.green - prevPt.green;
-  const projDelta = proj2Pt.green - curPt.green;
+  const qoqDelta = curPt.blue - prevPt.blue;
+  const projDelta = proj2Pt.blue - curPt.blue;
 
   const presentFullScreen = () => {
     const html = buildQbrPresentationHtml(state, qbr, isDarkTheme);
@@ -103,7 +103,7 @@ export const QbrView: React.FC = () => {
             <MetricPillarPill pillar="goals" />
             <div className="kpi-label">Goal Attainment ({qbr.quarter})</div>
           </div>
-          <OkrAttainmentCounts green={curPt.green} amber={curPt.amber} red={curPt.red} />
+          <OkrAttainmentCounts blue={curPt.blue} green={curPt.green} amber={curPt.amber} red={curPt.red} />
           <div className="kpi-meta">
             {curPt.total} measured Goals ({qbr.okrScopeLabel}) · {qoqDelta >= 0 ? '+' : ''}{qoqDelta} vs {prevPt.quarter}
           </div>
@@ -113,7 +113,7 @@ export const QbrView: React.FC = () => {
             <MetricPillarPill pillar="goals" />
             <div className="kpi-label">2-Quarter Goal Projection ({qbr.projQuarters[1]})</div>
           </div>
-          <OkrAttainmentCounts green={proj2Pt.green} amber={proj2Pt.amber} red={proj2Pt.red} />
+          <OkrAttainmentCounts blue={proj2Pt.blue} green={proj2Pt.green} amber={proj2Pt.amber} red={proj2Pt.red} />
           <div className="kpi-meta">
             Projected ({projDelta >= 0 ? '+' : ''}{projDelta} Goals Met/Exceeded vs {qbr.quarter})
           </div>
@@ -168,27 +168,10 @@ export const QbrView: React.FC = () => {
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8, fontSize: 11.5, color: 'var(--text-muted)', flexWrap: 'wrap', alignItems: 'center' }}>
-            {qbr.canToggleExecOkrs && (
-              <div className="seg" style={{ marginRight: 4 }} title="Choose whether QBR Goal totals, chart, and scorecard reflect Portfolio & Journey Lab Goals or all org levels">
-                <button
-                  type="button"
-                  className={qbr.okrScopeMode === 'exec' ? 'active' : ''}
-                  onClick={() => updateState((prev) => ({ ...prev, qbrOkrScope: 'exec' }))}
-                >
-                  Portfolio &amp; Lab Goals ({qbr.execOkrCount})
-                </button>
-                <button
-                  type="button"
-                  className={qbr.okrScopeMode === 'all' ? 'active' : ''}
-                  onClick={() => updateState((prev) => ({ ...prev, qbrOkrScope: 'all' }))}
-                >
-                  All Org Levels ({qbr.allOkrCount})
-                </button>
-              </div>
-            )}
-            <RagBadge rag="green" label="Goals Met / Exceeded" />
-            <RagBadge rag="amber" label="Minimums Met" />
-            <RagBadge rag="red" label="Below Minimum" />
+            <RagBadge rag="blue" label="Met / Exceeded" />
+            <RagBadge rag="green" label="Above Min" />
+            <RagBadge rag="amber" label="Below Min · In Progress" />
+            <RagBadge rag="red" label="Below Min · No Work" />
           </div>
         </div>
 
@@ -226,11 +209,11 @@ export const QbrView: React.FC = () => {
                     </td>
                     <td style={{ whiteSpace: 'nowrap', fontSize: 11.5 }}>
                       <div>
-                        <span style={{ color: 'var(--green-text)', fontWeight: 700 }}>Goal:</span>{' '}
+                        <span style={{ color: 'var(--primary-text-soft)', fontWeight: 700 }}>Goal:</span>{' '}
                         {row.direction === 'lower' ? '≤' : '≥'}{formatKpiVal(row.goal, row.unit)}
                       </div>
                       <div>
-                        <span style={{ color: 'var(--amber-text)', fontWeight: 700 }}>Min:</span>{' '}
+                        <span style={{ color: 'var(--green-text)', fontWeight: 700 }}>Min:</span>{' '}
                         {row.direction === 'lower' ? '≤' : '≥'}{formatKpiVal(row.minExpected, row.unit)}
                       </div>
                     </td>
@@ -243,13 +226,15 @@ export const QbrView: React.FC = () => {
                           fontSize: 12,
                           fontWeight: 600,
                           color:
-                            hv.rag === 'green'
-                              ? 'var(--green-text)'
-                              : hv.rag === 'amber'
-                                ? 'var(--amber-text)'
-                                : hv.rag === 'red'
-                                  ? 'var(--red-text)'
-                                  : 'var(--text-soft)',
+                            hv.rag === 'blue'
+                              ? 'var(--primary-text-soft)'
+                              : hv.rag === 'green'
+                                ? 'var(--green-text)'
+                                : hv.rag === 'amber'
+                                  ? 'var(--amber-text)'
+                                  : hv.rag === 'red'
+                                    ? 'var(--red-text)'
+                                    : 'var(--text-soft)',
                         }}
                       >
                         {formatKpiVal(hv.val, row.unit)}

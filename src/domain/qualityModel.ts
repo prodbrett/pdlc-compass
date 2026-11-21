@@ -1,6 +1,7 @@
 import type {
   AppState,
   BaseOrgUnit,
+  GoalRagScore,
   ImprovementAction,
   OrgLevel,
   RaciValue,
@@ -12,12 +13,13 @@ import type {
 } from '@/types/pdlc';
 import { SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
 
-export function computeRagDistFromCounts(green: number, amber: number, red: number): RagDistribution {
-  const total = green + amber + red;
+export function computeRagDistFromCounts(green: number, amber: number, red: number, blue = 0): RagDistribution {
+  const total = blue + green + amber + red;
   if (!total) {
-    return { green: 0, amber: 0, red: 0, total: 0, greenPct: 0, amberPct: 0, redPct: 0 };
+    return { blue: 0, green: 0, amber: 0, red: 0, total: 0, bluePct: 0, greenPct: 0, amberPct: 0, redPct: 0 };
   }
   const exact = [
+    { key: 'blue' as const, val: (blue / total) * 100 },
     { key: 'green' as const, val: (green / total) * 100 },
     { key: 'amber' as const, val: (amber / total) * 100 },
     { key: 'red' as const, val: (red / total) * 100 },
@@ -39,10 +41,12 @@ export function computeRagDistFromCounts(green: number, amber: number, red: numb
     });
   const map = Object.fromEntries(floored.map((x) => [x.key, x.floor])) as Record<RagScore, number>;
   return {
+    blue,
     green,
     amber,
     red,
     total,
+    bluePct: map.blue,
     greenPct: map.green,
     amberPct: map.amber,
     redPct: map.red,
@@ -54,16 +58,18 @@ export function computeStandardRagDist(
   ratings: Record<string, RagScore | null | undefined>
 ): RagDistribution {
   const checks = STANDARD_CHECKS.filter((c) => c.level === level);
+  let b = 0;
   let g = 0;
   let a = 0;
   let r = 0;
   checks.forEach((c) => {
     const v = ratings?.[c.id];
-    if (v === 'green') g += 1;
+    if (v === 'blue') b += 1;
+    else if (v === 'green') g += 1;
     else if (v === 'amber') a += 1;
     else if (v === 'red') r += 1;
   });
-  return computeRagDistFromCounts(g, a, r);
+  return computeRagDistFromCounts(g, a, r, b);
 }
 
 export function computeStageRagMap(
@@ -73,16 +79,18 @@ export function computeStageRagMap(
   const out = {} as Record<StageId, RagDistribution>;
   STAGES.forEach((st) => {
     const checks = STANDARD_CHECKS.filter((c) => c.level === level && c.stageId === st.id);
+    let b = 0;
     let g = 0;
     let a = 0;
     let r = 0;
     checks.forEach((c) => {
       const v = ratings?.[c.id];
-      if (v === 'green') g += 1;
+      if (v === 'blue') b += 1;
+      else if (v === 'green') g += 1;
       else if (v === 'amber') a += 1;
       else if (v === 'red') r += 1;
     });
-    out[st.id] = computeRagDistFromCounts(g, a, r);
+    out[st.id] = computeRagDistFromCounts(g, a, r, b);
   });
   return out;
 }
@@ -99,21 +107,24 @@ export function computeReachedRagDist(
 ): RagDistribution {
   const maxIdx = getStageIndex(currentStage);
   const checks = STANDARD_CHECKS.filter((c) => c.level === level && getStageIndex(c.stageId) <= maxIdx);
+  let b = 0;
   let g = 0;
   let a = 0;
   let r = 0;
   checks.forEach((c) => {
     const v = ratings?.[c.id];
-    if (v === 'green') g += 1;
+    if (v === 'blue') b += 1;
+    else if (v === 'green') g += 1;
     else if (v === 'amber') a += 1;
     else if (v === 'red') r += 1;
   });
-  return computeRagDistFromCounts(g, a, r);
+  return computeRagDistFromCounts(g, a, r, b);
 }
 
 export function dominantRagFromDist(dist: RagDistribution): RagScore {
   if (dist.red > 0) return 'red';
   if (dist.amber > 0) return 'amber';
+  if (dist.blue > 0 && dist.green === 0) return 'blue';
   return 'green';
 }
 
@@ -129,6 +140,26 @@ export function evaluateKpiStatus(
   if (val >= target.goal) return { rag: 'green', label: 'Goal Met' };
   if (val >= target.minExpected) return { rag: 'amber', label: 'Min Met' };
   return { rag: 'red', label: 'Below Min' };
+}
+
+/**
+ * 4-Tier Goal Attainment RAG Evaluator:
+ * - Blue: Met or exceeded Goal target
+ * - Green: Above Minimum Expected (not yet met Goal)
+ * - Amber: Below Minimum Expected, with active In-Flight work toward this Goal
+ * - Red: Below Minimum Expected, with no active In-Flight work
+ */
+export function evaluateGoalStatus(
+  val: number,
+  target: { direction: 'lower' | 'higher'; goal: number; minExpected: number },
+  hasActiveWork: boolean
+): { rag: GoalRagScore; label: string } {
+  const metGoal = target.direction === 'lower' ? val <= target.goal : val >= target.goal;
+  if (metGoal) return { rag: 'blue', label: 'Goal Met / Exceeded' };
+  const aboveMin = target.direction === 'lower' ? val <= target.minExpected : val >= target.minExpected;
+  if (aboveMin) return { rag: 'green', label: 'Above Minimum' };
+  if (hasActiveWork) return { rag: 'amber', label: 'Below Min · In Progress' };
+  return { rag: 'red', label: 'Below Min · No Active Work' };
 }
 
 export function formatKpiVal(val: number | null | undefined, unit: string): string {

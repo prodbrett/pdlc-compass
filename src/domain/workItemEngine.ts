@@ -421,12 +421,12 @@ function getWorkItemStageFlags(item: WorkItem) {
   const ideateDist = smap.ideate;
   const readyDist = smap.ready;
   const inProgressDist = smap.in_progress;
-  const ideateGreen = ideateDist.red === 0 && ideateDist.greenPct >= 67;
+  const ideateGreen = ideateDist.red === 0 && ideateDist.bluePct + ideateDist.greenPct >= 67;
   const execGreen =
     readyDist.red === 0 &&
     inProgressDist.red === 0 &&
-    readyDist.greenPct >= 67 &&
-    inProgressDist.greenPct >= 67;
+    readyDist.bluePct + readyDist.greenPct >= 67 &&
+    inProgressDist.bluePct + inProgressDist.greenPct >= 67;
   return { ideateDist, readyDist, inProgressDist, ideateGreen, execGreen };
 }
 

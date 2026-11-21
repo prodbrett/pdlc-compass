@@ -41,14 +41,21 @@ export const RagTrendChart: React.FC<{ td: TrendsData }> = ({ td }) => {
   const dayTicks: number[] = [];
   for (let d = 0; d <= maxDays; d += 10) dayTicks.push(d);
 
-  const pts = series.map((sPt) => ({
-    pt: sPt,
-    x: xOf(sPt.recordedAt),
-    greenPct: sPt.dist.greenPct,
-    amberTop: Math.min(100, sPt.dist.greenPct + sPt.dist.amberPct),
-    amberPct: sPt.dist.amberPct,
-    redPct: sPt.dist.redPct,
-  }));
+  const pts = series.map((sPt) => {
+    const bluePct = sPt.dist.bluePct || 0;
+    const greenTop = Math.min(100, bluePct + sPt.dist.greenPct);
+    const amberTop = Math.min(100, greenTop + sPt.dist.amberPct);
+    return {
+      pt: sPt,
+      x: xOf(sPt.recordedAt),
+      bluePct,
+      greenTop,
+      greenPct: sPt.dist.greenPct,
+      amberTop,
+      amberPct: sPt.dist.amberPct,
+      redPct: sPt.dist.redPct,
+    };
+  });
 
   const areaPath = (topFn: (p: (typeof pts)[number]) => number, botFn: (p: (typeof pts)[number]) => number) => {
     if (pts.length === 1) {
@@ -68,7 +75,7 @@ export const RagTrendChart: React.FC<{ td: TrendsData }> = ({ td }) => {
 
   const ttmLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yDays(p.pt.ttmDays).toFixed(1)}`).join(' ');
   const tteLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yDays(p.pt.tteDays).toFixed(1)}`).join(' ');
-  const greenLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yPct(p.greenPct).toFixed(1)}`).join(' ');
+  const greenLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${yPct(p.greenTop).toFixed(1)}`).join(' ');
 
   const cGrid = isDarkTheme ? '#38414a' : '#dcdfe4';
   const cAxis = isDarkTheme ? '#8c9bab' : '#626f86';
@@ -76,6 +83,7 @@ export const RagTrendChart: React.FC<{ td: TrendsData }> = ({ td }) => {
   const cRedArea = isDarkTheme ? '#5d1f1a' : '#ffd5d2';
   const cAmbArea = isDarkTheme ? '#533f04' : '#f8e6a0';
   const cGrnArea = isDarkTheme ? '#164b35' : '#baf3db';
+  const cBlueArea = isDarkTheme ? '#1c2b41' : '#cce0ff';
   const cGrnLine = isDarkTheme ? '#4bce97' : '#1f845a';
   const cGrnBg = isDarkTheme ? '#1c3329' : '#dcfff1';
   const cGrnTxt = isDarkTheme ? '#7ee2b8' : '#216e4e';
@@ -123,10 +131,11 @@ export const RagTrendChart: React.FC<{ td: TrendsData }> = ({ td }) => {
         </text>
       ))}
 
-      {/* Stacked RAG % Area Bands */}
+      {/* Stacked RAG % Area Bands (Blue -> Green -> Amber -> Red) */}
       <path d={areaPath(() => yPct(100), (p) => yPct(p.amberTop))} fill={cRedArea} fillOpacity={0.72} />
-      <path d={areaPath((p) => yPct(p.amberTop), (p) => yPct(p.greenPct))} fill={cAmbArea} fillOpacity={0.78} />
-      <path d={areaPath((p) => yPct(p.greenPct), () => yPct(0))} fill={cGrnArea} fillOpacity={0.86} />
+      <path d={areaPath((p) => yPct(p.amberTop), (p) => yPct(p.greenTop))} fill={cAmbArea} fillOpacity={0.78} />
+      <path d={areaPath((p) => yPct(p.greenTop), (p) => yPct(p.bluePct))} fill={cGrnArea} fillOpacity={0.86} />
+      <path d={areaPath((p) => yPct(p.bluePct), () => yPct(0))} fill={cBlueArea} fillOpacity={0.88} />
       {pts.length > 1 && (
         <path d={greenLine} fill="none" stroke={cGrnLine} strokeWidth={1.8} strokeOpacity={0.85} />
       )}

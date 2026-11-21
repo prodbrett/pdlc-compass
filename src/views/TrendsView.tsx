@@ -159,6 +159,7 @@ export const TrendsView: React.FC = () => {
               </span>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+              <RagBadge rag="blue" label="Blue" /> <span>Exceeded · retire</span>
               <RagBadge rag="green" label="Green" /> <span>High quality</span>
               <RagBadge rag="amber" label="Amber" /> <span>Partial / risk</span>
               <RagBadge rag="red" label="Red" /> <span>Action needed</span>

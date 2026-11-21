@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import type { BaseOrgUnit, OrgLevel, QuarterlyKpiItem, QuarterlyKpiRecord } from '@/types/pdlc';
+import type { BaseOrgUnit, GoalRagScore, OrgLevel, QuarterlyKpiItem, QuarterlyKpiRecord } from '@/types/pdlc';
 import { DEFAULT_WORK_MIX_CATEGORIES, QUARTERS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
-import { evaluateKpiStatus, formatKpiVal } from '@/domain/qualityModel';
+import { evaluateGoalStatus, formatKpiVal } from '@/domain/qualityModel';
 import { getDomainsForScope, getLabsForPortfolio, getSquadsForScope } from '@/domain/orgHelpers';
 import {
   ensureKpiRecord,
   getAlignedChildrenForKpi,
   getParentKpiOptions,
   getResultKpiActual,
+  hasActiveWorkForGoal,
   isAutoDerivedKpiCode,
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
@@ -150,7 +151,7 @@ export const QuarterlyOkrsView: React.FC = () => {
       rec: QuarterlyKpiRecord;
       k: QuarterlyKpiItem;
       act: number | null;
-      st: { rag: 'green' | 'amber' | 'red'; label: string } | null;
+      st: { rag: GoalRagScore; label: string } | null;
     }
     const nodesById = new Map<string, Node>();
     const childMap = new Map<string, Node[]>();
@@ -161,7 +162,8 @@ export const QuarterlyOkrsView: React.FC = () => {
       const rec = ensureKpiRecord(state, ownerType, owner.id, state.activeQuarter);
       rec.items.forEach((k) => {
         const act = isFutureQuarter ? null : getResultKpiActual(state, ownerType, owner.id, state.activeQuarter, k);
-        const st = !isFutureQuarter && act !== null ? evaluateKpiStatus(act, k) : null;
+        const activeWork = !isFutureQuarter && hasActiveWorkForGoal(state, ownerType, owner.id, k.code);
+        const st = !isFutureQuarter && act !== null ? evaluateGoalStatus(act, k, activeWork) : null;
         nodesById.set(k.id, { ownerType, owner, rec, k, act, st });
       });
     });
@@ -447,7 +449,8 @@ export const QuarterlyOkrsView: React.FC = () => {
                       const isAuto = isAutoDerivedKpiCode(k.code);
                       const act = isFutureQuarter ? null : getResultKpiActual(state, ownerType, owner.id, state.activeQuarter, k);
                       const isOverride = !isFutureQuarter && isManualOverrideOnAutoKpi(state, ownerType, owner.id, state.activeQuarter, k);
-                      const st = !isFutureQuarter && act !== null ? evaluateKpiStatus(act, k) : null;
+                      const activeWork = !isFutureQuarter && hasActiveWorkForGoal(state, ownerType, owner.id, k.code);
+                      const st = !isFutureQuarter && act !== null ? evaluateGoalStatus(act, k, activeWork) : null;
                       const children = getAlignedChildrenForKpi(state, k.id, state.activeQuarter);
                       const isOrphan = ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef));
                       const inheritedWm = k.parentKpiRef ? resolveKpiWorkMix(state, k.parentKpiRef) : null;

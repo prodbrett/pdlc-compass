@@ -98,10 +98,12 @@ export const DeliveryHealthcheckView: React.FC = () => {
                     date: '2026-11-19',
                     label,
                     facilitator: 'Delivery Lead',
+                    blue: dist.blue,
                     green: dist.green,
                     amber: dist.amber,
                     red: dist.red,
                     total: dist.total,
+                    bluePct: dist.bluePct,
                     greenPct: dist.greenPct,
                     amberPct: dist.amberPct,
                     redPct: dist.redPct,
@@ -176,6 +178,9 @@ export const DeliveryHealthcheckView: React.FC = () => {
                 Reached Stages RAG ({currentStageIdx + 1}/7)
               </div>
               <div style={{ marginTop: 6 }}><RagDistLozenges dist={dist} /></div>
+              <div style={{ fontSize: 10.5, color: 'var(--primary-text-soft)', marginTop: 4 }}>
+                <strong>Blue:</strong> Exceeded &amp; no longer adding value to measure.
+              </div>
             </div>
           </div>
 
@@ -287,12 +292,13 @@ export const DeliveryHealthcheckView: React.FC = () => {
                       <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 10px', border: '1px solid var(--border)', borderRadius: 4 }}>
                         <span style={{ fontSize: 12.5, fontWeight: 600 }}>{m.name}</span>
                         <div className="rag-group">
-                          {(['red', 'amber', 'green'] as RagScore[]).map((rv) => (
+                          {(['red', 'amber', 'green', 'blue'] as RagScore[]).map((rv) => (
                             <button
                               key={rv}
                               type="button"
                               disabled={isLocked}
                               className={`rag-choice${cur === rv ? ` sel-${rv}` : ''}`}
+                              title={rv === 'blue' ? 'Blue — Exceeded: no longer adding value to measure' : undefined}
                               onClick={() => setCheckRatings((p) => ({ ...p, [m.id]: rv }))}
                             >
                               {rv[0].toUpperCase() + rv.slice(1)}

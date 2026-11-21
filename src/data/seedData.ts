@@ -169,7 +169,6 @@ export function createInitialState(refDate: Date = new Date()): AppState {
     activeQuarter: curQ,
     resultsQuarter: resultsQuarters[resultsQuarters.length - 1],
     qbrQuarter: curQ,
-    qbrOkrScope: 'exec',
     resultsLevelFilter: 'all',
     resultsCollapsedCards: {},
     resultsSnapshots: [],

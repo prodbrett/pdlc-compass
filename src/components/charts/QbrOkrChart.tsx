@@ -109,39 +109,51 @@ export const QbrOkrChart: React.FC<{ qbr: QbrData; dark?: boolean }> = ({ qbr, d
       {series.map((p, i) => {
         const cx = xCenter(i);
         const bx = cx - barW / 2;
-        const gTop = yVal(p.green);
-        const gH = Math.max(0, yVal(0) - gTop);
-        const aTop = yVal(p.green + p.amber);
+        const bTop = yVal(p.blue);
+        const bH = Math.max(0, yVal(0) - bTop);
+        const gTop = yVal(p.blue + p.green);
+        const gH = Math.max(0, bTop - gTop);
+        const aTop = yVal(p.blue + p.green + p.amber);
         const aH = Math.max(0, gTop - aTop);
-        const rTop = yVal(p.green + p.amber + p.red);
+        const rTop = yVal(p.blue + p.green + p.amber + p.red);
         const rH = Math.max(0, aTop - rTop);
         const opacity = p.isProjected ? 0.72 : 0.94;
         const projStroke = p.isProjected ? { stroke: cPurp, strokeWidth: 1.2, strokeDasharray: '3 2' } : {};
         const subLbl = i < 3 ? `${i - 3}Q` : i === 3 ? 'Current' : `+${i - 3}Q Proj`;
-        const pillW = 24;
-        const pillGap = 3;
-        const pillsTotalW = pillW * 3 + pillGap * 2;
+        const pillW = 20;
+        const pillGap = 2;
+        const pillsTotalW = pillW * 4 + pillGap * 3;
         const px = cx - pillsTotalW / 2;
         const py = pad.top + plotH + 40;
 
         return (
           <g key={p.quarter}>
+            {p.blue > 0 && (
+              <rect x={bx} y={bTop} width={barW} height={bH} fill={cBlue} fillOpacity={opacity} {...projStroke}>
+                <title>{`${p.quarter} — Goals Met / Exceeded: ${p.blue}`}</title>
+              </rect>
+            )}
             {p.green > 0 && (
               <rect x={bx} y={gTop} width={barW} height={gH} fill={cGrnFill} fillOpacity={opacity} {...projStroke}>
-                <title>{`${p.quarter} — Goals Met / Exceeded: ${p.green}`}</title>
+                <title>{`${p.quarter} — Above Minimum: ${p.green}`}</title>
               </rect>
             )}
             {p.amber > 0 && (
               <rect x={bx} y={aTop} width={barW} height={aH} fill={cAmbFill} fillOpacity={opacity} {...projStroke}>
-                <title>{`${p.quarter} — Minimums Met: ${p.amber}`}</title>
+                <title>{`${p.quarter} — Below Min · In Progress: ${p.amber}`}</title>
               </rect>
             )}
             {p.red > 0 && (
               <rect x={bx} y={rTop} width={barW} height={rH} fill={cRedFill} fillOpacity={opacity} {...projStroke}>
-                <title>{`${p.quarter} — Below Minimum: ${p.red}`}</title>
+                <title>{`${p.quarter} — Below Min · No Active Work: ${p.red}`}</title>
               </rect>
             )}
 
+            {bH >= 15 && (
+              <text x={cx} y={bTop + bH / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
+                {p.blue}
+              </text>
+            )}
             {gH >= 15 && (
               <text x={cx} y={gTop + gH / 2 + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#ffffff">
                 {p.green}
@@ -190,17 +202,24 @@ export const QbrOkrChart: React.FC<{ qbr: QbrData; dark?: boolean }> = ({ qbr, d
             </text>
 
             <g>
-              <title>{`Goals Met / Exceeded: ${p.green}`}</title>
-              <rect x={px} y={py} width={pillW} height={17} rx={3} fill={cGrnBg} />
-              <text x={px + pillW / 2} y={py + 12} textAnchor="middle" fontSize="10" fontWeight="700" fill={cGrnTxt}>
+              <title>{`Goals Met / Exceeded: ${p.blue}`}</title>
+              <rect x={px} y={py} width={pillW} height={17} rx={3} fill={cBlueSoft} />
+              <text x={px + pillW / 2} y={py + 12} textAnchor="middle" fontSize="10" fontWeight="700" fill={cBlue}>
+                {p.blue}
+              </text>
+            </g>
+            <g>
+              <title>{`Above Minimum: ${p.green}`}</title>
+              <rect x={px + pillW + pillGap} y={py} width={pillW} height={17} rx={3} fill={cGrnBg} />
+              <text x={px + pillW + pillGap + pillW / 2} y={py + 12} textAnchor="middle" fontSize="10" fontWeight="700" fill={cGrnTxt}>
                 {p.green}
               </text>
             </g>
             <g>
-              <title>{`Minimums Met: ${p.amber}`}</title>
-              <rect x={px + pillW + pillGap} y={py} width={pillW} height={17} rx={3} fill={cAmbBg} />
+              <title>{`Below Min · In Progress: ${p.amber}`}</title>
+              <rect x={px + (pillW + pillGap) * 2} y={py} width={pillW} height={17} rx={3} fill={cAmbBg} />
               <text
-                x={px + pillW + pillGap + pillW / 2}
+                x={px + (pillW + pillGap) * 2 + pillW / 2}
                 y={py + 12}
                 textAnchor="middle"
                 fontSize="10"
@@ -211,10 +230,10 @@ export const QbrOkrChart: React.FC<{ qbr: QbrData; dark?: boolean }> = ({ qbr, d
               </text>
             </g>
             <g>
-              <title>{`Below Minimum: ${p.red}`}</title>
-              <rect x={px + (pillW + pillGap) * 2} y={py} width={pillW} height={17} rx={3} fill={cRedBg} />
+              <title>{`Below Min · No Active Work: ${p.red}`}</title>
+              <rect x={px + (pillW + pillGap) * 3} y={py} width={pillW} height={17} rx={3} fill={cRedBg} />
               <text
-                x={px + (pillW + pillGap) * 2 + pillW / 2}
+                x={px + (pillW + pillGap) * 3 + pillW / 2}
                 y={py + 12}
                 textAnchor="middle"
                 fontSize="10"

@@ -1,13 +1,14 @@
 import React from 'react';
 import { RESULTS_QUARTERS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
-import { evaluateKpiStatus, formatKpiVal } from '@/domain/qualityModel';
+import { evaluateGoalStatus, formatKpiVal } from '@/domain/qualityModel';
 import { getDomainsForScope, getLabsForPortfolio, getSquadsForScope } from '@/domain/orgHelpers';
 import {
   ensureKpiRecord,
   getLiveAutoMetricValue,
   getQuarterAttainmentStats,
   getResultKpiActual,
+  hasActiveWorkForGoal,
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
 import { LevelTag, OkrAttainmentCounts, OkrDocLink, RagBadge } from '@/components/common/Badges';
@@ -38,7 +39,7 @@ export const ResultsHealthcheckView: React.FC = () => {
 
   const stats = getQuarterAttainmentStats(state, visibleTargets, q);
   const prevStats = prevQ ? getQuarterAttainmentStats(state, visibleTargets, prevQ) : null;
-  const deltaGoals = prevStats ? stats.green - prevStats.green : null;
+  const deltaGoals = prevStats ? stats.blue - prevStats.blue : null;
 
   let autoLiveCount = 0;
   let overrideCount = 0;
@@ -87,6 +88,7 @@ export const ResultsHealthcheckView: React.FC = () => {
           id: `snap_${Date.now()}`,
           quarter: q,
           savedAt,
+          blue: stats.blue,
           green: stats.green,
           amber: stats.amber,
           red: stats.red,
@@ -141,7 +143,7 @@ export const ResultsHealthcheckView: React.FC = () => {
             <MetricPillarPill pillar="goals" />
             <div className="kpi-label">Goal Attainment ({q})</div>
           </div>
-          <OkrAttainmentCounts green={stats.green} amber={stats.amber} red={stats.red} />
+          <OkrAttainmentCounts blue={stats.blue} green={stats.green} amber={stats.amber} red={stats.red} />
           <div className="kpi-meta">{stats.measured} measured Goals</div>
         </div>
         <div className="kpi-card metric-goals">
@@ -172,7 +174,7 @@ export const ResultsHealthcheckView: React.FC = () => {
                   {deltaGoals}
                 </span>
                 <RagBadge
-                  rag={deltaGoals >= 0 ? 'green' : 'red'}
+                  rag={deltaGoals >= 0 ? 'blue' : 'red'}
                   label={`Goal${Math.abs(deltaGoals) === 1 ? '' : 's'} Met/Exceeded`}
                 />
               </span>
@@ -245,6 +247,7 @@ export const ResultsHealthcheckView: React.FC = () => {
                   <strong>{owner.name}</strong>
                 </span>
                 <span style={{ display: 'flex', gap: 5 }}>
+                  <span className="badge rag-blue">{tStats.blue}B</span>
                   <span className="badge rag-green">{tStats.green}G</span>
                   <span className="badge rag-amber">{tStats.amber}A</span>
                   <span className="badge rag-red">{tStats.red}R</span>
@@ -266,7 +269,8 @@ export const ResultsHealthcheckView: React.FC = () => {
                       const liveAuto = getLiveAutoMetricValue(state, ownerType, owner.id, q, k);
                       const isOverride = isManualOverrideOnAutoKpi(state, ownerType, owner.id, q, k);
                       const act = getResultKpiActual(state, ownerType, owner.id, q, k);
-                      const st = act !== null ? evaluateKpiStatus(act, k) : null;
+                      const activeWork = hasActiveWorkForGoal(state, ownerType, owner.id, k.code);
+                      const st = act !== null ? evaluateGoalStatus(act, k, activeWork) : null;
                       return (
                         <tr key={k.id}>
                           <td>
@@ -277,7 +281,8 @@ export const ResultsHealthcheckView: React.FC = () => {
                             </div>
                           </td>
                           <td style={{ fontSize: 11.5 }}>
-                            Goal {k.direction === 'lower' ? '≤' : '≥'}{formatKpiVal(k.goal, k.unit)} · Min {formatKpiVal(k.minExpected, k.unit)}
+                            <span style={{ color: 'var(--primary-text-soft)', fontWeight: 700 }}>Goal</span> {k.direction === 'lower' ? '≤' : '≥'}{formatKpiVal(k.goal, k.unit)} ·{' '}
+                            <span style={{ color: 'var(--green-text)', fontWeight: 700 }}>Min</span> {formatKpiVal(k.minExpected, k.unit)}
                           </td>
                           <td>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

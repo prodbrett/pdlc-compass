@@ -3,6 +3,7 @@ import type {
   AgileEventDefinition,
   BaseOrgUnit,
   DeviationStatus,
+  GoalRagScore,
   OrgLevel,
   OutcomeRating,
   RagDistribution,
@@ -46,12 +47,17 @@ export const DeliveryLevelTag: React.FC<{ level: OrgLevel }> = ({ level }) => {
   );
 };
 
-export const RagBadge: React.FC<{ rag: RagScore; label: string }> = ({ rag, label }) => (
+export const RagBadge: React.FC<{ rag: RagScore | GoalRagScore; label: string }> = ({ rag, label }) => (
   <span className={`badge rag-${rag}`}>{label}</span>
 );
 
 export const RagDistLozenges: React.FC<{ dist: RagDistribution }> = ({ dist }) => (
   <span style={{ display: 'inline-flex', gap: 4, flexWrap: 'wrap' }}>
+    {dist.blue > 0 && (
+      <span className="badge rag-blue" title={`Blue (Exceeded · Retire): ${dist.blue}/${dist.total}`}>
+        {dist.bluePct}%
+      </span>
+    )}
     <span className="badge rag-green" title={`Green: ${dist.green}/${dist.total}`}>
       {dist.greenPct}%
     </span>
@@ -65,16 +71,22 @@ export const RagDistLozenges: React.FC<{ dist: RagDistribution }> = ({ dist }) =
 );
 
 export const RagCompactBarCell: React.FC<{ dist: RagDistribution }> = ({ dist }) => {
-  const tip = `Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
+  const tip = `${dist.blue > 0 ? `Blue (Exceeded · Retire): ${dist.blue}/${dist.total} (${dist.bluePct}%) · ` : ''}Green: ${dist.green}/${dist.total} (${dist.greenPct}%) · Amber: ${dist.amber}/${dist.total} (${dist.amberPct}%) · Red: ${dist.red}/${dist.total} (${dist.redPct}%)`;
   let caption = 'No checks';
   let color = 'var(--text-soft)';
   if (dist.total > 0) {
     if (dist.red > 0) {
-      caption = `${dist.red} Red · ${dist.greenPct}% G`;
+      caption = `${dist.red} Red · ${dist.bluePct + dist.greenPct}% G+B`;
       color = 'var(--red-text)';
     } else if (dist.amber > 0) {
-      caption = `${dist.greenPct}% G · ${dist.amberPct}% A`;
+      caption = `${dist.bluePct > 0 ? `${dist.bluePct}% B · ` : ''}${dist.greenPct}% G · ${dist.amberPct}% A`;
       color = 'var(--amber-text)';
+    } else if (dist.blue > 0 && dist.green === 0) {
+      caption = '100% Blue · Retire';
+      color = 'var(--primary-text-soft)';
+    } else if (dist.blue > 0) {
+      caption = `${dist.bluePct}% B · ${dist.greenPct}% G`;
+      color = 'var(--primary-text-soft)';
     } else {
       caption = '100% Green';
       color = 'var(--green-text)';
@@ -83,6 +95,7 @@ export const RagCompactBarCell: React.FC<{ dist: RagDistribution }> = ({ dist })
   return (
     <div className="rag-mini-wrap" title={tip}>
       <div className="rag-mini-bar">
+        {dist.bluePct > 0 && <span style={{ width: `${dist.bluePct}%`, background: 'var(--primary)' }} />}
         <span style={{ width: `${dist.greenPct}%`, background: 'var(--green)' }} />
         <span style={{ width: `${dist.amberPct}%`, background: 'var(--amber)' }} />
         <span style={{ width: `${dist.redPct}%`, background: 'var(--red)' }} />
@@ -94,6 +107,14 @@ export const RagCompactBarCell: React.FC<{ dist: RagDistribution }> = ({ dist })
 
 export const KpiRagValues: React.FC<{ dist: RagDistribution }> = ({ dist }) => (
   <div className="kpi-value">
+    {dist.blue > 0 && (
+      <span className="kpi-pair">
+        <span>{dist.bluePct}%</span>
+        <span className="badge rag-blue" title={`Blue (Exceeded · Retire): ${dist.blue}/${dist.total} (${dist.bluePct}%)`}>
+          Blue
+        </span>
+      </span>
+    )}
     <span className="kpi-pair">
       <span>{dist.greenPct}%</span>
       <span className="badge rag-green" title={`Green: ${dist.green}/${dist.total} (${dist.greenPct}%)`}>
@@ -115,28 +136,35 @@ export const KpiRagValues: React.FC<{ dist: RagDistribution }> = ({ dist }) => (
   </div>
 );
 
-export const OkrAttainmentCounts: React.FC<{ green: number; amber: number; red: number }> = ({
-  green,
-  amber,
-  red,
-}) => (
+export const OkrAttainmentCounts: React.FC<{
+  blue?: number;
+  green: number;
+  amber: number;
+  red: number;
+}> = ({ blue = 0, green, amber, red }) => (
   <div className="kpi-value">
     <span className="kpi-pair">
-      <span>{green}</span>
-      <span className="badge rag-green" title={`Goals Met or Exceeded: ${green}`}>
+      <span>{blue}</span>
+      <span className="badge rag-blue" title={`Goals Met or Exceeded: ${blue}`}>
         Met/Exceeded
       </span>
     </span>
     <span className="kpi-pair">
+      <span>{green}</span>
+      <span className="badge rag-green" title={`Above Minimum Expected: ${green}`}>
+        Above Min
+      </span>
+    </span>
+    <span className="kpi-pair">
       <span>{amber}</span>
-      <span className="badge rag-amber" title={`Minimums Met: ${amber}`}>
-        Min Met
+      <span className="badge rag-amber" title={`Below Minimum with Active Work In Progress: ${amber}`}>
+        In Progress
       </span>
     </span>
     <span className="kpi-pair">
       <span>{red}</span>
-      <span className="badge rag-red" title={`Below Minimum: ${red}`}>
-        Below Min
+      <span className="badge rag-red" title={`Below Minimum with No Active Work: ${red}`}>
+        No Work
       </span>
     </span>
   </div>

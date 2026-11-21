@@ -66,7 +66,7 @@ export const WowHealthcheckView: React.FC = () => {
   const stageMap = computeStageRagMap(level, draftRatings);
   const unitCustom = state.customChecks.filter((c) => c.level === level && c.unitId === unit.id);
   const carriedActions = state.improvementActions.filter((a) => a.level === level && a.unitId === unit.id);
-  const greenDelta = stdDist.greenPct - prevDist.greenPct;
+  const greenDelta = (stdDist.bluePct + stdDist.greenPct) - (prevDist.bluePct + prevDist.greenPct);
 
   const addDraftAction = () => {
     if (!newActText.trim()) return;
@@ -156,6 +156,9 @@ export const WowHealthcheckView: React.FC = () => {
                 <RagBadge rag={greenDelta > 0 ? 'green' : 'red'} label={`${greenDelta > 0 ? '+' : ''}${greenDelta}% vs prev`} />
               )}
             </div>
+            <div style={{ fontSize: 11, color: 'var(--primary-text-soft)', marginTop: 4 }}>
+              <strong>Blue:</strong> Measure exceeded &amp; no longer adding value to measure (candidate to retire).
+            </div>
           </div>
           <div>
             <div style={{ fontSize: 10.5, fontWeight: 800, color: 'var(--violet)', textTransform: 'uppercase' }}>
@@ -238,11 +241,12 @@ export const WowHealthcheckView: React.FC = () => {
                           </div>
                         </div>
                         <div className="rag-group">
-                          {(['red', 'amber', 'green'] as RagScore[]).map((rv) => (
+                          {(['red', 'amber', 'green', 'blue'] as RagScore[]).map((rv) => (
                             <button
                               key={rv}
                               type="button"
                               className={`rag-choice${cur === rv ? ` sel-${rv}` : ''}`}
+                              title={rv === 'blue' ? 'Blue — Exceeded: no longer adding value to measure' : undefined}
                               onClick={() => setDraftRatings((p) => ({ ...p, [m.id]: rv }))}
                             >
                               {rv[0].toUpperCase() + rv.slice(1)}
@@ -271,11 +275,12 @@ export const WowHealthcheckView: React.FC = () => {
                         </div>
                       </div>
                       <div className="rag-group">
-                        {(['red', 'amber', 'green'] as RagScore[]).map((rv) => (
+                        {(['red', 'amber', 'green', 'blue'] as RagScore[]).map((rv) => (
                           <button
                             key={rv}
                             type="button"
                             className={`rag-choice${cur === rv ? ` sel-${rv}` : ''}`}
+                            title={rv === 'blue' ? 'Blue — Exceeded: no longer adding value to measure' : undefined}
                             onClick={() => setDraftCustomRatings((p) => ({ ...p, [c.id]: rv }))}
                           >
                             {rv[0].toUpperCase() + rv.slice(1)}
