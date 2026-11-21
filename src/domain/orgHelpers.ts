@@ -1,4 +1,5 @@
 import type {
+  AgileEventDefinition,
   AppState,
   BaseOrgUnit,
   BlueprintRole,
@@ -13,7 +14,13 @@ import type {
   StageId,
   StageProcedure,
 } from '@/types/pdlc';
-import { BLUEPRINT_ROLES, LEVEL_INFO, STANDARD_CHECKS, makeDefaultProcedure } from '@/data/framework';
+import {
+  BLUEPRINT_ROLES,
+  DEFAULT_RETROSPECTIVE_EVENTS,
+  LEVEL_INFO,
+  STANDARD_CHECKS,
+  makeDefaultProcedure,
+} from '@/data/framework';
 
 export function getUnitsForLevel(state: AppState, level: OrgLevel): BaseOrgUnit[] {
   if (level === 'portfolio') return state.portfolios;
@@ -112,6 +119,7 @@ export function getDefaultWowUnit(state: AppState, level: OrgLevel): BaseOrgUnit
     blueprintAssignments: {},
     nonBlueprintRoles: [],
     stageProcedures: state.defaultStageProcedures[level] || {},
+    retrospectiveEvent: state.defaultRetrospectiveEvents?.[level] || DEFAULT_RETROSPECTIVE_EVENTS[level],
     isDefault: true,
   };
 }
@@ -151,13 +159,30 @@ export function getStageProcedure(
   unit: BaseOrgUnit,
   stageId: StageId
 ): StageProcedure {
+  const fallback = makeDefaultProcedure(level, stageId);
   if (!unit.isDefault && unit.stageProcedures?.[stageId]) {
-    return unit.stageProcedures[stageId]!;
+    const proc = unit.stageProcedures[stageId]!;
+    return proc.agileEvent ? proc : { ...proc, agileEvent: fallback.agileEvent };
   }
   if (state.defaultStageProcedures[level]?.[stageId]) {
-    return state.defaultStageProcedures[level][stageId]!;
+    const proc = state.defaultStageProcedures[level][stageId]!;
+    return proc.agileEvent ? proc : { ...proc, agileEvent: fallback.agileEvent };
   }
-  return makeDefaultProcedure(level, stageId);
+  return fallback;
+}
+
+export function getRetrospectiveEvent(
+  state: AppState,
+  level: OrgLevel,
+  unit: BaseOrgUnit
+): AgileEventDefinition {
+  if (!unit.isDefault && unit.retrospectiveEvent) {
+    return unit.retrospectiveEvent;
+  }
+  if (state.defaultRetrospectiveEvents?.[level]) {
+    return state.defaultRetrospectiveEvents[level];
+  }
+  return DEFAULT_RETROSPECTIVE_EVENTS[level];
 }
 
 export function getUnitHealthchecks(

@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import type { OrgLevel, RaciValue, RagScore, StageId, StageProcedure, WorkItem } from '@/types/pdlc';
-import { LEVEL_INFO, SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
+import type {
+  AgileEventDefinition,
+  OrgLevel,
+  RaciValue,
+  RagScore,
+  StageId,
+  StageProcedure,
+  ViewId,
+  WorkItem,
+} from '@/types/pdlc';
+import { INTERNAL_VIEW_OPTIONS, LEVEL_INFO, SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import {
   computeStandardRagDist,
@@ -13,11 +22,12 @@ import {
   getDefaultWowUnit,
   getEffectiveRolesForUnit,
   getParentPortfolioPmo,
+  getRetrospectiveEvent,
   getStageProcedure,
   getUnitHealthchecks,
   getUnitsForLevel,
 } from '@/domain/orgHelpers';
-import { getTeamOkrs } from '@/domain/workItemEngine';
+import { getTeamOkrs, getWorkMixCategories } from '@/domain/workItemEngine';
 import {
   applyJiraCsvImport,
   buildJiraImportPreview,
@@ -47,11 +57,28 @@ export const SlideOverDrawer: React.FC = () => {
   const [procName, setProcName] = useState('');
   const [procSopId, setProcSopId] = useState('sop_intake_pm');
   const [procDocUrl, setProcDocUrl] = useState('');
+  const [procEventName, setProcEventName] = useState('');
+  const [procEventCadence, setProcEventCadence] = useState('');
+  const [procEventDocUrl, setProcEventDocUrl] = useState('');
+  const [procEventLinkType, setProcEventLinkType] = useState<'none' | 'internal' | 'external'>('none');
+  const [procEventViewId, setProcEventViewId] = useState<ViewId>('workitems');
+  const [procEventUrl, setProcEventUrl] = useState('');
+  const [procEventLinkLabel, setProcEventLinkLabel] = useState('');
   const [procRaci, setProcRaci] = useState<Record<string, RaciValue>>({});
   const [procNotes, setProcNotes] = useState<Record<string, string>>({});
   const [versionName, setVersionName] = useState('');
   const [versionSummary, setVersionSummary] = useState('');
   const [versionError, setVersionError] = useState<string | null>(null);
+
+  // Retrospective event editor state
+  const [retroName, setRetroName] = useState('');
+  const [retroCadence, setRetroCadence] = useState('');
+  const [retroPurpose, setRetroPurpose] = useState('');
+  const [retroDocUrl, setRetroDocUrl] = useState('');
+  const [retroLinkType, setRetroLinkType] = useState<'none' | 'internal' | 'external'>('internal');
+  const [retroViewId, setRetroViewId] = useState<ViewId>('healthcheck');
+  const [retroUrl, setRetroUrl] = useState('');
+  const [retroLinkLabel, setRetroLinkLabel] = useState('');
 
   // Deviation form state
   const [devRoleName, setDevRoleName] = useState('');
@@ -71,6 +98,7 @@ export const SlideOverDrawer: React.FC = () => {
   const [okrGoal, setOkrGoal] = useState('80');
   const [okrMin, setOkrMin] = useState('65');
   const [okrDocUrl, setOkrDocUrl] = useState('');
+  const [okrWorkMixId, setOkrWorkMixId] = useState('');
 
   // Org edit state
   const [orgName, setOrgName] = useState('');
@@ -81,6 +109,7 @@ export const SlideOverDrawer: React.FC = () => {
   const [wiParentId, setWiParentId] = useState('');
   const [wiKey, setWiKey] = useState('');
   const [wiTitle, setWiTitle] = useState('');
+  const [wiWorkMix, setWiWorkMix] = useState<string>('');
   const [wiStage, setWiStage] = useState<StageId>('in_progress');
   const [wiTargetStart, setWiTargetStart] = useState('');
   const [wiTargetEnd, setWiTargetEnd] = useState('');
@@ -122,10 +151,32 @@ export const SlideOverDrawer: React.FC = () => {
         setProcName(proc.name);
         setProcSopId(proc.sopId);
         setProcDocUrl(proc.docUrl || '');
+        setProcEventName(proc.agileEvent?.name || '');
+        setProcEventCadence(proc.agileEvent?.cadence || '');
+        setProcEventDocUrl(proc.agileEvent?.docUrl || '');
+        setProcEventLinkType(proc.agileEvent?.link?.type || 'none');
+        setProcEventViewId(proc.agileEvent?.link?.viewId || 'workitems');
+        setProcEventUrl(proc.agileEvent?.link?.url || '');
+        setProcEventLinkLabel(proc.agileEvent?.link?.label || '');
         setProcRaci({ ...proc.raci });
         setProcNotes({ ...proc.notes });
         setVersionName(`${drawer.stageId.toUpperCase()} Procedure Refresh`);
         setVersionSummary('Updated stage procedure and RACI responsibilities.');
+      }
+    } else if (drawer.type === 'edit_retrospective') {
+      const unit = drawer.isDefault
+        ? getDefaultWowUnit(state, drawer.level)
+        : getUnitsForLevel(state, drawer.level).find((u) => u.id === drawer.unitId);
+      if (unit) {
+        const retro = getRetrospectiveEvent(state, drawer.level, unit);
+        setRetroName(retro.name || '');
+        setRetroCadence(retro.cadence || '');
+        setRetroPurpose(retro.purpose || '');
+        setRetroDocUrl(retro.docUrl || '');
+        setRetroLinkType(retro.link?.type || 'none');
+        setRetroViewId(retro.link?.viewId || 'healthcheck');
+        setRetroUrl(retro.link?.url || '');
+        setRetroLinkLabel(retro.link?.label || '');
       }
     } else if (drawer.type === 'edit_okr_doc') {
       const rec = state.quarterlyKpis.find((k) => k.id === drawer.recId);
@@ -149,6 +200,7 @@ export const SlideOverDrawer: React.FC = () => {
       setOkrCode('');
       setOkrName('');
       setOkrDocUrl('');
+      setOkrWorkMixId('');
     } else if (drawer.type === 'work_item_edit') {
       const existing = drawer.itemId ? state.workItems.find((w) => w.id === drawer.itemId) : null;
       if (existing) {
@@ -157,6 +209,7 @@ export const SlideOverDrawer: React.FC = () => {
         setWiParentId(existing.parentWorkItemId || '');
         setWiKey(existing.key);
         setWiTitle(existing.title);
+        setWiWorkMix(existing.workMix || '');
         setWiStage(existing.currentStage);
         setWiTargetStart(existing.targetStart || '');
         setWiTargetEnd(existing.targetEnd || '');
@@ -177,6 +230,7 @@ export const SlideOverDrawer: React.FC = () => {
         setWiParentId('');
         setWiKey('');
         setWiTitle('');
+        setWiWorkMix('');
         setWiStage('in_progress');
         setWiTargetStart('2026-11-01');
         setWiTargetEnd('2026-12-15');
@@ -370,10 +424,32 @@ export const SlideOverDrawer: React.FC = () => {
         setVersionError('Exactly one role must be Accountable (A) per stage procedure.');
         return;
       }
+      const agileEvent: AgileEventDefinition | undefined = procEventName.trim()
+        ? {
+            name: procEventName.trim(),
+            cadence: procEventCadence.trim() || undefined,
+            docUrl: procEventDocUrl.trim() || undefined,
+            link:
+              procEventLinkType === 'internal'
+                ? {
+                    type: 'internal',
+                    viewId: procEventViewId,
+                    label: procEventLinkLabel.trim() || undefined,
+                  }
+                : procEventLinkType === 'external' && procEventUrl.trim()
+                  ? {
+                      type: 'external',
+                      url: procEventUrl.trim(),
+                      label: procEventLinkLabel.trim() || undefined,
+                    }
+                  : null,
+          }
+        : undefined;
       const updatedProc: StageProcedure = {
         name: procName.trim() || 'Updated Procedure',
         sopId: procSopId,
         docUrl: procDocUrl.trim() || undefined,
+        agileEvent,
         isCustom: !drawer.isDefault,
         raci: { ...procRaci },
         notes: { ...procNotes },
@@ -457,6 +533,95 @@ export const SlideOverDrawer: React.FC = () => {
           <label htmlFor="procDocUrlInput">External Documentation URL</label>
           <input id="procDocUrlInput" type="url" value={procDocUrl} onChange={(e) => setProcDocUrl(e.target.value)} />
         </div>
+        <div className="sop-box">
+          <h4>🗓️ Key Agile Event for Stage</h4>
+          <div className="two-col" style={{ marginBottom: 8 }}>
+            <div className="form-field">
+              <label htmlFor="procEventName">Agile Event Name</label>
+              <input
+                id="procEventName"
+                type="text"
+                value={procEventName}
+                onChange={(e) => setProcEventName(e.target.value)}
+                placeholder="e.g., Three Amigos Refinement"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="procEventCadence">Cadence</label>
+              <input
+                id="procEventCadence"
+                type="text"
+                value={procEventCadence}
+                onChange={(e) => setProcEventCadence(e.target.value)}
+                placeholder="e.g., Weekly, Bi-Weekly"
+              />
+            </div>
+          </div>
+          <div className="form-field" style={{ marginBottom: 8 }}>
+            <label htmlFor="procEventDocUrl">Event Documentation URL (Optional)</label>
+            <input
+              id="procEventDocUrl"
+              type="url"
+              value={procEventDocUrl}
+              onChange={(e) => setProcEventDocUrl(e.target.value)}
+              placeholder="https://docs.pdlc-compass.org/events/..."
+            />
+          </div>
+          <div className="two-col" style={{ marginBottom: 8 }}>
+            <div className="form-field">
+              <label htmlFor="procEventLinkType">Supporting Event Page Link</label>
+              <select
+                id="procEventLinkType"
+                value={procEventLinkType}
+                onChange={(e) => setProcEventLinkType(e.target.value as 'none' | 'internal' | 'external')}
+              >
+                <option value="none">None</option>
+                <option value="internal">In-App PDLC Compass Page</option>
+                <option value="external">External URL</option>
+              </select>
+            </div>
+            {procEventLinkType === 'internal' && (
+              <div className="form-field">
+                <label htmlFor="procEventViewId">In-App Page</label>
+                <select
+                  id="procEventViewId"
+                  value={procEventViewId}
+                  onChange={(e) => setProcEventViewId(e.target.value as ViewId)}
+                >
+                  {INTERNAL_VIEW_OPTIONS.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.section}: {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {procEventLinkType === 'external' && (
+              <div className="form-field">
+                <label htmlFor="procEventUrl">External URL</label>
+                <input
+                  id="procEventUrl"
+                  type="url"
+                  value={procEventUrl}
+                  onChange={(e) => setProcEventUrl(e.target.value)}
+                  placeholder="https://miro.com/..."
+                />
+              </div>
+            )}
+          </div>
+          {procEventLinkType !== 'none' && (
+            <div className="form-field">
+              <label htmlFor="procEventLinkLabel">Link Button Label (Optional)</label>
+              <input
+                id="procEventLinkLabel"
+                type="text"
+                value={procEventLinkLabel}
+                onChange={(e) => setProcEventLinkLabel(e.target.value)}
+                placeholder="e.g., Open Refinement Board"
+              />
+            </div>
+          )}
+        </div>
         <div className="form-field">
           <label htmlFor="procVersionName">Named Version (Never Numbered)</label>
           <input id="procVersionName" type="text" value={versionName} onChange={(e) => setVersionName(e.target.value)} placeholder="e.g., Discovery Trio Refresh" />
@@ -490,6 +655,160 @@ export const SlideOverDrawer: React.FC = () => {
       <>
         <button type="button" className="btn btn-secondary" onClick={closeDrawer}>Cancel</button>
         <button type="button" className="btn btn-primary" onClick={handleSaveProc}>Save Named Version</button>
+      </>
+    );
+  } else if (drawer?.type === 'edit_retrospective') {
+    const unit = drawer.isDefault
+      ? getDefaultWowUnit(state, drawer.level)
+      : getUnitsForLevel(state, drawer.level).find((u) => u.id === drawer.unitId);
+    kicker = 'WAYS OF WORKING · ALL-STAGES RETROSPECTIVE EVENT';
+    title = `🔄 ${unit?.name || ''} — Retrospective Event`;
+    const handleSaveRetro = () => {
+      if (!retroName.trim()) return;
+      const updatedRetro: AgileEventDefinition = {
+        name: retroName.trim(),
+        cadence: retroCadence.trim() || undefined,
+        purpose: retroPurpose.trim() || undefined,
+        docUrl: retroDocUrl.trim() || undefined,
+        link:
+          retroLinkType === 'internal'
+            ? {
+                type: 'internal',
+                viewId: retroViewId,
+                label: retroLinkLabel.trim() || undefined,
+              }
+            : retroLinkType === 'external' && retroUrl.trim()
+              ? {
+                  type: 'external',
+                  url: retroUrl.trim(),
+                  label: retroLinkLabel.trim() || undefined,
+                }
+              : null,
+      };
+      updateState((prev) => {
+        if (drawer.isDefault) {
+          return {
+            ...prev,
+            defaultRetrospectiveEvents: {
+              ...prev.defaultRetrospectiveEvents,
+              [drawer.level]: updatedRetro,
+            },
+          };
+        }
+        const patch = <T extends { id: string; retrospectiveEvent?: AgileEventDefinition }>(arr: T[]): T[] =>
+          arr.map((u) => (u.id === drawer.unitId ? { ...u, retrospectiveEvent: updatedRetro } : u));
+        return {
+          ...prev,
+          portfolios: drawer.level === 'portfolio' ? patch(prev.portfolios) : prev.portfolios,
+          journeyLabs: drawer.level === 'lab' ? patch(prev.journeyLabs) : prev.journeyLabs,
+          domains: drawer.level === 'domain' ? patch(prev.domains) : prev.domains,
+          squads: drawer.level === 'squad' ? patch(prev.squads) : prev.squads,
+        };
+      });
+      closeDrawer();
+      showToast(`Saved Retrospective Event "${updatedRetro.name}".`);
+    };
+    body = (
+      <div className="stack">
+        <div className="form-field">
+          <label htmlFor="retroNameInput">Retrospective Event Name</label>
+          <input
+            id="retroNameInput"
+            type="text"
+            value={retroName}
+            onChange={(e) => setRetroName(e.target.value)}
+            placeholder="e.g., Squad Ways of Working Retrospective"
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="retroCadenceInput">Cadence</label>
+          <input
+            id="retroCadenceInput"
+            type="text"
+            value={retroCadence}
+            onChange={(e) => setRetroCadence(e.target.value)}
+            placeholder="e.g., Bi-Weekly, Monthly, Quarterly"
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="retroPurposeInput">Purpose / Scope (All 7 Stages)</label>
+          <textarea
+            id="retroPurposeInput"
+            rows={2}
+            value={retroPurpose}
+            onChange={(e) => setRetroPurpose(e.target.value)}
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="retroDocUrlInput">Retrospective Documentation URL (Optional)</label>
+          <input
+            id="retroDocUrlInput"
+            type="url"
+            value={retroDocUrl}
+            onChange={(e) => setRetroDocUrl(e.target.value)}
+            placeholder="https://docs.pdlc-compass.org/events/retrospective"
+          />
+        </div>
+        <div className="two-col">
+          <div className="form-field">
+            <label htmlFor="retroLinkType">Supporting Retrospective Link</label>
+            <select
+              id="retroLinkType"
+              value={retroLinkType}
+              onChange={(e) => setRetroLinkType(e.target.value as 'none' | 'internal' | 'external')}
+            >
+              <option value="none">None</option>
+              <option value="internal">In-App PDLC Compass Page</option>
+              <option value="external">External URL</option>
+            </select>
+          </div>
+          {retroLinkType === 'internal' && (
+            <div className="form-field">
+              <label htmlFor="retroViewId">In-App Page</label>
+              <select
+                id="retroViewId"
+                value={retroViewId}
+                onChange={(e) => setRetroViewId(e.target.value as ViewId)}
+              >
+                {INTERNAL_VIEW_OPTIONS.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.section}: {v.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {retroLinkType === 'external' && (
+            <div className="form-field">
+              <label htmlFor="retroUrl">External URL</label>
+              <input
+                id="retroUrl"
+                type="url"
+                value={retroUrl}
+                onChange={(e) => setRetroUrl(e.target.value)}
+                placeholder="https://miro.com/..."
+              />
+            </div>
+          )}
+        </div>
+        {retroLinkType !== 'none' && (
+          <div className="form-field">
+            <label htmlFor="retroLinkLabel">Link Button Label (Optional)</label>
+            <input
+              id="retroLinkLabel"
+              type="text"
+              value={retroLinkLabel}
+              onChange={(e) => setRetroLinkLabel(e.target.value)}
+              placeholder="e.g., Open Retro Board"
+            />
+          </div>
+        )}
+      </div>
+    );
+    footer = (
+      <>
+        <button type="button" className="btn btn-secondary" onClick={closeDrawer}>Cancel</button>
+        <button type="button" className="btn btn-primary" onClick={handleSaveRetro}>Save Retrospective Event</button>
       </>
     );
   } else if (drawer?.type === 'add_deviation') {
@@ -587,6 +906,7 @@ export const SlideOverDrawer: React.FC = () => {
         goal: parseFloat(okrGoal) || 80,
         minExpected: parseFloat(okrMin) || 65,
         docUrl: okrDocUrl.trim() || null,
+        workMixId: okrWorkMixId || null,
         parentKpiRef: null,
         actual: null,
       };
@@ -617,6 +937,19 @@ export const SlideOverDrawer: React.FC = () => {
               <option value="lower">Lower is better</option>
             </select>
           </div>
+        </div>
+        <div className="form-field">
+          <label htmlFor="okrWorkMixSelect">Work Mix Category</label>
+          <select id="okrWorkMixSelect" value={okrWorkMixId} onChange={(e) => setOkrWorkMixId(e.target.value)}>
+            <option value="">
+              {drawer.ownerType === 'portfolio' ? '— Unassigned —' : '✨ Auto — Inherit from Parent Goal'}
+            </option>
+            {getWorkMixCategories(state).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.icon} {c.label}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="form-field"><label htmlFor="okrDocUrl">Measurement Methodology &amp; Documentation URL (Optional)</label><input id="okrDocUrl" type="url" value={okrDocUrl} onChange={(e) => setOkrDocUrl(e.target.value)} placeholder="https://..." /></div>
       </div>
@@ -764,6 +1097,7 @@ export const SlideOverDrawer: React.FC = () => {
                 ...w,
                 key: cleanKey,
                 title: cleanTitle,
+                workMix: wiWorkMix || null,
                 level: wiLevel,
                 unitId: activeUnitId,
                 parentWorkItemId: wiParentId || null,
@@ -799,6 +1133,7 @@ export const SlideOverDrawer: React.FC = () => {
           parentWorkItemId: wiParentId || null,
           key: cleanKey,
           title: cleanTitle,
+          workMix: wiWorkMix || null,
           versionName: unit?.activeVersionName || 'Baseline Ways of Working',
           currentStage: resolvedStage,
           status: resolvedStage === 'released' ? 'Completed' : 'In Flight',
@@ -874,15 +1209,36 @@ export const SlideOverDrawer: React.FC = () => {
             </select>
           </div>
         </div>
-        <div className="form-field">
-          <label htmlFor="wiTitleInput">Deliverable Title</label>
-          <input
-            id="wiTitleInput"
-            type="text"
-            value={wiTitle}
-            onChange={(e) => setWiTitle(e.target.value)}
-            placeholder="e.g., New Biometric Refund Flow"
-          />
+        <div className="two-col">
+          <div className="form-field">
+            <label htmlFor="wiTitleInput">Deliverable Title</label>
+            <input
+              id="wiTitleInput"
+              type="text"
+              value={wiTitle}
+              onChange={(e) => setWiTitle(e.target.value)}
+              placeholder="e.g., New Biometric Refund Flow"
+            />
+          </div>
+          <div className="form-field">
+            <label htmlFor="wiWorkMixSelect">Work Mix Category</label>
+            <select
+              id="wiWorkMixSelect"
+              value={wiWorkMix}
+              onChange={(e) => setWiWorkMix(e.target.value)}
+            >
+              <option value="">
+                {wiLevel === 'portfolio'
+                  ? '— Unassigned —'
+                  : '✨ Auto — Inherit from Primary Goal / Portfolio Epic'}
+              </option>
+              {getWorkMixCategories(state).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.icon} {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="two-col">
           <div className="form-field">

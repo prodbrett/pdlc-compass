@@ -219,8 +219,7 @@ Default,Squad,Default,IDEATE,"Validate prototypes with 5 users before engineerin
     const goalsTextarea = within(drawer).getByLabelText(/Raw CSV Content/i);
     fireEvent.change(goalsTextarea, {
       target: {
-        value:
-          'Quarter,Level,Team Name,Goal Code,Goal Name,Unit,Direction,Goal,Min Expected\nQ4 2026,Portfolio,Consumer Commerce Portfolio,CSV-KPI,CSV Imported North Star,%,higher,95,88',
+        value: `Quarter,Level,Team Name,Goal Code,Goal Name,Unit,Direction,Goal,Min Expected\n${createInitialState().activeQuarter},Portfolio,Consumer Commerce Portfolio,CSV-KPI,CSV Imported North Star,%,higher,95,88`,
       },
     });
     await user.click(within(drawer).getByRole('button', { name: /Import 1 Goal/i }));

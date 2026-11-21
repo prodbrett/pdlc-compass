@@ -224,6 +224,23 @@ export const DeliveryHealthcheckView: React.FC = () => {
         </div>
 
         <div className="card" style={{ marginBottom: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
+            <div className="form-field" style={{ margin: 0, minWidth: 220 }}>
+              <label htmlFor="wiOutcomeRating">Outcome Rating</label>
+              <select
+                id="wiOutcomeRating"
+                value={outcomeRating}
+                onChange={(e) => setOutcomeRating(e.target.value as OutcomeRating)}
+              >
+                <option value="exceeded">★ Exceeded Target</option>
+                <option value="met">✓ Met Outcome</option>
+                <option value="on_track">⏳ On Track</option>
+                <option value="partial">◐ Partially Met</option>
+                <option value="missed">✕ Missed Outcome</option>
+              </select>
+            </div>
+            <OutcomeBadge rating={outcomeRating} />
+          </div>
           <div className="two-col">
             <div className="form-field"><label htmlFor="wiOutcome">Measured Delivery Outcome</label><textarea id="wiOutcome" rows={2} value={outcome} onChange={(e) => setOutcome(e.target.value)} /></div>
             <div className="form-field"><label htmlFor="wiLessons">Lessons Learnt</label><textarea id="wiLessons" rows={2} value={lessons} onChange={(e) => setLessons(e.target.value)} /></div>
@@ -249,13 +266,19 @@ export const DeliveryHealthcheckView: React.FC = () => {
                       <RagDistLozenges dist={smap[stage.id]} />
                     )}
                   </div>
-                  <input
-                    type="number"
-                    disabled={isLocked}
-                    style={{ width: 74 }}
-                    value={isLocked ? '' : durations[stage.id]}
-                    onChange={(e) => setDurations((p) => ({ ...p, [stage.id]: parseFloat(e.target.value) || 0 }))}
-                  />
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <label htmlFor={`dur-${stage.id}`} style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-soft)' }}>
+                      Duration (days):
+                    </label>
+                    <input
+                      id={`dur-${stage.id}`}
+                      type="number"
+                      disabled={isLocked}
+                      style={{ width: 74 }}
+                      value={isLocked ? '' : durations[stage.id]}
+                      onChange={(e) => setDurations((p) => ({ ...p, [stage.id]: parseFloat(e.target.value) || 0 }))}
+                    />
+                  </div>
                 </div>
                 <div className="stack" style={{ gap: 6 }}>
                   {checks.map((m) => {
@@ -283,6 +306,22 @@ export const DeliveryHealthcheckView: React.FC = () => {
               </div>
             );
           })}
+        </div>
+
+        <div className="sticky-save-bar" data-testid="sticky-save-bar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
+            <strong>{activeItem.key}</strong>
+            <RagDistLozenges dist={dist} />
+            <OutcomeBadge rating={outcomeRating} />
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => updateState((p) => ({ ...p, activeDeliveryCheckItemId: null }))}>
+              Cancel
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleSave}>
+              💾 Save Changes
+            </button>
+          </div>
         </div>
       </div>
     );

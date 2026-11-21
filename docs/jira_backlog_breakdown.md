@@ -9,7 +9,7 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | Key | Issue Type | Parent Key | Child Keys | Title | Named User Group / Domain |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **BE-01** | Business Epic | — | `CAP-01`, `CAP-02`, `CAP-03`, `CAP-04` | PDLC Compass — Operating Model Visibility, Continuous Improvement & Delivery Governance Platform | Enterprise Product, Engineering, Agile & Executive Leadership |
-| **CAP-01** | Capability | `BE-01` | `FEAT-01` .. `FEAT-08` | Review & Insights — Executive Reporting, Ways of Working Visibility & Peer Learning | Executives, Portfolio & Journey Lab Leaders, Agile Coaches, Team Members & New Joiners |
+| **CAP-01** | Capability | `BE-01` | `FEAT-01` .. `FEAT-08`, `FEAT-26`, `FEAT-28` | Review & Insights — Executive Reporting, Ways of Working Visibility, Work Mix & Outcome Hit-Rate, Stage Causality Diagnostics & Peer Learning | Executives, Portfolio & Journey Lab Leaders, Agile Coaches, Team Members & New Joiners |
 | **FEAT-01** | Feature | `CAP-01` | — | Quarterly Business Review (QBR) & Full-Screen Presentation Export | Review & Insights · Page 1 (`qbr`) |
 | **FEAT-02** | Feature | `CAP-01` | — | Delivery Rollup | Review & Insights · Page 2 (`portfolio`) |
 | **FEAT-03** | Feature | `CAP-01` | — | Ways of Working Improvement | Review & Insights · Page 3 (`trends`) |
@@ -18,10 +18,13 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-06** | Feature | `CAP-01` | — | Ways of Working History | Review & Insights · Page 6 (`audit`) |
 | **FEAT-07** | Feature | `CAP-01` | — | Playbooks | Review & Insights · Page 7 (`onboarding`) |
 | **FEAT-08** | Feature | `CAP-01` | — | Delivery Reviews | Review & Insights · Page 8 (`workitems`) |
-| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11` | Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Goals | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
+| **FEAT-26** | Feature | `CAP-01` | — | Stage-to-Outcome & Stage-to-TTM Causality Diagnostic Callouts | Review & Insights · `trends` & `workitems` |
+| **FEAT-28** | Feature | `CAP-01` | — | Outcome Hit-Rate & Work Mix (`Strategic` / `Simplification` / `Resilience` / `KTLO`) on Deliverables & QBR | Review & Insights + Configure (`qbr`, `workitems`, `run_review`, `config_deliverables`) |
+| **CAP-02** | Capability | `BE-01` | `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27` | Inspect & Adapt — Periodic Healthchecks & Simplification Tracking for Ways of Working, Delivery & Goals | Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches & Delivery Leads |
 | **FEAT-09** | Feature | `CAP-02` | — | Ways of Working Healthcheck | Inspect & Adapt · Page 1 (`healthcheck`) |
 | **FEAT-10** | Feature | `CAP-02` | — | Delivery Healthcheck | Inspect & Adapt · Page 2 (`run_review`) |
 | **FEAT-11** | Feature | `CAP-02` | — | Goals Healthcheck | Inspect & Adapt · Page 3 (`results_healthcheck`) |
+| **FEAT-27** | Feature | `CAP-02` | — | Simplification Tracking (Process Weight / Consultation Bloat Warnings, Action WIP Guard & Verified Action Impact) | Inspect & Adapt + Ways of Working (`grid`, `config_wow`, `healthcheck`, `trends`) |
 | **CAP-03** | Capability | `BE-01` | `FEAT-12` .. `FEAT-15`, `FEAT-22`, `FEAT-23` | Configure & Govern — Operating Model, Role Blueprints, Goals, Ways of Working, Deliverables & Bulk CSV Administration | Portfolio Agile PMO Leads, COO / Operating Model Governors, Product & Engineering Leaders |
 | **FEAT-12** | Feature | `CAP-03` | — | Organization Structure | Configure & Govern · Page 1 (`org`) |
 | **FEAT-13** | Feature | `CAP-03` | — | Role Blueprint & Roster (incl. Governance Deviation Queue) | Configure & Govern · Page 2 (`som`) |
@@ -29,7 +32,7 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-15** | Feature | `CAP-03` | — | Ways of Working & Stage Goals | Configure & Govern · Page 4 (`config_wow`) |
 | **FEAT-22** | Feature | `CAP-03` | — | Deliverables & Jira Import | Configure & Govern · Page 5 (`config_deliverables`) |
 | **FEAT-23** | Feature | `CAP-03` | — | Configure & Govern CSV Template Export & Bulk CSV Import | Configure & Govern · All 5 Admin Sections (`org`, `som`, `kpis`, `config_wow`, `config_deliverables`) |
-| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21`, `FEAT-24` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Active User Session, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
+| **CAP-04** | Capability | `BE-01` | `FEAT-16` .. `FEAT-21`, `FEAT-24`, `FEAT-25` | Cross-Cutting Platform Experience — Search, ADS Appearance, 3-Pillar Visual System, Active User Session, Dynamic Quarter Calculation, Contextual Scoping, Navigation & Persistence | All PDLC Compass Users |
 | **FEAT-16** | Feature | `CAP-04` | — | Global Quick-Jump Search & Command Palette (`Ctrl/Cmd+K`) | Cross-Cutting · Search & Discovery |
 | **FEAT-17** | Feature | `CAP-04` | — | Appearance, Official ADS Color Alignment & Theme Switching (System / Light / Dark) | Cross-Cutting · Visual Accessibility & Preferences |
 | **FEAT-18** | Feature | `CAP-04` | — | Contextual Dual-Hierarchy Scope Bar & Operating Model Tooltips | Cross-Cutting · Hierarchy Navigation & Context |
@@ -37,6 +40,7 @@ This document decomposes the **PDLC Compass** application into a Jira-ready back
 | **FEAT-20** | Feature | `CAP-04` | — | Local State Auto-Persistence & Demo Data Reset | Cross-Cutting · Client State Resilience |
 | **FEAT-21** | Feature | `CAP-04` | — | 3-Pillar Metric Visual System (`WoW` · `Delivery` · `Goals`) | Cross-Cutting · Metric Identity & Disambiguation |
 | **FEAT-24** | Feature | `CAP-04` | — | Active User Display, Roster User Switcher & Team Auto-Filtering | Cross-Cutting · User Session & Auto-Scoping |
+| **FEAT-25** | Feature | `CAP-04` | — | Dynamic Quarter Calculation (Current Quarter, Historical Results Window & Forward Planning Horizon) | Cross-Cutting · Temporal Horizon & Quarter Engine |
 
 ```mermaid
 flowchart TD
@@ -54,10 +58,13 @@ flowchart TD
   C1 --> F6["FEAT-06: Ways of Working History"]
   C1 --> F7["FEAT-07: Playbooks"]
   C1 --> F8["FEAT-08: Delivery Reviews"]
+  C1 --> F26["FEAT-26: Stage Causality Diagnostics"]
+  C1 --> F28["FEAT-28: Outcome Hit-Rate & Work Mix"]
 
   C2 --> F9["FEAT-09: Ways of Working Healthcheck"]
   C2 --> F10["FEAT-10: Delivery Healthcheck"]
   C2 --> F11["FEAT-11: Goals Healthcheck"]
+  C2 --> F27["FEAT-27: Simplification Tracking"]
 
   C3 --> F12["FEAT-12: Organization Structure"]
   C3 --> F13["FEAT-13: Role Blueprint & Roster"]
@@ -73,6 +80,7 @@ flowchart TD
   C4 --> F20["FEAT-20: Persistence & Demo Reset"]
   C4 --> F21["FEAT-21: 3-Pillar Metric Visual System"]
   C4 --> F24["FEAT-24: Active User & Team Auto-Filter"]
+  C4 --> F25["FEAT-25: Dynamic Quarter Calculation"]
 ```
 
 ---
@@ -111,11 +119,11 @@ flowchart TD
 
 ---
 
-### `CAP-01`: Review & Insights — Executive Reporting, Ways of Working Visibility & Peer Learning
+### `CAP-01`: Review & Insights — Executive Reporting, Ways of Working Visibility, Stage Causality Diagnostics & Peer Learning
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-01`, `FEAT-02`, `FEAT-03`, `FEAT-04`, `FEAT-05`, `FEAT-06`, `FEAT-07`, `FEAT-08`
+- **Child Keys:** `FEAT-01`, `FEAT-02`, `FEAT-03`, `FEAT-04`, `FEAT-05`, `FEAT-06`, `FEAT-07`, `FEAT-08`, `FEAT-26`
 - **Named User Groups & Capability Statement:**
   Gives **Executives, Portfolio Leaders, Journey Lab Leads, Agile Coaches, Engineering/Product Managers, and New Joiners** a read-first visibility suite ordered from broadest executive scope (`Quarterly Business Review`) to narrowest team/deliverable scope (`Delivery Reviews`), enabling them to track OKR delivery, compare peer practices, inspect stage-level Ways of Working improvement, review version history, onboard new role holders, and audit delivered work without risking accidental configuration edits.
 
@@ -247,6 +255,27 @@ flowchart TD
 
 ---
 
+#### `FEAT-29`: Ways of Working Agile Events, Deep-Linking & All-Stages Retrospective Event
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Keys:** `grid`, `config_wow`, `onboarding`
+- **Description:** Extends every PDLC stage procedure (`StageProcedure.agileEvent`) to define a **Key Agile Event** (name, cadence, separate **Event Documentation URL** `docUrl`, and **Supporting Event Link** `link` to either an in-app PDLC Compass page or an external URL) alongside its SOP and Procedure Documentation link (`proc.docUrl`), and adds an overall **All-Stages Retrospective Event** (`defaultRetrospectiveEvents` / `unit.retrospectiveEvent`) with separate configurable **Documentation URL** and **Supporting Retrospective Link** spanning all 7 stages across **Ways of Working**, **Ways of Working & Stage Goals**, and **Playbooks**.
+- **Acceptance Criteria:**
+  - **AC-FEAT-29.1 (Stage Agile Event & Deep-Link Resolution):**
+    - **Given** any `(OrgLevel, StageId)` in Default or team-specific Ways of Working
+    - **When** `getStageProcedure(state, level, unit, stageId)` and `getRetrospectiveEvent(state, level, unit)` execute
+    - **Then** every stage resolves a default or custom `agileEvent` with name, cadence, separate `docUrl` (Event Documentation), and internal/external `link` (Supporting Event Page), and every unit/default resolves an all-stages `retrospectiveEvent` with separate `docUrl` and changeable `link` with safe fallback to `DEFAULT_RETROSPECTIVE_EVENTS[level]`.
+  - **AC-FEAT-29.2 (Stage Agile Event Display, Separate Docs + Supporting Event Links & Editing):**
+    - **Given** a team or Default Ways of Working is selected on `Ways of Working` (`grid`), `Ways of Working & Stage Goals` (`config_wow`), or `Playbooks` (`onboarding`)
+    - **When** inspecting any stage column/card and editing the stage procedure in `config_wow` to configure separate Documentation URLs (`proc.docUrl` and `agileEvent.docUrl`) alongside an internal page or external URL Supporting Event Link (`agileEvent.link`)
+    - **Then** the stage renders its SOP, Procedure Docs link, `🗓️` Agile Event name/cadence, separate `📖 Event Docs` link, and clickable Supporting Event link (`↗ <In-App Page>` or `🔗 <External URL>`).
+  - **AC-FEAT-29.3 (All-Stages Retrospective Event Banner & Separate Docs + Changeable Supporting Link):**
+    - **Given** a team or Default Ways of Working is selected on `Ways of Working`, `Ways of Working & Stage Goals`, or `Playbooks`
+    - **When** viewing the `wow-retrospective-banner` and editing it via `edit-retrospective-btn` in `config_wow`
+    - **Then** the banner spans all 7 stages with the Retrospective Event name, cadence, purpose, separate `📖 Retro Docs` link (`docUrl`), and changeable Supporting Retrospective Link (`internal` in-app page or `external` URL), and saving updates persists to `localStorage` and propagates immediately to `Ways of Working` and `Playbooks`.
+
+---
+
 #### `FEAT-06`: Ways of Working History
 - **Issue Type:** Feature
 - **Parent Key:** `CAP-01`
@@ -306,11 +335,55 @@ flowchart TD
 
 ---
 
-### `CAP-02`: Inspect & Adapt — Periodic Healthchecks for Ways of Working, Delivery & Results
+#### `FEAT-26`: Stage-to-Outcome & Stage-to-TTM Causality Diagnostic Callouts
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Keys:** `trends`, `workitems`
+- **Description:** Computes and surfaces automated diagnostic callouts on **Ways of Working Improvement** (`trends`) and **Delivery Reviews** (`workitems`) proving empirical causality between upstream PDLC stage quality and downstream business & flow outcomes:
+  1. **`IDEATE` Quality → Outcome Success**: Compares the percentage of deliverables achieving `Exceeded` / `Met` outcomes (and average `TTE`) when `IDEATE` stage checks are **Green** (`red === 0 && greenPct >= 67`) versus when `IDEATE` checks are **Amber/Red**.
+  2. **`READY` + `IN PROGRESS` Quality → TTM Speed**: Compares average Time to Market (`TTM` days) and on-time delivery percentage when `READY` & `IN PROGRESS` stage checks are **Green** versus when they are **Amber/Red**, plus per-deliverable stage causality callout cards inside the selected deliverable detail panel on `Delivery Reviews`.
+- **Acceptance Criteria:**
+  - **AC-FEAT-26.1 (Cohort Stage-to-Outcome & Stage-to-TTM Causality Engine):**
+    - **Given** a set of deliverables across the organization or within a selected scope
+    - **When** `computeStageCausalityDiagnostics(state, items)` executes
+    - **Then** it partitions reached deliverables into **Green `IDEATE`** vs. **Amber/Red `IDEATE`** cohorts (reporting `greenIdeateHitRatePct`, `weakIdeateHitRatePct`, and `hitRateLiftPts`) and into **Green `READY + IN PROGRESS`** vs. **Amber/Red `READY + IN PROGRESS`** cohorts (reporting `greenExecAvgTtm`, `weakExecAvgTtm`, and `ttmSavedDays`), where in default seed data `greenIdeateHitRatePct > weakIdeateHitRatePct` and `greenExecAvgTtm < weakExecAvgTtm`.
+  - **AC-FEAT-26.2 (Per-Deliverable Stage-to-Outcome & Stage-to-TTM Diagnostic Computation):**
+    - **Given** an individual deliverable `item` (e.g., `PUR-44` with Green `IDEATE`/`READY`/`IN PROGRESS` vs. `PUR-51` with Amber `IDEATE`/`READY` and Red `IN PROGRESS`)
+    - **When** `computeItemStageDiagnostic(state, item)` executes
+    - **Then** `PUR-44` produces `ideateSignal === 'green'` and `ttmSignal === 'green'` with causal explanations linking Green `IDEATE` to its `exceeded` outcome and Green `READY & IN PROGRESS` to beating its `TTM` goal, while `PUR-51` produces `ideateSignal === 'red'` and `ttmSignal === 'red'` highlighting how upstream `IDEATE`/`READY`/`IN PROGRESS` gaps drove its `partial` outcome and elevated `TTM`.
+  - **AC-FEAT-26.3 (Diagnostic Callout Rendering on Ways of Working Improvement & Delivery Reviews):**
+    - **Given** the user navigates to `Ways of Working Improvement` (`trends`) and `Delivery Reviews` (`workitems`)
+    - **When** inspecting both views
+    - **Then** both views render the `stage-causality-callout` card containing `diagnostic-ideate-outcome` (`IDEATE Quality → Outcome Success`) and `diagnostic-ready-ttm` (`READY + IN PROGRESS Quality → TTM Speed`), and selecting a deliverable on `Delivery Reviews` renders `item-stage-diagnostic` with that deliverable's specific `IDEATE → Outcome` and `READY + IN PROGRESS → TTM` diagnostic callouts.
+
+---
+
+#### `FEAT-28`: Configurable Outcome Hit-Rate & Work Mix Cascade (`Strategic` / `Simplification` / `Resilience` / `KTLO`) on KPIs, Portfolio Epics & QBR
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-01`
+- **View Keys:** `kpis`, `qbr`, `workitems`, `run_review`, `config_deliverables`
+- **Description:** Makes Work Mix categories fully configurable (`state.workMixCategories`, defaulting to `Strategic`, `Simplification`, `Resilience`, `KTLO`) in **Configure & Govern › Quarterly Goals & Alignment**, lets leaders assign categories at the highest levels (**Portfolio Goals / KPIs** via `workMixId` and **Portfolio Epics** via `workMix`), and cascades categories automatically down to child KPIs (`parentKpiRef`) and child Deliverables using **Option A precedence** (explicit item category → Primary Goal KPI cascade → ancestor Portfolio Epic fallback → `Unclassified`), surfacing **Outcome Hit-Rate** alongside dynamic Work Mix distribution on **Delivery Reviews**, **Deliverables & Jira Import**, and **QBR** Section 02 + Slide 4.
+- **Acceptance Criteria:**
+  - **AC-FEAT-28.1 (Configurable Work Mix Categories & Option A Cascade Engine):**
+    - **Given** configurable `state.workMixCategories`, KPIs with `workMixId` + `parentKpiRef`, and deliverables with `primaryKpiId` + `parentWorkItemId`
+    - **When** `resolveKpiWorkMix(state, kpiId)`, `resolveWorkItemWorkMix(state, item)`, and `computeWorkMixAndOutcomeSummary(state, items)` execute
+    - **Then** child KPIs inherit their parent KPI's category automatically, child deliverables resolve their category from **Primary Goal (`primaryKpiId` → `parentKpiRef`) first** and fall back to their **ancestor Portfolio Epic (`parentWorkItemId`)** when unlinked, and `computeWorkMixAndOutcomeSummary` computes accurate category counts/percentages and `hitRatePct` across all configured categories.
+  - **AC-FEAT-28.2 (Configuring Categories & Assigning on KPIs and Portfolio Epics):**
+    - **Given** the user is on `Quarterly Goals & Alignment` (`kpis`) or `Deliverables & Jira Import` (`config_deliverables`)
+    - **When** adding/renaming a Work Mix category (e.g., `Compliance`), assigning it to a Portfolio Goal or Portfolio Epic, and leaving child deliverables on `Auto (Inherit from Primary Goal / Portfolio Epic)`
+    - **Then** `state.workMixCategories` persists to `localStorage`, the category cascades automatically to aligned child Goals and Deliverables without manual child tagging, and newly added categories appear dynamically across `QBR`, `Delivery Reviews`, and `Deliverables & Jira Import`.
+  - **AC-FEAT-28.3 (QBR & Delivery Reviews Outcome Hit-Rate + Dynamic Work Mix Reporting):**
+    - **Given** the user views `Quarterly Business Review` (`qbr`) and `Delivery Reviews` (`workitems`)
+    - **When** inspecting QBR Section 02, QBR Presentation Slide 4 HTML, and Delivery Reviews
+    - **Then** each renders `work-mix-outcome-strip` with `outcome-hit-rate-badge` and counts/percentages for all configured Work Mix categories (plus `Unclassified` if any deliverable lacks both a categorized Goal and Portfolio Epic).
+
+---
+
+### `CAP-02`: Inspect & Adapt — Periodic Healthchecks & Simplification Tracking for Ways of Working, Delivery & Goals
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-09`, `FEAT-10`, `FEAT-11`
+- **Child Keys:** `FEAT-09`, `FEAT-10`, `FEAT-11`, `FEAT-27`
 - **Named User Groups & Capability Statement:**
   Gives **Guiding Teams (Portfolio, Journey Lab, Domain & Squad Leads), Agile Coaches, and Delivery Leads** structured, cadence-driven assessment workflows to inspect execution health, evaluate in-flight and completed deliverables, capture quarterly KPI actuals with transparent telemetry vs. override tracking, and convert findings into owned Improvement Actions.
 
@@ -390,6 +463,27 @@ flowchart TD
     - **Given** `Results Healthcheck` renders
     - **When** clicking `Collapse All` / `Expand All` or clicking a team card header
     - **Then** team tables collapse/expand while keeping team G/A/R attainment badges visible, and only one quarter selector exists on the page (no duplicate 4-button quarter KPI card).
+
+---
+
+#### `FEAT-27`: Simplification Tracking (Process Weight / Consultation Bloat Warnings, Action WIP Guard & Verified Action Impact)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-02`
+- **View Keys:** `grid`, `config_wow`, `healthcheck`, `trends`
+- **Description:** Embeds *"simplifying as we go"* and *"getting better as we go"* directly into Ways of Working and periodic healthcheck rituals by (1) flagging RACI **Consultation Bloat** (`≥ 3 C` roles or `≥ 5 R+C` handoffs) and **Heavy Process Weight** (`≥ 7` SOP steps/checks) in `Ways of Working` and `Ways of Working & Stage Goals`, (2) surfacing an **Action WIP Guard** (`ACTION_WIP_LIMIT = 3`) badge and warning banner inside `Ways of Working Healthcheck` when open actions exceed 3, and (3) capturing and displaying **Verified Action Impact** (`verifiedImpact`) whenever an Improvement Action is marked `Done`.
+- **Acceptance Criteria:**
+  - **AC-FEAT-27.1 (Process Weight & Consultation Bloat Analyzer):**
+    - **Given** any team or Default Ways of Working across the 7 PDLC stages
+    - **When** `computeUnitProcessWeightSummary(state, level, unit)` executes
+    - **Then** any stage with `cCount >= 3`, `rCount + cCount >= 5`, or `sopStepCount >= 7` is flagged with descriptive warnings, and `RaciGrid` renders the `process-weight-banner` summarizing flagged stages (or `Lean` status when zero stages are flagged).
+  - **AC-FEAT-27.2 (Action WIP Guard in Ways of Working Healthcheck):**
+    - **Given** a team is selected in `Ways of Working Healthcheck` (`healthcheck`)
+    - **When** the count of open carried-forward actions plus newly drafted actions exceeds `ACTION_WIP_LIMIT` (`3`)
+    - **Then** `action-wip-badge` switches to red (`Action WIP: N / 3`) and `action-wip-warning` renders instructing the team to finish and verify existing actions before adding more.
+  - **AC-FEAT-27.3 (Verified Action Impact Capture & Cross-View Propagation):**
+    - **Given** a carried-forward Improvement Action is checked `Done` in `Ways of Working Healthcheck`
+    - **When** the user enters a verified impact statement (e.g., `"READY turned Green and TTM dropped 3d"`)
+    - **Then** `action.verifiedImpact` persists on the `ImprovementAction` record in state/`localStorage` and displays as a verified impact callout on `Ways of Working Improvement` (`trends`).
 
 ---
 
@@ -555,7 +649,7 @@ flowchart TD
 
 - **Issue Type:** Capability
 - **Parent Key:** `BE-01`
-- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`, `FEAT-21`, `FEAT-24`
+- **Child Keys:** `FEAT-16`, `FEAT-17`, `FEAT-18`, `FEAT-19`, `FEAT-20`, `FEAT-21`, `FEAT-24`, `FEAT-25`
 - **Named User Groups & Capability Statement:**
   Gives **All PDLC Compass Users** fast cross-application navigation, accessible visual themes, unambiguous dual-hierarchy context, responsive viewport ergonomics, and safe local state persistence—supporting every core workflow without being tied to a single business page.
 
@@ -703,13 +797,51 @@ flowchart TD
 
 ---
 
+#### `FEAT-25`: Dynamic Quarter Calculation (Current Quarter, Historical Results Window & Forward Planning Horizon)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Dynamically computes the active calendar quarter (`getCurrentQuarter(refDate)`), the 6-quarter forward planning horizon (`buildPlanningQuarters(5, refDate)` → `QUARTERS`, covering `Current` through `+5Q`), and the 4-quarter historical results window (`buildResultsQuarters(3, refDate)` → `RESULTS_QUARTERS`, covering `-3Q` through `Current`) directly from the current date instead of static quarter definitions—automatically aligning `activeQuarter`, `resultsQuarter`, `qbrQuarter`, quarter selector labels (`(Current)`, `(-3Q)`..`(-1Q)`, `(+1Q)`..`(+5Q)`), and seed KPI/deliverable references across year boundaries.
+- **Acceptance Criteria:**
+  - **AC-FEAT-25.1 (Dynamic Current Quarter, 6-Quarter Planning Horizon & 4-Quarter Results Window):**
+    - **Given** any reference date `refDate` (defaulting to `new Date()`) across `Q1`, `Q2`, `Q3`, or `Q4` of any year
+    - **When** `getCurrentQuarter(refDate)`, `buildPlanningQuarters(5, refDate)`, and `buildResultsQuarters(3, refDate)` execute
+    - **Then** `getCurrentQuarter(refDate)` returns `Q<1..4> <YYYY>` matching `Math.floor(refDate.getMonth() / 3) + 1`, `buildPlanningQuarters(5, refDate)` returns 6 consecutive quarters starting at the current quarter (`[Current, +1Q, +2Q, +3Q, +4Q, +5Q]`) rolling cleanly across year boundaries, and `buildResultsQuarters(3, refDate)` returns 4 consecutive quarters ending at the current quarter (`[-3Q, -2Q, -1Q, Current]`) rolling cleanly across year boundaries.
+  - **AC-FEAT-25.2 (Default State & Seed Data Alignment with Dynamic Current Quarter):**
+    - **Given** `createInitialState(refDate)` initializes the application state
+    - **When** inspecting `state.activeQuarter`, `state.resultsQuarter`, `state.qbrQuarter`, `state.quarterlyKpis`, and deliverable KPI references
+    - **Then** `state.activeQuarter`, `state.resultsQuarter`, and `state.qbrQuarter` all default to `getCurrentQuarter(refDate)`, `QUARTERS[0]` equals `RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1]`, and historical/current KPI records and deliverable `primaryKpiId`/`secondaryKpiIds` align dynamically with the calculated quarter window.
+  - **AC-FEAT-25.3 (Consistent Relative Quarter Offsets Across QBR, Goals Healthcheck & Quarterly Goals):**
+    - **Given** the user views `Quarterly Business Review` (`qbr`), `Goals Healthcheck` (`results_healthcheck`), and `Quarterly Goals & Alignment` (`kpis`)
+    - **When** inspecting the quarter selector `<select>` options on each view
+    - **Then** `QBR` and `Goals Healthcheck` list the 4 dynamic `RESULTS_QUARTERS` labeled `(-3Q)`, `(-2Q)`, `(-1Q)`, and `(Current)`, while `Quarterly Goals & Alignment` lists the 6 dynamic `QUARTERS` labeled `(Current)` through `(+5Q)`.
+
+---
+
+#### `FEAT-30`: Usability & Accessibility Hardening (P0/P1 Audit Remediation)
+- **Issue Type:** Feature
+- **Parent Key:** `CAP-04`
+- **Description:** Remediates the P0 and P1 usability and accessibility findings across the application: exposes the missing `Outcome Rating` selector and explicit `Duration (days)` labels in **Delivery Healthcheck**, adds auto-dismiss (4.5s) and a manual `✕` close button to toast notifications, enables `.force-open` sidebar expansion + icon tooltips below `1180px`, adds sticky bottom save bars (`.sticky-save-bar`) to long Healthcheck forms, adds responsive CSS breakpoints (`≤1100px` / `≤768px`), adds global `:focus-visible` outlines and `ArrowUp`/`ArrowDown`/`Enter`/`Escape` keyboard navigation in **Quick Jump**, and upgrades collapsible team cards and inline numeric inputs to semantic `<button aria-expanded>` and `aria-label` controls.
+- **Acceptance Criteria:**
+  - **AC-FEAT-30.1 (Delivery Healthcheck Outcome Rating, Stage Duration Labels & Sticky Save Bar):**
+    - **Given** a deliverable is opened in `Delivery Healthcheck` (`run_review`)
+    - **When** inspecting the runner form
+    - **Then** an `#wiOutcomeRating` selector (`Exceeded Target`, `Met Outcome`, `On Track`, `Partially Met`, `Missed Outcome`) updates and persists `outcomeRating`, all 7 stage duration inputs display explicit `Duration (days):` labels, and a `.sticky-save-bar` provides bottom-of-page saving.
+  - **AC-FEAT-30.2 (Auto-Dismissing & Manually Dismissible Toasts + Narrow-Viewport Sidebar):**
+    - **Given** an action triggers a toast notification or the user toggles the sidebar
+    - **When** clicking `Dismiss notification` (`✕`) on the toast or toggling `#sidebarToggleBtn`
+    - **Then** the toast closes immediately (and auto-dismisses after 4.5s), and the sidebar toggles both `.collapsed` and `.force-open` with `title` tooltips and `aria-current="page"` on navigation buttons.
+  - **AC-FEAT-30.3 (Keyboard Navigation, Focus Visibility & Semantic Controls):**
+    - **Given** the user opens `Quick Jump` (`⌘K`) or inspects `Goals Healthcheck` / `Quarterly Goals & Alignment`
+    - **When** navigating results with `ArrowDown`/`ArrowUp`/`Enter` or toggling collapsible team cards
+    - **Then** `Quick Jump` selects and navigates without mouse input, all buttons/links show `:focus-visible` rings, collapsible team cards use semantic `<button aria-expanded>`, and inline numeric inputs include `aria-label` attributes.
+
+---
+
 ## 4. Roadmap ToDos (Planned Future Backlog)
 
 - **`TODO-RBAC` — Role-Based Access Control (RBAC):** Enforce granular view, edit, and approval permissions based on the active logged-in user's roster role and `Administrator` privileges (e.g., restricting `Configure & Govern` configuration writes, Default Role Blueprint modifications, and `PMO → COO` Deviation approvals to authorized governance roles or `Administrator`, while scoping team contributors to their own team's `Inspect & Adapt` workflows).
 - **`TODO-HELP` — Inline Help Documentation:** Provide contextual in-app help documentation, interactive metric/formula popovers, PDLC stage guidance, and a slide-over Help reference panel for every workspace view.
 - **`TODO-ROLE-NAV` — Dynamic Highlighting of Pages for Current User's Role:** Dynamically highlight and badge sidebar pages and recommended actions that best support the currently logged-in user's role (e.g., highlighting `Playbooks`, `Delivery Healthcheck`, and `Quarterly Goals` for a Product Manager, or `Role Blueprint & Roster › Deviation Queue` and `QBR` for a Portfolio Agile PMO Lead).
-- **`TODO-AGILE-EVENTS` — Mapping of Pages to Support Agile Events:** Provide an Agile Events lens / navigation mode mapping PDLC Compass pages directly to the ceremonies they power (e.g., Quarterly Business Review, Sprint / Delivery Review, Ways of Working Retrospective, Three Amigos / READY Refinement, Community of Practice Sync, and Portfolio Guardrail Review).
 - **`TODO-SECURITY` — Security Review:** Perform a security review covering RFC-4180 CSV & JSON payload sanitization, HTML escaping in exported QBR presentation decks, safe external URL handling (`https://` allowlisting for `docUrl`), and automated dependency auditing.
 - **`TODO-A11Y` — Accessibility Review:** Perform a full WCAG 2.1 AA/AAA accessibility review covering keyboard focus traps in modals/drawers, ARIA semantics on interactive SVG charts and tables, and screen-reader announcements.
 - **`TODO-DESIGN` — Design Review:** Perform a comprehensive Atlassian Design System (ADS) design review covering visual hierarchy, card & table spacing density, responsive breakpoints, and Light/Dark theme polish.
-- **`TODO-DYNAMIC-QUARTERS` — Dynamic Quarter Calculation:** Dynamically derive the current calendar/fiscal quarter, rolling 4-quarter historical results window (`RESULTS_QUARTERS`), and 6-quarter forward planning window (`QUARTERS`) from the system clock rather than hardcoded quarter arrays.

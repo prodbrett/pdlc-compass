@@ -1,18 +1,29 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState } from '@/data/seedData';
 import {
+  ACTION_WIP_LIMIT,
   computeRagDistFromCounts,
   computeStandardRagDist,
   computeStageRagMap,
   computeReachedRagDist,
+  computeUnitProcessWeightSummary,
   evaluateKpiStatus,
   validateNamedVersion,
   enforceSingleAccountable,
 } from '@/domain/qualityModel';
+import { getRetrospectiveEvent, getStageProcedure } from '@/domain/orgHelpers';
 import { computeQbrData, buildQbrPresentationHtml } from '@/domain/qbrEngine';
 import { resolveTrendsData } from '@/domain/trendEngine';
 import { computeCopPeerInsights } from '@/domain/compareEngine';
-import { computeWorkItemFlow, getTeamOkrs } from '@/domain/workItemEngine';
+import {
+  computeItemStageDiagnostic,
+  computeStageCausalityDiagnostics,
+  computeWorkItemFlow,
+  computeWorkMixAndOutcomeSummary,
+  getTeamOkrs,
+  resolveKpiWorkMix,
+  resolveWorkItemWorkMix,
+} from '@/domain/workItemEngine';
 import {
   isManualOverrideOnAutoKpi,
   getLiveAutoMetricValue,
@@ -20,7 +31,15 @@ import {
   ensureKpiRecord,
 } from '@/domain/kpiEngine';
 import { persistStateToStorage, hydrateStateFromStorage, STATE_STORAGE_KEY } from '@/domain/storage';
-import { QUARTERS, RESULTS_QUARTERS, STANDARD_CHECKS } from '@/data/framework';
+import {
+  buildPlanningQuarters,
+  buildResultsQuarters,
+  CURRENT_QUARTER,
+  getCurrentQuarter,
+  QUARTERS,
+  RESULTS_QUARTERS,
+  STANDARD_CHECKS,
+} from '@/data/framework';
 
 describe('BE-01 & Domain Invariants — AC Test Pack', () => {
   it('AC-BE-01.2: Direct RAG math invariant holds (G%+A%+R% === 100%, custom checks excluded)', () => {
@@ -192,5 +211,212 @@ describe('BE-01 & Domain Invariants — AC Test Pack', () => {
     expect(st.rag).toBe('green');
     expect(QUARTERS.length).toBe(6);
     expect(computeStageRagMap('squad', state.healthchecks[0].ratings).ideate.total).toBeGreaterThan(0);
+  });
+
+  it('AC-FEAT-25.1 & AC-FEAT-25.2: Dynamic Quarter Calculation derives current quarter, 6-quarter planning horizon & 4-quarter results window across year boundaries', () => {
+    // 1. Live system date consistency
+    expect(CURRENT_QUARTER).toBe(getCurrentQuarter());
+    expect(QUARTERS).toEqual(buildPlanningQuarters(5));
+    expect(RESULTS_QUARTERS).toEqual(buildResultsQuarters(3));
+    expect(QUARTERS.length).toBe(6);
+    expect(RESULTS_QUARTERS.length).toBe(4);
+    expect(QUARTERS[0]).toBe(CURRENT_QUARTER);
+    expect(RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1]).toBe(CURRENT_QUARTER);
+
+    // 2. Arbitrary reference dates across Q1, Q2, Q3, Q4 and year boundaries
+    const q1Date = new Date(2027, 1, 15); // Feb 15, 2027 -> Q1 2027
+    expect(getCurrentQuarter(q1Date)).toBe('Q1 2027');
+    expect(buildPlanningQuarters(5, q1Date)).toEqual([
+      'Q1 2027',
+      'Q2 2027',
+      'Q3 2027',
+      'Q4 2027',
+      'Q1 2028',
+      'Q2 2028',
+    ]);
+    expect(buildResultsQuarters(3, q1Date)).toEqual([
+      'Q2 2026',
+      'Q3 2026',
+      'Q4 2026',
+      'Q1 2027',
+    ]);
+
+    const q3Date = new Date(2028, 7, 10); // Aug 10, 2028 -> Q3 2028
+    expect(getCurrentQuarter(q3Date)).toBe('Q3 2028');
+    expect(buildPlanningQuarters(5, q3Date)).toEqual([
+      'Q3 2028',
+      'Q4 2028',
+      'Q1 2029',
+      'Q2 2029',
+      'Q3 2029',
+      'Q4 2029',
+    ]);
+    expect(buildResultsQuarters(3, q3Date)).toEqual([
+      'Q4 2027',
+      'Q1 2028',
+      'Q2 2028',
+      'Q3 2028',
+    ]);
+
+    // 3. Initial state dynamically binds to reference date
+    const dynamicState = createInitialState(q1Date);
+    expect(dynamicState.activeQuarter).toBe('Q1 2027');
+    expect(dynamicState.resultsQuarter).toBe('Q1 2027');
+    expect(dynamicState.qbrQuarter).toBe('Q1 2027');
+    expect(dynamicState.quarterlyKpis.some((k) => k.quarter === 'Q1 2027')).toBe(true);
+    expect(dynamicState.quarterlyKpis.some((k) => k.quarter === 'Q2 2026')).toBe(true);
+    const pur44 = dynamicState.workItems.find((w) => w.key === 'PUR-44')!;
+    expect(pur44.primaryKpiId).toBe('k_lab_lab_purchase_Q12027_CHK-DROP');
+  });
+
+  it('AC-FEAT-26.1 & AC-FEAT-26.2: Stage-to-Outcome & Stage-to-TTM causality engine proves IDEATE -> Outcome and READY+IN PROGRESS -> TTM relationships', () => {
+    const state = createInitialState();
+    const diag = computeStageCausalityDiagnostics(state, state.workItems);
+    expect(diag.sampleCount).toBe(state.workItems.length);
+
+    // 1. Cohort causality: Green IDEATE outperforms Amber/Red IDEATE on Outcome Hit-Rate
+    expect(diag.ideateToOutcome.greenIdeateTotal).toBeGreaterThan(0);
+    expect(diag.ideateToOutcome.weakIdeateTotal).toBeGreaterThan(0);
+    expect(diag.ideateToOutcome.greenIdeateHitRatePct).toBeGreaterThan(
+      diag.ideateToOutcome.weakIdeateHitRatePct
+    );
+    expect(diag.ideateToOutcome.hitRateLiftPts).toBeGreaterThan(0);
+
+    // 2. Cohort causality: Green READY + IN PROGRESS achieves faster TTM than Amber/Red
+    expect(diag.execToTtm.greenExecTotal).toBeGreaterThan(0);
+    expect(diag.execToTtm.weakExecTotal).toBeGreaterThan(0);
+    expect(diag.execToTtm.greenExecAvgTtm).toBeLessThan(diag.execToTtm.weakExecAvgTtm);
+    expect(diag.execToTtm.ttmSavedDays).toBeGreaterThan(0);
+
+    // 3. Per-item diagnostic: PUR-44 (all Green, Exceeded, TTM 17d <= 18d goal) vs PUR-51 (Amber IDEATE/READY, Red IN PROGRESS, Partial, TTM 20d > 18d goal)
+    const pur44 = state.workItems.find((w) => w.key === 'PUR-44')!;
+    const dPur44 = computeItemStageDiagnostic(state, pur44);
+    expect(dPur44.ideateGreen).toBe(true);
+    expect(dPur44.execGreen).toBe(true);
+    expect(dPur44.ideateSignal).toBe('green');
+    expect(dPur44.ttmSignal).toBe('green');
+    expect(dPur44.ideateCausalNote).toMatch(/Green IDEATE discovery/i);
+    expect(dPur44.ttmCausalNote).toMatch(/beating ≤18d goal/i);
+
+    const pur51 = state.workItems.find((w) => w.key === 'PUR-51')!;
+    const dPur51 = computeItemStageDiagnostic(state, pur51);
+    expect(dPur51.ideateGreen).toBe(false);
+    expect(dPur51.execGreen).toBe(false);
+    expect(dPur51.ideateSignal).toBe('red');
+    expect(dPur51.ttmSignal).toBe('red');
+    expect(dPur51.ideateCausalNote).toMatch(/Amber\/Red IDEATE discovery/i);
+    expect(dPur51.ttmCausalNote).toMatch(/Gaps in READY/i);
+  });
+
+  it('AC-FEAT-27.1: Process Weight analyzer detects Consultation Bloat (>=3 C or >=5 R+C) and Heavy SOP weight', () => {
+    const state = createInitialState();
+    const sq = state.squads.find((s) => s.id === 'sq_checkout')!;
+    const summary = computeUnitProcessWeightSummary(state, 'squad', sq, getStageProcedure);
+    expect(summary.stages.length).toBe(7);
+    expect(summary.flaggedStages.length).toBeGreaterThan(0);
+    // Squad IDEATE default has 3 C roles -> flagged for consultation bloat
+    const ideateWeight = summary.stages.find((s) => s.stageId === 'ideate')!;
+    expect(ideateWeight.hasConsultationBloat).toBe(true);
+    expect(ideateWeight.warnings.some((w) => /Consultation bloat/i.test(w))).toBe(true);
+    expect(ACTION_WIP_LIMIT).toBe(3);
+  });
+
+  it('AC-FEAT-28.1: Configurable Work Mix categories cascade via Option A (Explicit -> Primary Goal -> Portfolio Epic -> Unclassified) and calculate evaluated Outcome Hit-Rate', () => {
+    const state = createInitialState();
+
+    // 1. Goal cascade: Domain Goal PAY-AUTH inherits Strategic from Portfolio Goal REV-CONV
+    const curQSlug = state.activeQuarter.replace(/\s+/g, '');
+    const payAuthRes = resolveKpiWorkMix(state, `k_domain_dom_payments_${curQSlug}_PAY-AUTH`);
+    expect(payAuthRes.category?.id).toBe('strategic');
+    expect(payAuthRes.sourceKpiCode).toBe('REV-CONV');
+    expect(payAuthRes.inherited).toBe(true);
+
+    // 2. Option A precedence: PUR-44 has no direct workMix; parent PF-12 is Simplification,
+    //    but Primary Goal CHK-DROP -> REV-CONV is Strategic -> Goal takes precedence over Portfolio Epic
+    const pur44 = state.workItems.find((w) => w.key === 'PUR-44')!;
+    expect(pur44.workMix).toBeUndefined();
+    const pur44Res = resolveWorkItemWorkMix(state, pur44);
+    expect(pur44Res.category?.id).toBe('strategic');
+    expect(pur44Res.source).toBe('goal');
+    expect(pur44Res.sourceLabel).toBe('Goal REV-CONV');
+
+    // 3. Portfolio Epic fallback when deliverable has no Primary Goal
+    const unlinkedChild = { ...pur44, id: 'wi_test_fallback', primaryKpiId: null, workMix: null };
+    const fallbackRes = resolveWorkItemWorkMix(state, unlinkedChild);
+    expect(fallbackRes.category?.id).toBe('simplification');
+    expect(fallbackRes.source).toBe('portfolio_epic');
+
+    // 4. Unclassified when neither Goal nor ancestor Epic has a category
+    const orphanItem = { ...pur44, id: 'wi_test_orphan', primaryKpiId: null, parentWorkItemId: null, workMix: null };
+    const orphanRes = resolveWorkItemWorkMix(state, orphanItem);
+    expect(orphanRes.category).toBeNull();
+    expect(orphanRes.source).toBe('unclassified');
+
+    // 5. Summary across seeded items covers all 4 default categories and 83% hit-rate
+    const summary = computeWorkMixAndOutcomeSummary(state, state.workItems);
+    expect(summary.total).toBe(state.workItems.length);
+    const countSum = summary.breakdown.reduce((acc, b) => acc + b.count, 0);
+    expect(countSum).toBe(state.workItems.length);
+    expect(summary.breakdown.map((b) => b.key)).toEqual([
+      'strategic',
+      'simplification',
+      'resilience',
+      'ktlo',
+    ]);
+    expect(summary.breakdown.every((b) => b.count >= 1)).toBe(true);
+    expect(summary.evaluatedCount).toBe(6);
+    expect(summary.hits).toBe(5);
+    expect(summary.misses).toBe(1);
+    expect(summary.hitRatePct).toBe(83);
+
+    // 6. Configurable custom category cascades dynamically from Portfolio Goal to Deliverables
+    state.workMixCategories.push({ id: 'regulatory', label: 'Regulatory', icon: '⚖️', badgeClass: 'badge-custom' });
+    const pfConsumerRec = state.quarterlyKpis.find(
+      (r) => r.ownerType === 'portfolio' && r.ownerId === 'pf_consumer' && r.quarter === state.activeQuarter
+    )!;
+    const revConv = pfConsumerRec.items.find((it) => it.code === 'REV-CONV')!;
+    revConv.workMixId = 'regulatory';
+    expect(resolveWorkItemWorkMix(state, pur44).category?.id).toBe('regulatory');
+    const customSummary = computeWorkMixAndOutcomeSummary(state, state.workItems);
+    expect(customSummary.breakdown.find((b) => b.key === 'regulatory')?.count).toBeGreaterThanOrEqual(3);
+
+    // 7. QBR engine includes deliveryWorkMix and Slide 4 HTML includes Outcome Hit-Rate
+    const qbr = computeQbrData(state, state.qbrQuarter);
+    expect(qbr.deliveryWorkMix.total).toBe(
+      qbr.completedBusEpics.length + qbr.dueUnresolvedBusEpics.length
+    );
+    const html = buildQbrPresentationHtml(state, qbr, false);
+    expect(html).toContain('Outcome Hit-Rate:');
+  });
+
+  it('AC-FEAT-29.1: Ways of Working resolves a Key Agile Event (with deep-link) per stage and an All-Stages Retrospective Event per level/team', () => {
+    const state = createInitialState();
+    const sq = state.squads.find((s) => s.id === 'sq_checkout')!;
+
+    // Every stage has a resolved Agile Event with a valid link
+    const readyProc = getStageProcedure(state, 'squad', sq, 'ready');
+    expect(readyProc.agileEvent?.name).toBe('Three Amigos Refinement');
+    expect(readyProc.agileEvent?.link?.type).toBe('internal');
+    expect(readyProc.agileEvent?.link?.viewId).toBe('run_review');
+
+    // Legacy custom procedure without agileEvent falls back cleanly to level default
+    const ideateProc = getStageProcedure(state, 'squad', sq, 'ideate');
+    expect(ideateProc.agileEvent?.name).toBe('Product Trio Discovery Sync');
+
+    // Overall All-Stages Retrospective Event resolves default and respects team override
+    const defaultRetro = getRetrospectiveEvent(state, 'squad', sq);
+    expect(defaultRetro.name).toMatch(/Squad Ways of Working Retrospective/i);
+    expect(defaultRetro.link?.type).toBe('internal');
+    expect(defaultRetro.link?.viewId).toBe('healthcheck');
+
+    sq.retrospectiveEvent = {
+      name: 'Checkout Retro Board',
+      cadence: 'Weekly',
+      link: { type: 'external', url: 'https://miro.com/checkout-retro', label: 'Miro Retro' },
+    };
+    const customRetro = getRetrospectiveEvent(state, 'squad', sq);
+    expect(customRetro.name).toBe('Checkout Retro Board');
+    expect(customRetro.link?.type).toBe('external');
+    expect(customRetro.link?.url).toBe('https://miro.com/checkout-retro');
   });
 });

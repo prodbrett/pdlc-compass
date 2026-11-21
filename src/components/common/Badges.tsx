@@ -1,16 +1,26 @@
 import React from 'react';
 import type {
+  AgileEventDefinition,
   BaseOrgUnit,
   DeviationStatus,
   OrgLevel,
   OutcomeRating,
   RagDistribution,
   RagScore,
+  WorkItem,
 } from '@/types/pdlc';
-import { LEVEL_INFO, SOPS, STAGES } from '@/data/framework';
+import { INTERNAL_VIEW_OPTIONS, LEVEL_INFO, SOPS, STAGES } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
-import { computeStageRagMap } from '@/domain/qualityModel';
-import { getEffectiveRolesForUnit, getLatestHealthcheck, getStageProcedure, getUnitsForLevel } from '@/domain/orgHelpers';
+import { computeStageRagMap, computeUnitProcessWeightSummary } from '@/domain/qualityModel';
+import {
+  getEffectiveRolesForUnit,
+  getLatestHealthcheck,
+  getRetrospectiveEvent,
+  getStageProcedure,
+  getUnitsForLevel,
+} from '@/domain/orgHelpers';
+import { resolveWorkItemWorkMix, type WorkMixOutcomeSummary } from '@/domain/workItemEngine';
+import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const LevelTag: React.FC<{ level: OrgLevel; label?: string }> = ({ level, label }) => {
   const info = LEVEL_INFO[level];
@@ -147,6 +157,101 @@ export const OutcomeBadge: React.FC<{ rating: OutcomeRating }> = ({ rating }) =>
   return <span className="badge rag-red">✕ Missed Outcome</span>;
 };
 
+export const WorkMixBadge: React.FC<{ item: WorkItem }> = ({ item }) => {
+  const { state } = useApp();
+  const res = resolveWorkItemWorkMix(state, item);
+  if (!res.category) {
+    return (
+      <span className="badge badge-standard" title="Work Mix: Unclassified (no category on Primary Goal or Portfolio Epic)">
+        ⬜ Unclassified
+      </span>
+    );
+  }
+  const sourceNote =
+    res.source === 'explicit'
+      ? res.sourceLabel
+      : `Inherited via ${res.sourceLabel}`;
+  return (
+    <span
+      className={`badge ${res.category.badgeClass || 'badge-standard'}`}
+      title={`Work Mix: ${res.category.label} (${sourceNote})`}
+    >
+      {res.category.icon} {res.category.label}
+    </span>
+  );
+};
+
+export const WorkMixOutcomeStrip: React.FC<{
+  summary: WorkMixOutcomeSummary;
+  title?: string;
+}> = ({ summary, title }) => {
+  const hitRag: RagScore =
+    summary.hitRatePct >= 75 ? 'green' : summary.hitRatePct >= 50 ? 'amber' : 'red';
+  return (
+    <div
+      className="card metric-section-goals"
+      data-testid="work-mix-outcome-strip"
+      style={{ marginBottom: 14 }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 10,
+          flexWrap: 'wrap',
+          marginBottom: 10,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <MetricPillarPill pillar="goals" />
+          <MetricPillarPill pillar="delivery" />
+          <strong style={{ fontSize: 13 }}>
+            {title || '⚖️ Outcome Hit-Rate & Work Mix Balance'}
+          </strong>
+        </div>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span data-testid="outcome-hit-rate-badge" className={`badge rag-${hitRag}`}>
+            Outcome Hit-Rate: {summary.hitRatePct}% ({summary.hits}/{summary.evaluatedCount} Met/Exceeded)
+          </span>
+          <span className="badge badge-standard">{summary.total} deliverables</span>
+        </div>
+      </div>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+          gap: 8,
+        }}
+      >
+        {summary.breakdown.map((b) => (
+          <div
+            key={b.key}
+            style={{
+              padding: '8px 10px',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius)',
+              background: 'var(--bg-canvas)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 700 }}>
+              {b.icon} {b.label}
+            </span>
+            <span style={{ fontFamily: 'var(--mono)', fontSize: 12, fontWeight: 700 }}>
+              {b.count}{' '}
+              <span style={{ color: 'var(--text-soft)', fontWeight: 500 }}>({b.pct}%)</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const OkrDocLink: React.FC<{ docUrl?: string | null }> = ({ docUrl }) => {
   if (!docUrl) return null;
   return (
@@ -209,6 +314,136 @@ export const SingleTeamPickerCard: React.FC<{
   );
 };
 
+export const AgileEventLinkButton: React.FC<{
+  event?: AgileEventDefinition | null;
+  level?: OrgLevel;
+  unit?: BaseOrgUnit;
+  testId?: string;
+  docTestId?: string;
+  docLabel?: string;
+}> = ({ event, level, unit, testId, docTestId, docLabel = 'Event Docs' }) => {
+  const { navigateTo, openTeamHealthcheck } = useApp();
+  const link = event?.link;
+  const docUrl = event?.docUrl?.trim();
+  if (!link && !docUrl) return null;
+
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+      {docUrl && (
+        <a
+          data-testid={docTestId}
+          className="doc-link"
+          style={{ fontSize: 10.5 }}
+          href={docUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Event Documentation: ${docUrl}`}
+        >
+          📖 {docLabel}
+        </a>
+      )}
+      {link?.type === 'internal' && link.viewId && (() => {
+        const viewOpt = INTERNAL_VIEW_OPTIONS.find((v) => v.id === link.viewId);
+        const label = link.label?.trim() || viewOpt?.label || link.viewId;
+        return (
+          <button
+            type="button"
+            data-testid={testId}
+            className="btn btn-secondary btn-xs"
+            style={{ padding: '1px 6px', fontSize: 10.5 }}
+            title={`Open in-app supporting page: ${label}`}
+            onClick={() => {
+              if (link.viewId === 'healthcheck' && level && unit && !unit.isDefault) {
+                openTeamHealthcheck(level, unit.id);
+              } else {
+                navigateTo(link.viewId!);
+              }
+            }}
+          >
+            ↗ {label}
+          </button>
+        );
+      })()}
+      {link?.type === 'external' && link.url && (
+        <a
+          data-testid={testId}
+          className="doc-link"
+          style={{ fontSize: 10.5 }}
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Supporting Event Page: ${link.url}`}
+        >
+          🔗 {link.label?.trim() || 'Supporting Event Page'}
+        </a>
+      )}
+    </span>
+  );
+};
+
+export const RetrospectiveEventBanner: React.FC<{
+  level: OrgLevel;
+  unit: BaseOrgUnit;
+  editable: boolean;
+}> = ({ level, unit, editable }) => {
+  const { state, openDrawer } = useApp();
+  const retro = getRetrospectiveEvent(state, level, unit);
+
+  return (
+    <div
+      className="card"
+      data-testid="wow-retrospective-banner"
+      style={{
+        marginBottom: 12,
+        borderLeft: '4px solid var(--violet)',
+        background: 'var(--violet-soft)',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span className="badge badge-custom">🔄 All-Stages Retrospective Event</span>
+            <strong style={{ fontSize: 13 }}>{retro.name}</strong>
+            {retro.cadence && <span className="badge badge-standard">{retro.cadence}</span>}
+          </div>
+          {retro.purpose && (
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+              {retro.purpose}
+            </div>
+          )}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <AgileEventLinkButton
+            event={retro}
+            level={level}
+            unit={unit}
+            testId="retrospective-event-link"
+            docTestId="retrospective-event-doc"
+            docLabel="Retro Docs"
+          />
+          {editable && (
+            <button
+              type="button"
+              data-testid="edit-retrospective-btn"
+              className="btn btn-secondary btn-xs"
+              onClick={() =>
+                openDrawer({
+                  type: 'edit_retrospective',
+                  level,
+                  unitId: unit.id,
+                  isDefault: !!unit.isDefault,
+                })
+              }
+            >
+              ✎ Edit Retrospective
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const RaciGrid: React.FC<{
   level: OrgLevel;
   unit: BaseOrgUnit;
@@ -218,9 +453,54 @@ export const RaciGrid: React.FC<{
   const roles = getEffectiveRolesForUnit(state, level, unit);
   const hc = !unit.isDefault ? getLatestHealthcheck(state, level, unit.id) : null;
   const smap = hc ? computeStageRagMap(level, hc.ratings) : null;
+  const pw = computeUnitProcessWeightSummary(state, level, unit, getStageProcedure);
+  const isClean = pw.flaggedStages.length === 0;
 
   return (
-    <div className="card" style={{ overflowX: 'auto' }}>
+    <div>
+      <RetrospectiveEventBanner level={level} unit={unit} editable={editable} />
+      <div
+        className="card"
+        data-testid="process-weight-banner"
+        style={{
+          marginBottom: 12,
+          borderLeft: `4px solid ${isClean ? 'var(--green)' : 'var(--amber)'}`,
+          background: isClean ? 'var(--surface)' : 'var(--amber-bg)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <MetricPillarPill pillar="wow" />
+            <strong style={{ fontSize: 13 }}>🪶 Process Weight &amp; Simplification Check</strong>
+            {isClean ? (
+              <RagBadge rag="green" label={`Lean · Avg ${pw.avgActiveRoles} A/R/C roles/stage`} />
+            ) : (
+              <RagBadge
+                rag="amber"
+                label={`${pw.flaggedStages.length} Stage${pw.flaggedStages.length === 1 ? '' : 's'} with Consultation Bloat / Heavy Weight`}
+              />
+            )}
+          </div>
+          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+            Avg active roles (A/R/C): <strong>{pw.avgActiveRoles}</strong> · Threshold: ≥3 C or ≥5 R+C
+          </span>
+        </div>
+        {!isClean ? (
+          <div style={{ marginTop: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {pw.flaggedStages.map((s) => (
+              <span key={s.stageId} className={`badge rag-${s.levelRag}`} title={s.warnings.join(' · ')}>
+                ⚠️ {s.stage.code}: {s.warnings[0]}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-muted)' }}>
+            No consultation bloat detected across all 7 stages — keep simplifying as you go.
+          </div>
+        )}
+      </div>
+
+      <div className="card" style={{ overflowX: 'auto' }}>
       <table className="data-table">
         <thead>
           <tr>
@@ -244,6 +524,18 @@ export const RaciGrid: React.FC<{
                     >
                       📄 SOP
                     </button>
+                    {proc.docUrl && (
+                      <a
+                        className="doc-link"
+                        style={{ fontSize: 10.5 }}
+                        href={proc.docUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Procedure Documentation: ${proc.docUrl}`}
+                      >
+                        🔗 Docs
+                      </a>
+                    )}
                     {editable && (
                       <button
                         type="button"
@@ -264,6 +556,34 @@ export const RaciGrid: React.FC<{
                       </button>
                     )}
                   </div>
+                  {proc.agileEvent && (
+                    <div
+                      data-testid={`stage-event-${st.id}`}
+                      style={{
+                        marginTop: 6,
+                        paddingTop: 6,
+                        borderTop: '1px dashed var(--border)',
+                        textTransform: 'none',
+                      }}
+                    >
+                      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text)' }}>
+                        🗓️ {proc.agileEvent.name}
+                      </div>
+                      {proc.agileEvent.cadence && (
+                        <div style={{ fontSize: 10, color: 'var(--text-soft)', marginBottom: 3 }}>
+                          {proc.agileEvent.cadence}
+                        </div>
+                      )}
+                      <AgileEventLinkButton
+                        event={proc.agileEvent}
+                        level={level}
+                        unit={unit}
+                        testId={`stage-event-link-${st.id}`}
+                        docTestId={`stage-event-doc-${st.id}`}
+                        docLabel="Event Docs"
+                      />
+                    </div>
+                  )}
                 </th>
               );
             })}
@@ -295,6 +615,7 @@ export const RaciGrid: React.FC<{
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };

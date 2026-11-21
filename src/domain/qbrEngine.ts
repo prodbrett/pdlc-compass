@@ -31,7 +31,12 @@ import {
   getUnitsForLevel,
 } from '@/domain/orgHelpers';
 import { ensureKpiRecord, getResultKpiActual, getTtmTteTargets } from '@/domain/kpiEngine';
-import { computeWorkItemFlow, getWorkItemPortfolioId } from '@/domain/workItemEngine';
+import {
+  computeWorkItemFlow,
+  computeWorkMixAndOutcomeSummary,
+  getWorkItemPortfolioId,
+  type WorkMixOutcomeSummary,
+} from '@/domain/workItemEngine';
 
 export interface QbrOkrPoint {
   quarter: string;
@@ -109,6 +114,7 @@ export interface QbrData {
   deliveryGroups: QbrDeliveryGroup[];
   dueUnresolvedBusEpics: WorkItem[];
   dueUnresolvedGroups: QbrDeliveryGroup[];
+  deliveryWorkMix: WorkMixOutcomeSummary;
   wowOverall: RagDistribution & {
     labCount: number;
     businessEpicCount: number;
@@ -427,6 +433,7 @@ export function computeQbrData(state: AppState, selectedQ: string): QbrData {
     deliveryGroups: groupBusEpicsByPortfolio(completedBusEpics),
     dueUnresolvedBusEpics,
     dueUnresolvedGroups: groupBusEpicsByPortfolio(dueUnresolvedBusEpics),
+    deliveryWorkMix: computeWorkMixAndOutcomeSummary(state, [...completedBusEpics, ...dueUnresolvedBusEpics]),
     wowOverall: {
       ...wowDist,
       labCount: totalLabCount,
@@ -765,6 +772,12 @@ export function buildQbrPresentationHtml(state: AppState, qbr: QbrData, startDar
     <div class="slide-kicker" style="color:var(--p-delivery);"><span class="mpill mpill-delivery">📦 Delivery</span> &nbsp;02 · Quarter Delivery Outcomes</div>
     <h2 class="slide-title">Business Epics in ${qbr.quarter} — ${qbr.completedBusEpics.length} Delivered · ${qbr.dueUnresolvedBusEpics.length} Due &amp; Undelivered</h2>
     <p class="slide-sub">Business Epics delivered in ${qbr.quarter} (Resolution Date) alongside Business Epics with a Due Date in ${qbr.quarter} and no Resolution Date set.</p>
+    <div class="panel" style="margin-bottom:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div><strong>⚖️ Outcome Hit-Rate:</strong> ${loz(qbr.deliveryWorkMix.hitRatePct >= 75 ? 'green' : qbr.deliveryWorkMix.hitRatePct >= 50 ? 'amber' : 'red', `${qbr.deliveryWorkMix.hitRatePct}% (${qbr.deliveryWorkMix.hits}/${qbr.deliveryWorkMix.evaluatedCount} Met/Exceeded)`)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+        ${qbr.deliveryWorkMix.breakdown.map((b) => `<span><strong>${b.icon} ${b.label}:</strong> ${b.count} (${b.pct}%)</span>`).join('')}
+      </div>
+    </div>
     ${
       qbr.deliveryGroups.length
         ? qbr.deliveryGroups

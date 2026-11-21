@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type {
   AppState,
   BaseOrgUnit,
@@ -33,6 +33,7 @@ export type DrawerPayload =
   | { type: 'version'; versionId: string }
   | { type: 'team_actions'; level: OrgLevel; unitId: string }
   | { type: 'edit_procedure'; level: OrgLevel; unitId: string; isDefault: boolean; stageId: StageId }
+  | { type: 'edit_retrospective'; level: OrgLevel; unitId: string; isDefault: boolean }
   | { type: 'add_deviation'; level: OrgLevel; unitId: string }
   | { type: 'add_okr'; ownerType: OrgLevel; ownerId: string; quarter: string }
   | { type: 'edit_okr_doc'; recId: string; idx: number }
@@ -71,6 +72,7 @@ interface AppContextValue {
     procName: string
   ) => void;
   toggleImprovementAction: (actionId: string, done: boolean) => void;
+  updateImprovementActionImpact: (actionId: string, verifiedImpact: string) => void;
   deleteOrgUnit: (level: OrgLevel, unitId: string) => void;
   deleteWorkItem: (itemId: string) => void;
   resetDemoData: () => void;
@@ -86,6 +88,7 @@ interface AppContextValue {
   setUserSwitcherOpen: React.Dispatch<React.SetStateAction<boolean>>;
   toast: string | null;
   showToast: (msg: string) => void;
+  dismissToast: () => void;
   themePref: ThemePreference;
   setThemePref: (pref: ThemePreference) => void;
   isDarkTheme: boolean;
@@ -127,8 +130,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     persistStateToStorage(state);
   }, [state]);
 
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const dismissToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+    setToast(null);
+  }, []);
+
   const showToast = useCallback((msg: string) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast(msg);
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
   }, []);
 
   const setThemePref = useCallback((pref: ThemePreference) => {
@@ -425,7 +449,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({
       ...prev,
       improvementActions: prev.improvementActions.map((a) =>
-        a.id === actionId ? { ...a, status: done ? 'done' : 'open' } : a
+        a.id === actionId
+          ? {
+              ...a,
+              status: done ? 'done' : 'open',
+              verifiedImpact:
+                done && !a.verifiedImpact ? 'Verified during periodic healthcheck.' : a.verifiedImpact,
+            }
+          : a
+      ),
+    }));
+  }, []);
+
+  const updateImprovementActionImpact = useCallback((actionId: string, verifiedImpact: string) => {
+    setState((prev) => ({
+      ...prev,
+      improvementActions: prev.improvementActions.map((a) =>
+        a.id === actionId ? { ...a, verifiedImpact } : a
       ),
     }));
   }, []);
@@ -580,6 +620,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openLessonInConfigWow,
         logCopInsightAction,
         toggleImprovementAction,
+        updateImprovementActionImpact,
         deleteOrgUnit,
         deleteWorkItem,
         resetDemoData,
@@ -595,6 +636,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setUserSwitcherOpen,
         toast,
         showToast,
+        dismissToast,
         themePref,
         setThemePref,
         isDarkTheme,

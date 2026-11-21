@@ -176,4 +176,145 @@ describe('CAP-01: Review & Insights (FEAT-01 .. FEAT-08) — AC Test Pack', () =
     expect(screen.getByRole('heading', { name: /Configure Ways of Working & Stage Goals —/i })).toBeInTheDocument();
     expect(screen.getByText(/Delivery Lesson Context/i)).toBeInTheDocument();
   });
+
+  it('AC-FEAT-26.3: Ways of Working Improvement and Delivery Reviews surface Stage-to-Outcome & Stage-to-TTM diagnostic callouts', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Ways of Working Improvement shows cohort causality callout
+    await user.click(screen.getByRole('button', { name: /Ways of Working Improvement/i }));
+    const trendsCallout = screen.getByTestId('stage-causality-callout');
+    expect(trendsCallout).toBeInTheDocument();
+    expect(within(trendsCallout).getByTestId('diagnostic-ideate-outcome').textContent).toMatch(
+      /IDEATE Quality → Outcome Success/i
+    );
+    expect(within(trendsCallout).getByTestId('diagnostic-ready-ttm').textContent).toMatch(
+      /READY \+ IN PROGRESS Quality → TTM Speed/i
+    );
+
+    // 2. Delivery Reviews shows cohort causality callout + per-deliverable stage diagnostic cards
+    await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
+    const reviewsCallout = screen.getByTestId('stage-causality-callout');
+    expect(reviewsCallout).toBeInTheDocument();
+    expect(within(reviewsCallout).getByTestId('diagnostic-ideate-outcome')).toBeInTheDocument();
+    expect(within(reviewsCallout).getByTestId('diagnostic-ready-ttm')).toBeInTheDocument();
+
+    const itemDiag = screen.getByTestId('item-stage-diagnostic');
+    expect(itemDiag).toBeInTheDocument();
+    expect(itemDiag.textContent).toMatch(/IDEATE → Outcome Diagnostic/i);
+    expect(itemDiag.textContent).toMatch(/READY \+ IN PROGRESS → TTM Diagnostic/i);
+  });
+
+  it('AC-FEAT-28.2 & AC-FEAT-28.3: Configurable Work Mix categories cascade from Portfolio Goals to Delivery Reviews & QBR, and Deliverables Admin supports optional override', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. QBR Section 02 shows Outcome Hit-Rate & Work Mix strip
+    const qbrStrip = screen.getByTestId('work-mix-outcome-strip');
+    expect(qbrStrip).toBeInTheDocument();
+    expect(within(qbrStrip).getByTestId('outcome-hit-rate-badge').textContent).toMatch(/Outcome Hit-Rate:/i);
+    expect(qbrStrip.textContent).toMatch(/Strategic/i);
+    expect(qbrStrip.textContent).toMatch(/Simplification/i);
+    expect(qbrStrip.textContent).toMatch(/Resilience/i);
+    expect(qbrStrip.textContent).toMatch(/KTLO/i);
+
+    // 2. Quarterly Goals & Alignment lets user configure a new Work Mix category and assign it to Portfolio Goal REV-CONV
+    await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
+    const cfgCard = screen.getByTestId('work-mix-config-card');
+    await user.type(within(cfgCard).getByLabelText(/New Work Mix Category Name/i), 'Regulatory');
+    await user.click(within(cfgCard).getByRole('button', { name: /\+ Add Category/i }));
+    await user.selectOptions(screen.getByLabelText(/Work Mix for REV-CONV/i), 'regulatory');
+
+    // 3. Delivery Reviews reflects the cascaded Regulatory category automatically
+    await user.click(screen.getByRole('button', { name: /Delivery Reviews/i }));
+    const revStrip = screen.getByTestId('work-mix-outcome-strip');
+    expect(revStrip).toBeInTheDocument();
+    expect(within(revStrip).getByTestId('outcome-hit-rate-badge').textContent).toMatch(/83%/i);
+    expect(revStrip.textContent).toMatch(/Regulatory/i);
+
+    // 4. Deliverables & Jira Import lets user set Work Mix Category (or leave Auto-Inherit) when creating a new deliverable
+    await user.click(screen.getByRole('button', { name: /Deliverables & Jira Import/i }));
+    await user.click(screen.getAllByRole('button', { name: /\+ New Deliverable/i })[0]);
+    const drawer = screen.getByTestId('drawer-backdrop');
+    await user.type(within(drawer).getByLabelText(/Jira Key/i), 'SIMP-77');
+    await user.type(within(drawer).getByLabelText(/Deliverable Title/i), 'Retire Legacy Billing Adapter');
+    await user.selectOptions(within(drawer).getByLabelText(/Work Mix Category/i), 'simplification');
+    await user.click(within(drawer).getByRole('button', { name: /Create Deliverable/i }));
+
+    await user.click(screen.getByRole('button', { name: /Expand All/i }));
+    expect(screen.getAllByText(/Retire Legacy Billing Adapter/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/🪶 Simplification/i).length).toBeGreaterThan(0);
+  });
+
+  it('AC-FEAT-29.2 & AC-FEAT-29.3: Ways of Working & Playbooks surface stage Agile Events with deep-linking and editable All-Stages Retrospective Event', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Open Ways of Working for Checkout Squad -> verify Retrospective banner & stage Agile Events
+    await user.click(screen.getByRole('button', { name: /Ways of Working$/i }));
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+
+    const retroBanner = screen.getByTestId('wow-retrospective-banner');
+    expect(retroBanner).toBeInTheDocument();
+    expect(retroBanner.textContent).toMatch(/Squad Ways of Working Retrospective/i);
+    expect(screen.getByTestId('stage-event-ready').textContent).toMatch(/Three Amigos Refinement/i);
+
+    // Clicking an internal stage Agile Event deep-link navigates directly to Delivery Healthcheck
+    await user.click(screen.getByTestId('stage-event-link-ready'));
+    expect(screen.getByRole('heading', { name: /Delivery Healthcheck/i })).toBeInTheDocument();
+
+    // 2. Open Ways of Working & Stage Goals -> edit Retrospective Event to an external URL and edit READY stage event
+    await user.click(document.querySelector('button[data-view="config_wow"]') as HTMLElement);
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+
+    await user.click(screen.getByTestId('edit-retrospective-btn'));
+    const retroDrawer = screen.getByTestId('drawer-backdrop');
+    const retroNameInput = within(retroDrawer).getByLabelText(/Retrospective Event Name/i);
+    await user.clear(retroNameInput);
+    await user.type(retroNameInput, 'Checkout Bi-Weekly Retro');
+    const retroDocInput = within(retroDrawer).getByLabelText(/Retrospective Documentation URL/i);
+    await user.clear(retroDocInput);
+    await user.type(retroDocInput, 'https://docs.example.com/checkout-retro-guide');
+    await user.selectOptions(within(retroDrawer).getByLabelText(/Supporting Retrospective Link/i), 'external');
+    await user.type(within(retroDrawer).getByLabelText(/External URL/i), 'https://miro.com/checkout-retro');
+    await user.type(within(retroDrawer).getByLabelText(/Link Button Label/i), 'Miro Retro Board');
+    await user.click(within(retroDrawer).getByRole('button', { name: /Save Retrospective Event/i }));
+
+    const updatedBanner = screen.getByTestId('wow-retrospective-banner');
+    expect(updatedBanner.textContent).toMatch(/Checkout Bi-Weekly Retro/i);
+    expect(within(updatedBanner).getByTestId('retrospective-event-doc')).toHaveAttribute(
+      'href',
+      'https://docs.example.com/checkout-retro-guide'
+    );
+    const extLink = within(updatedBanner).getByTestId('retrospective-event-link');
+    expect(extLink).toHaveAttribute('href', 'https://miro.com/checkout-retro');
+    expect(extLink.textContent).toMatch(/Miro Retro Board/i);
+
+    // 3. Edit READY stage procedure to set separate Event Documentation URL and Supporting Event Link
+    await user.click(screen.getByTestId('edit-proc-ready'));
+    const procDrawer = screen.getByTestId('drawer-backdrop');
+    const evNameInput = within(procDrawer).getByLabelText(/Agile Event Name/i);
+    await user.clear(evNameInput);
+    await user.type(evNameInput, 'Checkout Slicing Jam');
+    const evDocInput = within(procDrawer).getByLabelText(/Event Documentation URL/i);
+    await user.clear(evDocInput);
+    await user.type(evDocInput, 'https://docs.example.com/slicing-guide');
+    await user.selectOptions(within(procDrawer).getByLabelText(/Supporting Event Page Link/i), 'external');
+    await user.type(within(procDrawer).getByLabelText(/External URL/i), 'https://miro.com/slicing-board');
+    await user.click(within(procDrawer).getByRole('button', { name: /Save Named Version/i }));
+
+    expect(screen.getByTestId('stage-event-ready').textContent).toMatch(/Checkout Slicing Jam/i);
+    expect(screen.getByTestId('stage-event-doc-ready')).toHaveAttribute(
+      'href',
+      'https://docs.example.com/slicing-guide'
+    );
+    expect(screen.getByTestId('stage-event-link-ready')).toHaveAttribute(
+      'href',
+      'https://miro.com/slicing-board'
+    );
+
+    // 4. Playbooks also shows the updated All-Stages Retrospective Event banner
+    await user.click(screen.getByRole('button', { name: /Playbooks/i }));
+    expect(screen.getByTestId('wow-retrospective-banner').textContent).toMatch(/Checkout Bi-Weekly Retro/i);
+  });
 });

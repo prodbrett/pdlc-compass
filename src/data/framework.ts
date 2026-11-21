@@ -1,4 +1,5 @@
 import type {
+  AgileEventDefinition,
   BlueprintRole,
   LevelInfo,
   OrgLevel,
@@ -8,7 +9,66 @@ import type {
   StageId,
   StageProcedure,
   StandardCheck,
+  ViewId,
+  WorkMixCategoryDef,
 } from '@/types/pdlc';
+
+export const INTERNAL_VIEW_OPTIONS: Array<{ id: ViewId; label: string; section: string }> = [
+  { id: 'qbr', label: 'Quarterly Business Review (QBR)', section: 'Review & Insights' },
+  { id: 'portfolio', label: 'Delivery Rollup', section: 'Review & Insights' },
+  { id: 'trends', label: 'Ways of Working Improvement', section: 'Review & Insights' },
+  { id: 'compare', label: 'Community of Practice', section: 'Review & Insights' },
+  { id: 'grid', label: 'Ways of Working', section: 'Review & Insights' },
+  { id: 'audit', label: 'Ways of Working History', section: 'Review & Insights' },
+  { id: 'onboarding', label: 'Playbooks', section: 'Review & Insights' },
+  { id: 'workitems', label: 'Delivery Reviews', section: 'Review & Insights' },
+  { id: 'healthcheck', label: 'Ways of Working Healthcheck', section: 'Inspect & Adapt' },
+  { id: 'run_review', label: 'Delivery Healthcheck', section: 'Inspect & Adapt' },
+  { id: 'results_healthcheck', label: 'Goals Healthcheck', section: 'Inspect & Adapt' },
+  { id: 'org', label: 'Organization Structure', section: 'Configure & Govern' },
+  { id: 'som', label: 'Role Blueprint & Roster', section: 'Configure & Govern' },
+  { id: 'kpis', label: 'Quarterly Goals & Alignment', section: 'Configure & Govern' },
+  { id: 'config_wow', label: 'Ways of Working & Stage Goals', section: 'Configure & Govern' },
+  { id: 'config_deliverables', label: 'Deliverables & Jira Import', section: 'Configure & Govern' },
+];
+
+export const DEFAULT_RETROSPECTIVE_EVENTS: Record<OrgLevel, AgileEventDefinition> = {
+  portfolio: {
+    name: 'Portfolio Inspect & Adapt Retrospective',
+    cadence: 'Quarterly',
+    purpose: 'Inspect Portfolio Ways of Working across all 7 PDLC stages, prune governance weight, and verify action impact.',
+    docUrl: 'https://docs.pdlc-compass.org/events/portfolio-retrospective',
+    link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' },
+  },
+  lab: {
+    name: 'Journey Lab Inspect & Adapt Retrospective',
+    cadence: 'Monthly',
+    purpose: 'Review cross-domain flow across all 7 stages, remove handoff friction, and track verified improvement actions.',
+    docUrl: 'https://docs.pdlc-compass.org/events/lab-retrospective',
+    link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' },
+  },
+  domain: {
+    name: 'Domain Ways of Working Retrospective',
+    cadence: 'Monthly',
+    purpose: 'Evaluate architectural contracts, stage quality checks, and simplification opportunities across all 7 stages.',
+    docUrl: 'https://docs.pdlc-compass.org/events/domain-retrospective',
+    link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' },
+  },
+  squad: {
+    name: 'Squad Ways of Working Retrospective',
+    cadence: 'Bi-Weekly',
+    purpose: 'Reflect across all 7 PDLC stages, simplify procedures, and verify the impact of completed improvement actions.',
+    docUrl: 'https://docs.pdlc-compass.org/events/squad-retrospective',
+    link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' },
+  },
+};
+
+export const DEFAULT_WORK_MIX_CATEGORIES: WorkMixCategoryDef[] = [
+  { id: 'strategic', label: 'Strategic', icon: '🚀', badgeClass: 'badge-approved' },
+  { id: 'simplification', label: 'Simplification', icon: '🪶', badgeClass: 'badge-custom' },
+  { id: 'resilience', label: 'Resilience', icon: '🛡️', badgeClass: 'rag-green' },
+  { id: 'ktlo', label: 'KTLO', icon: '🔧', badgeClass: 'badge-standard' },
+];
 
 export const STAGES: StageDefinition[] = [
   { id: 'intake', code: 'INTAKE', label: 'Intake' },
@@ -20,21 +80,42 @@ export const STAGES: StageDefinition[] = [
   { id: 'released', code: 'RELEASED', label: 'Released' },
 ];
 
-export const QUARTERS = [
-  'Q4 2026',
-  'Q1 2027',
-  'Q2 2027',
-  'Q3 2027',
-  'Q4 2027',
-  'Q1 2028',
-] as const;
+export function getCurrentQuarter(refDate: Date = new Date()): string {
+  const qNum = Math.floor(refDate.getMonth() / 3) + 1;
+  return `Q${qNum} ${refDate.getFullYear()}`;
+}
 
-export const RESULTS_QUARTERS = [
-  'Q1 2026',
-  'Q2 2026',
-  'Q3 2026',
-  'Q4 2026',
-] as const;
+export function buildPlanningQuarters(aheadCount = 5, refDate: Date = new Date()): string[] {
+  const startQ = Math.floor(refDate.getMonth() / 3); // 0..3
+  const startYear = refDate.getFullYear();
+  const out: string[] = [];
+  for (let i = 0; i <= aheadCount; i += 1) {
+    const totalQ = startQ + i;
+    const qNum = (totalQ % 4) + 1;
+    const yr = startYear + Math.floor(totalQ / 4);
+    out.push(`Q${qNum} ${yr}`);
+  }
+  return out;
+}
+
+export function buildResultsQuarters(pastCount = 3, refDate: Date = new Date()): string[] {
+  const startQ = Math.floor(refDate.getMonth() / 3);
+  const startYear = refDate.getFullYear();
+  const out: string[] = [];
+  for (let i = -pastCount; i <= 0; i += 1) {
+    const totalQ = startQ + i;
+    const yrOffset = Math.floor(totalQ / 4);
+    const qNum = (((totalQ % 4) + 4) % 4) + 1;
+    out.push(`Q${qNum} ${startYear + yrOffset}`);
+  }
+  return out;
+}
+
+export const CURRENT_QUARTER = getCurrentQuarter();
+
+export const QUARTERS = buildPlanningQuarters(5);
+
+export const RESULTS_QUARTERS = buildResultsQuarters(3);
 
 export const LEVEL_INFO: Record<OrgLevel, LevelInfo> = {
   portfolio: {
@@ -376,9 +457,49 @@ const DEFAULT_PROC_CONFIG: Record<
   },
 };
 
+const DEFAULT_STAGE_EVENTS: Record<OrgLevel, Record<StageId, AgileEventDefinition>> = {
+  portfolio: {
+    intake: { name: 'Portfolio Demand & Investment Triage', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'kpis', label: 'Quarterly Goals & Alignment' } },
+    backlog: { name: 'Lean Portfolio WSJF Sequencing', cadence: 'Monthly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    ideate: { name: 'Lean Business Case Review', cadence: 'Per Epic', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ready: { name: 'Quarterly Big Room Funding Sync', cadence: 'Quarterly', link: { type: 'internal', viewId: 'qbr', label: 'Quarterly Business Review' } },
+    in_progress: { name: 'Portfolio Flow & Escalation Sync', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    done: { name: 'Enterprise Readiness & Compliance Gate', cadence: 'Per Release', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    released: { name: 'Quarterly Business Review (QBR)', cadence: 'Quarterly', link: { type: 'internal', viewId: 'qbr', label: 'Quarterly Business Review' } },
+  },
+  lab: {
+    intake: { name: 'Journey Opportunity Triage', cadence: 'Weekly', link: { type: 'internal', viewId: 'kpis', label: 'Quarterly Goals & Alignment' } },
+    backlog: { name: 'Business Epic Sequencing Sync', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    ideate: { name: 'Journey Discovery Showcase', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ready: { name: 'Cross-Domain Readiness & Slicing Sync', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    in_progress: { name: 'Lab Sync / Scrum of Scrums', cadence: 'Twice Weekly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    done: { name: 'End-to-End Journey Demo', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    released: { name: '14-Day Journey Outcome Review', cadence: 'Per Release', link: { type: 'internal', viewId: 'results_healthcheck', label: 'Goals Healthcheck' } },
+  },
+  domain: {
+    intake: { name: 'Domain Capability Triage', cadence: 'Weekly', link: { type: 'internal', viewId: 'kpis', label: 'Quarterly Goals & Alignment' } },
+    backlog: { name: 'Domain Backlog Refinement', cadence: 'Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ideate: { name: 'Architecture & Contract Design Review', cadence: 'Weekly', link: { type: 'internal', viewId: 'compare', label: 'Community of Practice' } },
+    ready: { name: 'Cross-Squad Contract Lock', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    in_progress: { name: 'Domain Integration Sync', cadence: 'Twice Weekly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    done: { name: 'Domain SLO & Release Readiness Review', cadence: 'Per Release', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    released: { name: 'Capability Adoption & SLO Review', cadence: 'Monthly', link: { type: 'internal', viewId: 'results_healthcheck', label: 'Goals Healthcheck' } },
+  },
+  squad: {
+    intake: { name: 'Weekly Opportunity Triage', cadence: 'Weekly', link: { type: 'internal', viewId: 'kpis', label: 'Quarterly Goals & Alignment' } },
+    backlog: { name: 'Backlog Refinement', cadence: 'Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ideate: { name: 'Product Trio Discovery Sync', cadence: 'Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ready: { name: 'Three Amigos Refinement', cadence: 'Twice Weekly', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    in_progress: { name: 'Daily Stand-Up & Flow Walk', cadence: 'Daily', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    done: { name: 'Sprint Review / Demo', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    released: { name: '14-Day Post-Release Outcome Review', cadence: 'Per Release', link: { type: 'internal', viewId: 'results_healthcheck', label: 'Goals Healthcheck' } },
+  },
+};
+
 export function makeDefaultProcedure(level: OrgLevel, stageId: StageId): StageProcedure {
   const roles = BLUEPRINT_ROLES[level];
   const cfg = DEFAULT_PROC_CONFIG[level][stageId];
+  const defaultEvent = DEFAULT_STAGE_EVENTS[level][stageId];
   const raci: Record<string, RaciValue> = {};
   const notes: Record<string, string> = {};
   roles.forEach((r) => {
@@ -403,6 +524,11 @@ export function makeDefaultProcedure(level: OrgLevel, stageId: StageId): StagePr
     name: cfg.name,
     sopId: cfg.sopId,
     docUrl: SOPS[cfg.sopId].docUrl,
+    agileEvent: {
+      ...defaultEvent,
+      docUrl: defaultEvent.docUrl || `https://docs.pdlc-compass.org/events/${level}-${stageId}`,
+      link: defaultEvent.link ? { ...defaultEvent.link } : null,
+    },
     isCustom: false,
     raci,
     notes,

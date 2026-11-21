@@ -6,7 +6,10 @@ import { computeStageRagMap, evaluateKpiStatus, getStageIndex } from '@/domain/q
 import { getUnitsForLevel } from '@/domain/orgHelpers';
 import { findKpiById, getTtmTteTargets } from '@/domain/kpiEngine';
 import {
+  computeItemStageDiagnostic,
+  computeStageCausalityDiagnostics,
   computeWorkItemFlow,
+  computeWorkMixAndOutcomeSummary,
   getScopedDeliveryWorkItemSet,
   getWorkItemCheckRatings,
   getWorkItemPortfolioId,
@@ -19,6 +22,8 @@ import {
   OutcomeBadge,
   RagBadge,
   RagCompactBarCell,
+  WorkMixBadge,
+  WorkMixOutcomeStrip,
 } from '@/components/common/Badges';
 import { MetricLegendBar, MetricPillarPill } from '@/components/ui/MetricPillar';
 import { computeReachedRagDist } from '@/domain/qualityModel';
@@ -99,7 +104,8 @@ export const DeliveryReviewsView: React.FC = () => {
           <DeliveryLevelTag level={w.level} /> <code>{w.key}</code>{' '}
           <strong style={{ cursor: 'pointer' }} onClick={() => updateState((p) => ({ ...p, selectedWorkItemId: w.id }))}>
             {w.title}
-          </strong>
+          </strong>{' '}
+          <WorkMixBadge item={w} />
           <div style={{ fontSize: 11, color: 'var(--text-soft)' }}>Owning Team: {unit?.name || '—'}</div>
         </td>
         <td>
@@ -155,6 +161,9 @@ export const DeliveryReviewsView: React.FC = () => {
   const itemSmap = item ? computeStageRagMap(item.level, getWorkItemCheckRatings(item)) : null;
   const maxIdx = item ? getStageIndex(item.currentStage) : 0;
   const primKpi = item ? findKpiById(state, item.primaryKpiId) : null;
+  const scopeCausality = computeStageCausalityDiagnostics(state, rawScoped);
+  const scopeWorkMix = computeWorkMixAndOutcomeSummary(state, rawScoped);
+  const itemDiag = item ? computeItemStageDiagnostic(state, item) : null;
 
   return (
     <div>
@@ -179,6 +188,80 @@ export const DeliveryReviewsView: React.FC = () => {
         <button type="button" className={`btn ${f === 'in_flight' ? 'btn-primary' : 'btn-secondary'} btn-xs`} onClick={() => updateState((p) => ({ ...p, deliveryReviewFilter: 'in_flight' }))}>⏳ In Flight ({inFlightCnt})</button>
         <button type="button" className={`btn ${f === 'at_risk' ? 'btn-primary' : 'btn-secondary'} btn-xs`} onClick={() => updateState((p) => ({ ...p, deliveryReviewFilter: 'at_risk' }))}>⚠️ At Risk / Late ({atRiskCnt})</button>
         <button type="button" className={`btn ${f === 'missing_outcome' ? 'btn-primary' : 'btn-secondary'} btn-xs`} onClick={() => updateState((p) => ({ ...p, deliveryReviewFilter: 'missing_outcome' }))}>📝 Missing Outcome ({missingOutCnt})</button>
+      </div>
+
+      <WorkMixOutcomeStrip
+        summary={scopeWorkMix}
+        title="⚖️ Outcome Hit-Rate & Work Mix Balance (Scoped Deliverables)"
+      />
+
+      {/* Stage-to-Outcome & Stage-to-TTM Causality Diagnostic Callouts */}
+      <div className="card metric-section-wow" data-testid="stage-causality-callout" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <MetricPillarPill pillar="wow" />
+            <MetricPillarPill pillar="delivery" />
+            <MetricPillarPill pillar="goals" />
+            <h3 className="card-title" style={{ margin: 0 }}>
+              🔬 Stage-to-Outcome &amp; Stage-to-TTM Causality Diagnostics
+            </h3>
+          </div>
+          <span className="badge badge-standard">{scopeCausality.sampleCount} scoped deliverables analyzed</span>
+        </div>
+        <div className="two-col">
+          <div className="sop-box" data-testid="diagnostic-ideate-outcome" style={{ borderLeft: '4px solid var(--pillar-goals)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+              <strong style={{ fontSize: 12.5 }}>💡 IDEATE Quality → Outcome Success</strong>
+              <RagBadge
+                rag={
+                  scopeCausality.ideateToOutcome.greenIdeateHitRatePct >=
+                  scopeCausality.ideateToOutcome.weakIdeateHitRatePct
+                    ? 'green'
+                    : 'amber'
+                }
+                label={`${scopeCausality.ideateToOutcome.greenIdeateHitRatePct}% vs ${scopeCausality.ideateToOutcome.weakIdeateHitRatePct}% Hit-Rate`}
+              />
+            </div>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+              Deliverables with <strong>Green IDEATE</strong> quality achieved <strong>Met / Exceeded</strong> outcomes{' '}
+              <strong>{scopeCausality.ideateToOutcome.greenIdeateHitRatePct}%</strong> of the time (
+              {scopeCausality.ideateToOutcome.greenIdeateSuccess}/{scopeCausality.ideateToOutcome.greenIdeateTotal}, avg TTE{' '}
+              {scopeCausality.ideateToOutcome.greenIdeateAvgTte}d), compared to{' '}
+              <strong>{scopeCausality.ideateToOutcome.weakIdeateHitRatePct}%</strong> (
+              {scopeCausality.ideateToOutcome.weakIdeateSuccess}/{scopeCausality.ideateToOutcome.weakIdeateTotal}, avg TTE{' '}
+              {scopeCausality.ideateToOutcome.weakIdeateAvgTte}d) when IDEATE was Amber/Red.
+            </div>
+          </div>
+          <div className="sop-box" data-testid="diagnostic-ready-ttm" style={{ borderLeft: '4px solid var(--pillar-delivery)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+              <strong style={{ fontSize: 12.5 }}>⚡ READY + IN PROGRESS Quality → TTM Speed</strong>
+              <RagBadge
+                rag={
+                  scopeCausality.execToTtm.greenExecAvgTtm <= scopeCausality.execToTtm.weakExecAvgTtm ||
+                  !scopeCausality.execToTtm.weakExecTotal
+                    ? 'green'
+                    : 'amber'
+                }
+                label={`${scopeCausality.execToTtm.greenExecAvgTtm}d vs ${scopeCausality.execToTtm.weakExecAvgTtm}d Avg TTM`}
+              />
+            </div>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+              Deliverables with <strong>Green READY &amp; IN PROGRESS</strong> averaged{' '}
+              <strong>{scopeCausality.execToTtm.greenExecAvgTtm}d TTM</strong> (
+              {scopeCausality.execToTtm.greenExecOnTimePct}% on-time across {scopeCausality.execToTtm.greenExecTotal} items) vs.{' '}
+              <strong>{scopeCausality.execToTtm.weakExecAvgTtm}d TTM</strong> (
+              {scopeCausality.execToTtm.weakExecOnTimePct}% on-time across {scopeCausality.execToTtm.weakExecTotal} items) with
+              Amber/Red execution
+              {scopeCausality.execToTtm.ttmSavedDays > 0 && (
+                <>
+                  {' '}
+                  — <strong>{scopeCausality.execToTtm.ttmSavedDays}d faster TTM</strong>
+                </>
+              )}
+              .
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="card" style={{ overflowX: 'auto', marginBottom: 16 }}>
@@ -209,6 +292,7 @@ export const DeliveryReviewsView: React.FC = () => {
             <DeliveryLevelTag level={item.level} />
             <code>{item.key}</code>
             <span className="badge badge-approved">{item.currentStage.toUpperCase().replace('_', ' ')}</span>
+            <WorkMixBadge item={item} />
             <OutcomeBadge rating={item.outcomeRating} />
             <span style={{ fontSize: 12, color: 'var(--text-soft)' }}>Owning Team: <strong>{itemUnit?.name}</strong></span>
           </div>
@@ -229,6 +313,25 @@ export const DeliveryReviewsView: React.FC = () => {
               );
             })}
           </div>
+
+          {itemDiag && (
+            <div className="two-col" data-testid="item-stage-diagnostic" style={{ marginBottom: 12 }}>
+              <div className="sop-box" style={{ borderLeft: '4px solid var(--pillar-goals)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <h4 style={{ margin: 0 }}>💡 IDEATE → Outcome Diagnostic</h4>
+                  <RagBadge rag={itemDiag.ideateSignal} label={`IDEATE ${itemDiag.ideateDist.greenPct}% Green`} />
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>{itemDiag.ideateCausalNote}</p>
+              </div>
+              <div className="sop-box" style={{ borderLeft: '4px solid var(--pillar-delivery)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <h4 style={{ margin: 0 }}>⚡ READY + IN PROGRESS → TTM Diagnostic</h4>
+                  <RagBadge rag={itemDiag.ttmSignal} label={`TTM ${itemDiag.ttm}d`} />
+                </div>
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5 }}>{itemDiag.ttmCausalNote}</p>
+              </div>
+            </div>
+          )}
 
           <div className="two-col">
             <div className="sop-box">

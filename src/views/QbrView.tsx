@@ -14,6 +14,8 @@ import {
   RagBadge,
   RagCompactBarCell,
   RagDistLozenges,
+  WorkMixBadge,
+  WorkMixOutcomeStrip,
 } from '@/components/common/Badges';
 import { QbrOkrChart } from '@/components/charts/QbrOkrChart';
 import { MetricLegendBar, MetricPillarPill } from '@/components/ui/MetricPillar';
@@ -70,9 +72,14 @@ export const QbrView: React.FC = () => {
             value={qbr.quarter}
             onChange={(e) => updateState((prev) => ({ ...prev, qbrQuarter: e.target.value }))}
           >
-            {RESULTS_QUARTERS.map((rq) => (
-              <option key={rq} value={rq}>{rq}</option>
-            ))}
+            {RESULTS_QUARTERS.map((rq, idx) => {
+              const offset = idx - (RESULTS_QUARTERS.length - 1);
+              return (
+                <option key={rq} value={rq}>
+                  {rq}{offset === 0 ? ' (Current)' : ` (${offset}Q)`}
+                </option>
+              );
+            })}
           </select>
           <button
             type="button"
@@ -293,6 +300,12 @@ export const QbrView: React.FC = () => {
           </span>
         </div>
         <h2 className="card-title">Business Epics in {qbr.quarter} — Delivered vs. Due &amp; Undelivered</h2>
+        <div style={{ marginTop: 10 }}>
+          <WorkMixOutcomeStrip
+            summary={qbr.deliveryWorkMix}
+            title={`⚖️ ${qbr.quarter} Business Epics — Outcome Hit-Rate & Work Mix`}
+          />
+        </div>
         <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--green-text)', margin: '10px 0 8px' }}>
           1. Delivered Business Epics — Resolution Date in {qbr.quarter} ({qbr.completedBusEpics.length})
         </div>
@@ -317,7 +330,8 @@ export const QbrView: React.FC = () => {
                           <td>
                             <button type="button" className="btn btn-ghost btn-xs" style={{ color: 'var(--primary)', textAlign: 'left', paddingLeft: 0 }} onClick={() => openDeliveryReviewForItem(be.id)}>
                               {be.title}
-                            </button>
+                            </button>{' '}
+                            <WorkMixBadge item={be} />
                           </td>
                           <td>{lab?.name || '—'}</td>
                           <td>{be.resolutionDate} <RagBadge rag={sch.rag} label={sch.label} /></td>

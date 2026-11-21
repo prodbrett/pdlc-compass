@@ -447,7 +447,74 @@ select option:disabled {
 .qj-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--radius); cursor: pointer; border: none; background: transparent; color: var(--text); text-align: left; width: 100%; font-size: 13px; }
 .qj-item:hover, .qj-item.active { background: var(--primary-soft); color: var(--primary-text-soft); }
 
-.toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; background: var(--toast-bg); color: var(--toast-text); padding: 10px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; border-left: 4px solid var(--primary); }
+.toast { position: fixed; bottom: 20px; right: 20px; z-index: 100; background: var(--toast-bg); color: var(--toast-text); padding: 10px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500; border-left: 4px solid var(--primary); display: inline-flex; align-items: center; gap: 10px; max-width: min(460px, calc(100vw - 32px)); box-shadow: 0 6px 20px rgba(9, 30, 66, 0.22); }
+.toast-close { border: none; background: transparent; color: inherit; cursor: pointer; font-size: 13px; padding: 0 4px; opacity: 0.78; line-height: 1; }
+.toast-close:hover { opacity: 1; }
+
+/* Keyboard Focus Visibility (WCAG 2.1 AA 2.4.7) */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Sticky bottom save bar for long assessment forms */
+.sticky-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: 0 -4px 16px rgba(9, 30, 66, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hc-action-form {
+  display: grid;
+  grid-template-columns: 2fr 130px 140px 135px auto;
+  gap: 8px;
+  align-items: end;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.collapsible-card-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+@media (max-width: 1100px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hierarchy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hc-action-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .content { padding: 14px 14px 36px; }
+  .kpi-grid,
+  .two-col,
+  .hierarchy-grid,
+  .hc-action-form { grid-template-columns: 1fr; }
+  .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .sop-box { background: var(--bg-canvas); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; }
 .sop-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-soft); }
 .doc-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-text-soft); text-decoration: none; }

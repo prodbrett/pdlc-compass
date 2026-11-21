@@ -6,6 +6,7 @@ import { getUnitsForLevel } from '@/domain/orgHelpers';
 import { findKpiById, getTtmTteTargets } from '@/domain/kpiEngine';
 import {
   computeWorkItemFlow,
+  computeWorkMixAndOutcomeSummary,
   getScopedDeliveryWorkItemSet,
   getWorkItemCheckRatings,
   getWorkItemPortfolioId,
@@ -18,6 +19,8 @@ import {
   OutcomeBadge,
   RagBadge,
   RagCompactBarCell,
+  WorkMixBadge,
+  WorkMixOutcomeStrip,
 } from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
@@ -32,6 +35,7 @@ export const DeliverablesAdminView: React.FC = () => {
   const feats = visibleItems.filter((w) => w.level === 'squad').length;
   const deliveredCnt = visibleItems.filter((w) => !!w.resolutionDate).length;
   const inFlightCnt = visibleItems.length - deliveredCnt;
+  const workMixSummary = computeWorkMixAndOutcomeSummary(state, visibleItems);
 
   const byId = new Map(visibleItems.map((w) => [w.id, w]));
   const childrenMap = new Map<string, WorkItem[]>();
@@ -82,7 +86,8 @@ export const DeliverablesAdminView: React.FC = () => {
           <DeliveryLevelTag level={w.level} /> <code>{w.key}</code>{' '}
           <strong style={{ cursor: 'pointer' }} onClick={() => openDrawer({ type: 'work_item_edit', itemId: w.id })}>
             {w.title}
-          </strong>
+          </strong>{' '}
+          <WorkMixBadge item={w} />
           <div style={{ fontSize: 11, color: 'var(--text-soft)' }}>
             Owning Team: {unit?.name || '—'} · Stage: {w.currentStage.toUpperCase().replace('_', ' ')}
           </div>
@@ -309,6 +314,11 @@ export const DeliverablesAdminView: React.FC = () => {
           <div className="kpi-meta">RFC-4180 CSV parser with column mapping &amp; 1-N parent linking</div>
         </div>
       </div>
+
+      <WorkMixOutcomeStrip
+        summary={workMixSummary}
+        title="⚖️ Outcome Hit-Rate & Work Mix Balance"
+      />
 
       <div className="card metric-section-delivery" style={{ overflowX: 'auto' }}>
         <table className="data-table">

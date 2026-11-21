@@ -1,9 +1,11 @@
 import type { AppState, OrgLevel, QuarterlyKpiRecord, RagScore, StageId } from '@/types/pdlc';
 import {
   BLUEPRINT_ROLES,
+  buildPlanningQuarters,
+  buildResultsQuarters,
+  DEFAULT_RETROSPECTIVE_EVENTS,
   DEFAULT_STAGE_GOALS,
-  QUARTERS,
-  RESULTS_QUARTERS,
+  DEFAULT_WORK_MIX_CATEGORIES,
   STANDARD_CHECKS,
   makeDefaultProcedure,
 } from '@/data/framework';
@@ -26,8 +28,11 @@ function fillStageRatings(level: OrgLevel, stageMap: Record<StageId, RagScore>):
   return out;
 }
 
-export function createInitialState(): AppState {
-  const curQ = QUARTERS[0]; // Q4 2026
+export function createInitialState(refDate: Date = new Date()): AppState {
+  const planningQuarters = buildPlanningQuarters(5, refDate);
+  const resultsQuarters = buildResultsQuarters(3, refDate);
+  const curQ = planningQuarters[0];
+  const curQSlug = curQ.replace(/\s+/g, '');
   const quarterlyKpis: QuarterlyKpiRecord[] = [];
 
   const addHistory = (
@@ -44,11 +49,12 @@ export function createInitialState(): AppState {
       parentCode?: string;
       parentOwnerType?: OrgLevel;
       parentOwnerId?: string;
+      workMixId?: string | null;
       docUrl?: string;
       hist: [number, number, number, number | null];
     }>
   ) => {
-    RESULTS_QUARTERS.forEach((q, qIdx) => {
+    resultsQuarters.forEach((q, qIdx) => {
       const recId = `kset_${ownerType}_${ownerId}_${q.replace(/\s+/g, '')}`;
       quarterlyKpis.push({
         id: recId,
@@ -68,6 +74,7 @@ export function createInitialState(): AppState {
             d.parentCode && d.parentOwnerType && d.parentOwnerId
               ? `k_${d.parentOwnerType}_${d.parentOwnerId}_${q.replace(/\s+/g, '')}_${d.parentCode}`
               : null,
+          workMixId: d.workMixId ?? null,
           docUrl: d.docUrl || `https://docs.pdlc-compass.org/okrs/${d.code.toLowerCase()}`,
           actual: qIdx === 3 && (d.code === 'TTM' || d.code === 'TTE' || d.code === 'Q-GREEN') ? null : d.hist[qIdx],
           resultNote: '',
@@ -76,16 +83,16 @@ export function createInitialState(): AppState {
     });
   };
 
-  // Portfolios (2 portfolios * 3 OKRs = 6 OKRs)
+  // Portfolios (2 portfolios * 3 OKRs = 6 OKRs) — Work Mix assigned at Portfolio Goal level and cascades downward
   addHistory('portfolio', 'pf_consumer', [
-    { code: 'TTM', name: 'Time to Market (IDEATE+READY+IN PROGRESS)', unit: 'days', direction: 'lower', goal: 22, minExpected: 28, builtIn: true, hist: [31, 28, 25, null] },
-    { code: 'TTE', name: 'Time to Elaborate (IDEATE)', unit: 'days', direction: 'lower', goal: 5.5, minExpected: 7.5, builtIn: true, hist: [8.2, 7.1, 6.2, null] },
-    { code: 'REV-CONV', name: 'Digital Checkout Conversion Lift', unit: '%', direction: 'higher', goal: 4.5, minExpected: 3.0, hist: [2.4, 3.1, 3.8, 4.6] },
+    { code: 'TTM', name: 'Time to Market (IDEATE+READY+IN PROGRESS)', unit: 'days', direction: 'lower', goal: 22, minExpected: 28, builtIn: true, workMixId: 'simplification', hist: [31, 28, 25, null] },
+    { code: 'TTE', name: 'Time to Elaborate (IDEATE)', unit: 'days', direction: 'lower', goal: 5.5, minExpected: 7.5, builtIn: true, workMixId: 'simplification', hist: [8.2, 7.1, 6.2, null] },
+    { code: 'REV-CONV', name: 'Digital Checkout Conversion Lift', unit: '%', direction: 'higher', goal: 4.5, minExpected: 3.0, workMixId: 'strategic', hist: [2.4, 3.1, 3.8, 4.6] },
   ]);
   addHistory('portfolio', 'pf_platform', [
-    { code: 'TTM', name: 'Time to Market (IDEATE+READY+IN PROGRESS)', unit: 'days', direction: 'lower', goal: 24, minExpected: 30, builtIn: true, hist: [34, 31, 27, null] },
-    { code: 'TTE', name: 'Time to Elaborate (IDEATE)', unit: 'days', direction: 'lower', goal: 6.0, minExpected: 8.0, builtIn: true, hist: [8.8, 7.9, 6.8, null] },
-    { code: 'API-SLO', name: 'Core Platform Availability SLO', unit: '%', direction: 'higher', goal: 99.95, minExpected: 99.9, hist: [99.86, 99.9, 99.92, 99.96] },
+    { code: 'TTM', name: 'Time to Market (IDEATE+READY+IN PROGRESS)', unit: 'days', direction: 'lower', goal: 24, minExpected: 30, builtIn: true, workMixId: 'simplification', hist: [34, 31, 27, null] },
+    { code: 'TTE', name: 'Time to Elaborate (IDEATE)', unit: 'days', direction: 'lower', goal: 6.0, minExpected: 8.0, builtIn: true, workMixId: 'simplification', hist: [8.8, 7.9, 6.8, null] },
+    { code: 'API-SLO', name: 'Core Platform Availability SLO', unit: '%', direction: 'higher', goal: 99.95, minExpected: 99.9, workMixId: 'resilience', hist: [99.86, 99.9, 99.92, 99.96] },
   ]);
 
   // Journey Labs (3 labs -> 10 OKRs => Portfolio + Lab = 16 OKRs!)
@@ -126,7 +133,7 @@ export function createInitialState(): AppState {
 
   // Squads (5 squads -> 9 OKRs => total across all 4 levels = 6 + 10 + 8 + 9 = 33 OKRs!)
   addHistory('squad', 'sq_checkout', [
-    { code: 'CHK-SPD', name: 'Checkout Page Load P75', unit: 's', direction: 'lower', goal: 1.4, minExpected: 2.0, parentCode: 'PAY-AUTH', parentOwnerType: 'domain', parentOwnerId: 'dom_payments', hist: [2.4, 2.0, 1.6, 1.3] },
+    { code: 'CHK-SPD', name: 'Checkout Page Load P75', unit: 's', direction: 'lower', goal: 1.4, minExpected: 2.0, parentCode: 'PAY-AUTH', parentOwnerType: 'domain', parentOwnerId: 'dom_payments', workMixId: 'ktlo', hist: [2.4, 2.0, 1.6, 1.3] },
     { code: 'Q-GREEN', name: 'Squad Standard Green %', unit: '%', direction: 'higher', goal: 75, minExpected: 60, parentCode: 'PAY-AUTH', parentOwnerType: 'domain', parentOwnerId: 'dom_payments', hist: [38, 52, 71, null] },
   ]);
   addHistory('squad', 'sq_wallet', [
@@ -160,7 +167,7 @@ export function createInitialState(): AppState {
     view: 'qbr',
     currentUserId: 'admin',
     activeQuarter: curQ,
-    resultsQuarter: RESULTS_QUARTERS[RESULTS_QUARTERS.length - 1],
+    resultsQuarter: resultsQuarters[resultsQuarters.length - 1],
     qbrQuarter: curQ,
     qbrOkrScope: 'exec',
     resultsLevelFilter: 'all',
@@ -196,6 +203,7 @@ export function createInitialState(): AppState {
     activeDeliveryCheckItemId: null,
     stageGoals: JSON.parse(JSON.stringify(DEFAULT_STAGE_GOALS)),
     defaultStageProcedures: { portfolio: {}, lab: {}, domain: {}, squad: {} },
+    defaultRetrospectiveEvents: JSON.parse(JSON.stringify(DEFAULT_RETROSPECTIVE_EVENTS)),
     defaultWowVersionNames: {
       portfolio: 'Standard Portfolio Default',
       lab: 'Standard Journey Lab Default',
@@ -505,6 +513,7 @@ export function createInitialState(): AppState {
         parentWorkItemId: null,
         key: 'PF-12',
         title: 'Omnichannel Loyalty & Wallet Modernization',
+        workMix: 'simplification',
         versionName: 'Lean Guardrail Refresh',
         currentStage: 'released',
         status: 'Completed',
@@ -513,8 +522,8 @@ export function createInitialState(): AppState {
         targetEnd: '2026-11-15',
         dueDate: '2026-11-15',
         resolutionDate: '2026-11-10',
-        primaryKpiId: 'k_portfolio_pf_consumer_Q42026_REV-CONV',
-        secondaryKpiIds: ['k_portfolio_pf_consumer_Q42026_TTM'],
+        primaryKpiId: `k_portfolio_pf_consumer_${curQSlug}_REV-CONV`,
+        secondaryKpiIds: [`k_portfolio_pf_consumer_${curQSlug}_TTM`],
         durations: { intake: 3, backlog: 4, ideate: 5.0, ready: 4.0, in_progress: 11.0, done: 2.0, released: 1.5 },
         checkRatings: fillStageRatings('portfolio', { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'amber', done: 'green', released: 'green' }),
         stageRag: { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'amber', done: 'green', released: 'green' },
@@ -532,6 +541,7 @@ export function createInitialState(): AppState {
         parentWorkItemId: null,
         key: 'PF-19',
         title: 'Zero-Trust API Gateway Consolidation',
+        workMix: 'resilience',
         versionName: 'Zero-Trust Platform Baseline',
         currentStage: 'in_progress',
         status: 'In Flight',
@@ -540,7 +550,7 @@ export function createInitialState(): AppState {
         targetEnd: '2026-12-20',
         dueDate: '2026-12-20',
         resolutionDate: '',
-        primaryKpiId: 'k_portfolio_pf_platform_Q42026_API-SLO',
+        primaryKpiId: `k_portfolio_pf_platform_${curQSlug}_API-SLO`,
         secondaryKpiIds: [],
         durations: { intake: 2, backlog: 5, ideate: 5.5, ready: 4.0, in_progress: 9.0, done: 0, released: 0 },
         checkRatings: fillStageRatings('portfolio', { intake: 'green', backlog: 'amber', ideate: 'green', ready: 'green', in_progress: 'amber', done: 'amber', released: 'amber' }),
@@ -565,8 +575,8 @@ export function createInitialState(): AppState {
         targetEnd: '2026-10-30',
         dueDate: '2026-10-30',
         resolutionDate: '2026-10-25',
-        primaryKpiId: 'k_lab_lab_purchase_Q42026_CHK-DROP',
-        secondaryKpiIds: ['k_lab_lab_purchase_Q42026_TTM'],
+        primaryKpiId: `k_lab_lab_purchase_${curQSlug}_CHK-DROP`,
+        secondaryKpiIds: [`k_lab_lab_purchase_${curQSlug}_TTM`],
         durations: { intake: 2, backlog: 3, ideate: 4.0, ready: 3.5, in_progress: 9.5, done: 1.5, released: 1.0 },
         checkRatings: fillStageRatings('lab', { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'green', done: 'green', released: 'green' }),
         stageRag: { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'green', done: 'green', released: 'green' },
@@ -592,7 +602,7 @@ export function createInitialState(): AppState {
         targetEnd: '2026-12-10',
         dueDate: '2026-12-10',
         resolutionDate: '',
-        primaryKpiId: 'k_lab_lab_purchase_Q42026_CHK-DROP',
+        primaryKpiId: `k_lab_lab_purchase_${curQSlug}_CHK-DROP`,
         secondaryKpiIds: [],
         durations: { intake: 2, backlog: 4, ideate: 5.5, ready: 4.5, in_progress: 10.0, done: 0, released: 0 },
         checkRatings: fillStageRatings('lab', { intake: 'green', backlog: 'green', ideate: 'amber', ready: 'amber', in_progress: 'red', done: 'amber', released: 'amber' }),
@@ -617,7 +627,7 @@ export function createInitialState(): AppState {
         targetEnd: '2026-11-05',
         dueDate: '2026-11-05',
         resolutionDate: '2026-11-03',
-        primaryKpiId: 'k_lab_lab_core_Q42026_P95-LAT',
+        primaryKpiId: `k_lab_lab_core_${curQSlug}_P95-LAT`,
         secondaryKpiIds: [],
         durations: { intake: 2, backlog: 3, ideate: 4.5, ready: 3.5, in_progress: 10.5, done: 2.0, released: 1.0 },
         checkRatings: fillStageRatings('lab', { intake: 'green', backlog: 'green', ideate: 'green', ready: 'amber', in_progress: 'green', done: 'green', released: 'green' }),
@@ -642,8 +652,8 @@ export function createInitialState(): AppState {
         targetEnd: '2026-10-20',
         dueDate: '2026-10-20',
         resolutionDate: '2026-10-18',
-        primaryKpiId: 'k_domain_dom_payments_Q42026_PAY-AUTH',
-        secondaryKpiIds: ['k_domain_dom_payments_Q42026_PAY-ERR'],
+        primaryKpiId: `k_domain_dom_payments_${curQSlug}_PAY-AUTH`,
+        secondaryKpiIds: [`k_domain_dom_payments_${curQSlug}_PAY-ERR`],
         durations: { intake: 1.5, backlog: 2, ideate: 3.5, ready: 3.0, in_progress: 8.5, done: 1.5, released: 1.0 },
         checkRatings: fillStageRatings('domain', { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'green', done: 'green', released: 'green' }),
         stageRag: { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'green', done: 'green', released: 'green' },
@@ -667,7 +677,7 @@ export function createInitialState(): AppState {
         targetEnd: '2026-10-15',
         dueDate: '2026-10-15',
         resolutionDate: '2026-10-12',
-        primaryKpiId: 'k_squad_sq_checkout_Q42026_CHK-SPD',
+        primaryKpiId: `k_squad_sq_checkout_${curQSlug}_CHK-SPD`,
         secondaryKpiIds: [],
         durations: { intake: 1, backlog: 1.5, ideate: 3.0, ready: 2.0, in_progress: 6.5, done: 1.0, released: 1.0 },
         checkRatings: fillStageRatings('squad', { intake: 'green', backlog: 'green', ideate: 'green', ready: 'green', in_progress: 'green', done: 'green', released: 'green' }),
@@ -683,6 +693,7 @@ export function createInitialState(): AppState {
       { id: 'act_2', level: 'lab', unitId: 'lab_acquire', stageId: 'ready', text: 'Adopt Three Amigos edge-case checklist before READY exit', owner: 'Nadia Okafor', targetDate: '2026-12-10', status: 'open' },
       { id: 'act_3', level: 'portfolio', unitId: 'pf_consumer', stageId: 'ideate', text: 'Include Legal & Privacy sign-off in Lean Business Case kickoff', owner: 'Claire Bennett (PMO)', targetDate: '2026-12-12', status: 'open' },
     ],
+    workMixCategories: DEFAULT_WORK_MIX_CATEGORIES.map((c) => ({ ...c })),
     quarterlyKpis,
   };
 }

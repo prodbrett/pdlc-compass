@@ -63,7 +63,7 @@ const ActiveView: React.FC = () => {
 };
 
 const Shell: React.FC = () => {
-  const { toast } = useApp();
+  const { toast, dismissToast } = useApp();
   return (
     <div className="app-shell">
       <Sidebar />
@@ -77,8 +77,16 @@ const Shell: React.FC = () => {
       <QuickJumpModal />
       <UserSwitcherModal />
       {toast && (
-        <div className="toast" data-testid="toast" role="status">
-          {toast}
+        <div className="toast" data-testid="toast" role="status" aria-live="polite">
+          <span>{toast}</span>
+          <button
+            type="button"
+            className="toast-close"
+            aria-label="Dismiss notification"
+            onClick={dismissToast}
+          >
+            ✕
+          </button>
         </div>
       )}
     </div>

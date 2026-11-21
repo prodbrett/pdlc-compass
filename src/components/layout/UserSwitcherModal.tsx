@@ -44,7 +44,18 @@ export const UserSwitcherModal: React.FC = () => {
       }}
     >
       {userSwitcherOpen && (
-        <div className="qj-modal" role="dialog" aria-label="Switch Active User">
+        <div
+          className="qj-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Switch Active User"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              handleClose();
+            }
+          }}
+        >
           <div className="qj-head">
             <span>👤</span>
             <input

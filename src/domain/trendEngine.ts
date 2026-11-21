@@ -22,6 +22,11 @@ import {
   getUnitHealthchecks,
 } from '@/domain/orgHelpers';
 import { getTtmTteTargets } from '@/domain/kpiEngine';
+import {
+  computeStageCausalityDiagnostics,
+  getWorkItemPortfolioId,
+  type StageCausalityDiagnostics,
+} from '@/domain/workItemEngine';
 
 export interface TrendSeriesPoint {
   recordedAt: string;
@@ -49,6 +54,7 @@ export interface TrendsData {
   versions: ApproachVersion[];
   resolvedItems: WorkItem[];
   kpi: ReturnType<typeof getTtmTteTargets>;
+  causality: StageCausalityDiagnostics;
 }
 
 export function resolveTrendsData(state: AppState): TrendsData {
@@ -171,6 +177,24 @@ export function resolveTrendsData(state: AppState): TrendsData {
   const kpi = getTtmTteTargets(state, kpiAnchorLevel, kpiAnchorUnitId);
   const scopeName = scopeUnit ? scopeUnit.name : 'All Portfolios';
 
+  const scopedDeliverables = state.workItems.filter((w) => {
+    if (s.squadId !== 'all') return w.level === 'squad' && w.unitId === s.squadId;
+    if (s.domainId !== 'all') {
+      if (w.level === 'domain' && w.unitId === s.domainId) return true;
+      const sqIds = new Set(getSquadsForScope(state, s.portfolioId, s.labId, s.domainId).map((x) => x.id));
+      return w.level === 'squad' && sqIds.has(w.unitId);
+    }
+    if (s.labId !== 'all') {
+      if (w.level === 'lab' && w.unitId === s.labId) return true;
+      const domIds = new Set(getDomainsForScope(state, s.portfolioId, s.labId).map((x) => x.id));
+      const sqIds = new Set(getSquadsForScope(state, s.portfolioId, s.labId, 'all').map((x) => x.id));
+      return (w.level === 'domain' && domIds.has(w.unitId)) || (w.level === 'squad' && sqIds.has(w.unitId));
+    }
+    if (s.portfolioId !== 'all') return getWorkItemPortfolioId(state, w) === s.portfolioId;
+    return true;
+  });
+  const causality = computeStageCausalityDiagnostics(state, scopedDeliverables);
+
   return {
     scopeLevel,
     scopeUnit,
@@ -186,5 +210,6 @@ export function resolveTrendsData(state: AppState): TrendsData {
     versions,
     resolvedItems,
     kpi,
+    causality,
   };
 }

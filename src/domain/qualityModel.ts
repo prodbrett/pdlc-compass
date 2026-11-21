@@ -1,12 +1,16 @@
 import type {
+  AppState,
+  BaseOrgUnit,
   ImprovementAction,
   OrgLevel,
   RaciValue,
   RagDistribution,
   RagScore,
+  StageDefinition,
   StageId,
+  StageProcedure,
 } from '@/types/pdlc';
-import { STAGES, STANDARD_CHECKS } from '@/data/framework';
+import { SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
 
 export function computeRagDistFromCounts(green: number, amber: number, red: number): RagDistribution {
   const total = green + amber + red;
@@ -171,7 +175,10 @@ export function isImprovementActionOverdue(a: ImprovementAction, todayIso = '202
 
 export function parseQuarterLabel(qStr: string): { q: number; year: number } {
   const m = String(qStr || '').match(/^Q([1-4])\s+(\d{4})$/);
-  if (!m) return { q: 4, year: 2026 };
+  if (!m) {
+    const now = new Date();
+    return { q: Math.floor(now.getMonth() / 3) + 1, year: now.getFullYear() };
+  }
   return { q: parseInt(m[1], 10), year: parseInt(m[2], 10) };
 }
 
@@ -191,4 +198,81 @@ export function getQuarterForIsoDate(isoDate?: string | null): string | null {
   const mo = parseInt(parts[1], 10);
   if (!yr || !mo) return null;
   return `Q${Math.floor((mo - 1) / 3) + 1} ${yr}`;
+}
+
+export const ACTION_WIP_LIMIT = 3;
+
+export interface StageProcessWeight {
+  stageId: StageId;
+  aCount: number;
+  rCount: number;
+  cCount: number;
+  iCount: number;
+  activeCount: number;
+  sopStepCount: number;
+  hasConsultationBloat: boolean;
+  isHeavyProcess: boolean;
+  warnings: string[];
+  levelRag: RagScore;
+}
+
+export interface UnitProcessWeightSummary {
+  stages: Array<StageProcessWeight & { stage: StageDefinition }>;
+  bloatedStages: Array<StageProcessWeight & { stage: StageDefinition }>;
+  heavyStages: Array<StageProcessWeight & { stage: StageDefinition }>;
+  flaggedStages: Array<StageProcessWeight & { stage: StageDefinition }>;
+  avgActiveRoles: number;
+}
+
+export function analyzeStageProcessWeight(
+  stageId: StageId,
+  proc: StageProcedure
+): StageProcessWeight {
+  const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
+  const values = Object.values(proc.raci || {});
+  const aCount = values.filter((v) => v === 'A').length;
+  const rCount = values.filter((v) => v === 'R').length;
+  const cCount = values.filter((v) => v === 'C').length;
+  const iCount = values.filter((v) => v === 'I').length;
+  const activeCount = aCount + rCount + cCount;
+  const sopStepCount = (sop?.steps?.length || 0) + (sop?.checklist?.length || 0);
+  const hasConsultationBloat = cCount >= 3 || rCount + cCount >= 5;
+  const isHeavyProcess = sopStepCount >= 7 || activeCount >= 5;
+  const warnings: string[] = [];
+  if (cCount >= 3) warnings.push(`Consultation bloat (${cCount} C roles)`);
+  if (rCount + cCount >= 5) warnings.push(`High handoff load (${rCount} R + ${cCount} C)`);
+  if (sopStepCount >= 7) warnings.push(`Heavy SOP (${sopStepCount} steps/checks)`);
+  const levelRag: RagScore = warnings.length >= 2 ? 'red' : warnings.length === 1 ? 'amber' : 'green';
+  return {
+    stageId,
+    aCount,
+    rCount,
+    cCount,
+    iCount,
+    activeCount,
+    sopStepCount,
+    hasConsultationBloat,
+    isHeavyProcess,
+    warnings,
+    levelRag,
+  };
+}
+
+export function computeUnitProcessWeightSummary(
+  state: AppState,
+  level: OrgLevel,
+  unit: BaseOrgUnit,
+  resolveProcedure: (state: AppState, level: OrgLevel, unit: BaseOrgUnit, stageId: StageId) => StageProcedure
+): UnitProcessWeightSummary {
+  const stages = STAGES.map((st) => ({
+    stage: st,
+    ...analyzeStageProcessWeight(st.id, resolveProcedure(state, level, unit, st.id)),
+  }));
+  const bloatedStages = stages.filter((s) => s.hasConsultationBloat);
+  const heavyStages = stages.filter((s) => s.isHeavyProcess);
+  const flaggedStages = stages.filter((s) => s.warnings.length > 0);
+  const avgActiveRoles = +(
+    stages.reduce((acc, s) => acc + s.activeCount, 0) / Math.max(1, stages.length)
+  ).toFixed(1);
+  return { stages, bloatedStages, heavyStages, flaggedStages, avgActiveRoles };
 }

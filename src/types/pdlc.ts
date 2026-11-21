@@ -14,7 +14,15 @@ export type OrgLevel = 'portfolio' | 'lab' | 'domain' | 'squad';
 export type RaciValue = 'A' | 'R' | 'C' | 'I' | '';
 export type DeviationStatus = 'pending_pmo' | 'escalated_coo' | 'approved_coo' | 'rejected';
 export type OutcomeRating = 'exceeded' | 'met' | 'on_track' | 'partial' | 'missed';
+export type WorkMixCategory = string;
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+export interface WorkMixCategoryDef {
+  id: string;
+  label: string;
+  icon: string;
+  badgeClass?: string;
+}
 
 export type ViewId =
   | 'qbr'
@@ -74,10 +82,26 @@ export interface StandardCheck {
   red: string;
 }
 
+export interface AgileEventLink {
+  type: 'internal' | 'external';
+  viewId?: ViewId;
+  url?: string;
+  label?: string;
+}
+
+export interface AgileEventDefinition {
+  name: string;
+  cadence?: string;
+  purpose?: string;
+  docUrl?: string;
+  link?: AgileEventLink | null;
+}
+
 export interface StageProcedure {
   name: string;
   sopId: string;
   docUrl?: string;
+  agileEvent?: AgileEventDefinition;
   isCustom: boolean;
   raci: Record<string, RaciValue>;
   notes: Record<string, string>;
@@ -100,6 +124,7 @@ export interface BaseOrgUnit {
   blueprintAssignments: Record<string, string>;
   nonBlueprintRoles: NonBlueprintRole[];
   stageProcedures?: Partial<Record<StageId, StageProcedure>>;
+  retrospectiveEvent?: AgileEventDefinition;
   isDefault?: boolean;
 }
 
@@ -130,6 +155,7 @@ export interface QuarterlyKpiItem {
   minExpected: number;
   builtIn?: boolean;
   parentKpiRef?: string | null;
+  workMixId?: string | null;
   docUrl?: string | null;
   actual?: number | null;
   resultNote?: string;
@@ -201,6 +227,7 @@ export interface WorkItem {
   parentWorkItemId: string | null;
   key: string;
   title: string;
+  workMix?: WorkMixCategory | null;
   versionName: string;
   currentStage: StageId;
   status: 'Completed' | 'In Flight';
@@ -230,6 +257,7 @@ export interface ImprovementAction {
   targetDate: string;
   status: 'open' | 'done';
   sourceWorkItemKey?: string;
+  verifiedImpact?: string;
 }
 
 export interface ResultsSnapshot {
@@ -314,6 +342,7 @@ export interface AppState {
   activeDeliveryCheckItemId: string | null;
   stageGoals: Record<OrgLevel, Record<StageId, string>>;
   defaultStageProcedures: Record<OrgLevel, Partial<Record<StageId, StageProcedure>>>;
+  defaultRetrospectiveEvents: Record<OrgLevel, AgileEventDefinition>;
   defaultWowVersionNames: Record<OrgLevel, string>;
   portfolios: Portfolio[];
   journeyLabs: JourneyLab[];
@@ -325,4 +354,5 @@ export interface AppState {
   approachVersions: ApproachVersion[];
   workItems: WorkItem[];
   improvementActions: ImprovementAction[];
+  workMixCategories: WorkMixCategoryDef[];
 }

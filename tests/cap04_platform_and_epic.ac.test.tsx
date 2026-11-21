@@ -5,6 +5,7 @@ import App from '@/App';
 import { STATE_STORAGE_KEY } from '@/domain/storage';
 import { computeQbrData, buildQbrPresentationHtml } from '@/domain/qbrEngine';
 import { createInitialState } from '@/data/seedData';
+import { CURRENT_QUARTER, QUARTERS, RESULTS_QUARTERS } from '@/data/framework';
 
 describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21) — AC Test Pack', () => {
   it('AC-BE-01.3: All 16 sidebar views render non-empty content with at most one #pageScopeBar and zero errors', async () => {
@@ -249,5 +250,47 @@ describe('BE-01 & CAP-04: Cross-Cutting Platform Experience (FEAT-16 .. FEAT-21)
     // 4. Deliverables & Jira Import KPI cards
     await user.click(screen.getByRole('button', { name: /Deliverables & Jira Import/i }));
     assertKpiPairsAndConcisePills();
+  });
+
+  it('AC-FEAT-25.3: Quarter selectors across QBR, Goals Healthcheck, and Quarterly Goals & Alignment reflect dynamic quarter windows and relative offset labels', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. QBR quarter selector lists RESULTS_QUARTERS with (-3Q)..(Current)
+    const qbrSelect = screen.getByLabelText(/QBR Quarter/i) as HTMLSelectElement;
+    expect(qbrSelect.value).toBe(CURRENT_QUARTER);
+    const qbrOptions = Array.from(qbrSelect.options).map((o) => o.textContent);
+    expect(qbrOptions).toEqual([
+      `${RESULTS_QUARTERS[0]} (-3Q)`,
+      `${RESULTS_QUARTERS[1]} (-2Q)`,
+      `${RESULTS_QUARTERS[2]} (-1Q)`,
+      `${RESULTS_QUARTERS[3]} (Current)`,
+    ]);
+
+    // 2. Goals Healthcheck quarter selector lists RESULTS_QUARTERS with (-3Q)..(Current)
+    await user.click(screen.getByRole('button', { name: /Goals Healthcheck/i }));
+    const resultsSelect = screen.getByLabelText(/Goals Quarter/i) as HTMLSelectElement;
+    expect(resultsSelect.value).toBe(CURRENT_QUARTER);
+    const resultsOptions = Array.from(resultsSelect.options).map((o) => o.textContent);
+    expect(resultsOptions).toEqual([
+      `${RESULTS_QUARTERS[0]} (-3Q)`,
+      `${RESULTS_QUARTERS[1]} (-2Q)`,
+      `${RESULTS_QUARTERS[2]} (-1Q)`,
+      `${RESULTS_QUARTERS[3]} (Current)`,
+    ]);
+
+    // 3. Quarterly Goals & Alignment quarter selector lists QUARTERS with (Current)..(+5Q)
+    await user.click(screen.getByRole('button', { name: /Quarterly Goals & Alignment/i }));
+    const planSelect = screen.getByLabelText(/Planning Quarter/i) as HTMLSelectElement;
+    expect(planSelect.value).toBe(CURRENT_QUARTER);
+    const planOptions = Array.from(planSelect.options).map((o) => o.textContent);
+    expect(planOptions).toEqual([
+      `${QUARTERS[0]} (Current)`,
+      `${QUARTERS[1]} (+1Q)`,
+      `${QUARTERS[2]} (+2Q)`,
+      `${QUARTERS[3]} (+3Q)`,
+      `${QUARTERS[4]} (+4Q)`,
+      `${QUARTERS[5]} (+5Q)`,
+    ]);
   });
 });

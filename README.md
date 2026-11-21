@@ -104,11 +104,14 @@ The interactive prototype is completely self-contained and requires no build ste
 - [ ] **ToDo: Role-Based Access Control (RBAC)** — Enforce granular view, edit, and governance approval permissions (e.g., PMO → COO approvals, Default Blueprint administration, team-scoped healthchecks) based on the active logged-in user's role and Administrator privileges
 - [ ] **ToDo: Inline Help Documentation** — Contextual in-app help guides, metric & formula explainers, and a slide-over Help reference drawer for every screen
 - [ ] **ToDo: Dynamic Highlighting of Pages for Current User's Role** — Visually highlight and recommend sidebar views and workflows tailored to the currently logged-in user's role
-- [ ] **ToDo: Mapping of Pages to Support Agile Events** — Map and group PDLC Compass screens to standard Agile events and ceremonies (QBR / Big Room Planning, Delivery Review, Ways of Working Retrospective, Three Amigos Refinement, Community of Practice Sync)
+- [x] **Mapping of Pages to Support Agile Events (`FEAT-29`)** — Define a Key Agile Event (with cadence and internal in-app page or external URL deep-linking) alongside each PDLC stage SOP, plus a configurable All-Stages Retrospective Event across Ways of Working, Ways of Working & Stage Goals, and Playbooks
 - [ ] **ToDo: Security Review** — Audit CSV/JSON import sanitization, HTML presentation export escaping, external documentation URL validation, and dependency security
 - [ ] **ToDo: Accessibility Review** — Conduct a full WCAG 2.1 AA/AAA accessibility audit across keyboard navigation, focus management, ARIA semantics, and SVG chart accessibility
 - [ ] **ToDo: Design Review** — End-to-end Atlassian Design System (ADS) review of spacing density, typography hierarchy, responsive layouts, and Light/Dark theme consistency
-- [ ] **ToDo: Dynamic Quarter Calculation** — Dynamically calculate the active quarter, historical results window, and forward planning quarters from the current date instead of static quarter definitions
+- [x] Dynamic Quarter Calculation — Dynamically calculate the active quarter, historical results window, and forward planning quarters from the current date instead of static quarter definitions
+- [x] Outcome Hit-Rate & Work Mix (`Strategic` / `Simplification` / `Resilience` / `KTLO`) on Deliverables + QBR — Classify deliverables by investment category and surface Outcome Hit-Rate alongside Work Mix distribution on Deliverables and QBR to answer *"Are we doing the right balance of work, and is it moving KPIs?"*
+- [x] Stage-to-Outcome & Stage-to-TTM Diagnostic Callouts — Surface automated diagnostic callouts on Delivery Reviews and Ways of Working Improvement proving causality between `IDEATE` quality → Outcome success, and `READY` / `IN PROGRESS` quality → TTM speed
+- [x] Simplification Tracking (Process Weight / Consultation Bloat Warnings + Action WIP Guard + Verified Action Impact) — Embed *"simplifying as we go"* and *"getting better as we go"* directly into periodic Ways of Working and healthcheck rituals
 
 ---
 

@@ -107,4 +107,78 @@ describe('CAP-02: Inspect & Adapt (FEAT-09 .. FEAT-11) — AC Test Pack', () => 
     await user.click(screen.getByRole('button', { name: /Expand All/i }));
     expect(document.querySelectorAll('[data-testid="results-team-table"]').length).toBeGreaterThan(0);
   });
+
+  it('AC-FEAT-27.1..27.3: Simplification Tracking surfaces Process Weight banner, enforces Action WIP Guard (>3), and persists Verified Action Impact', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Ways of Working displays Process Weight & Consultation Bloat banner
+    await user.click(screen.getByRole('button', { name: /^🧭\s*Ways of Working$|^Ways of Working$/i }));
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+    const pwBanner = screen.getByTestId('process-weight-banner');
+    expect(pwBanner).toBeInTheDocument();
+    expect(pwBanner.textContent).toMatch(/Process Weight & Simplification Check/i);
+
+    // 2. Ways of Working Healthcheck enforces Action WIP Guard (> 3 open actions)
+    await user.click(screen.getAllByRole('button', { name: /Ways of Working Healthcheck/i })[0]);
+    await user.click(screen.getByRole('button', { name: /Checkout Squad/i }));
+    expect(screen.getByTestId('action-wip-badge').textContent).toMatch(/Action WIP: 1 \/ 3/i);
+    expect(screen.queryByTestId('action-wip-warning')).toBeNull();
+
+    const actInput = screen.getByPlaceholderText(/Introduce 3-Amigos slicing/i);
+    const addBtn = screen.getByRole('button', { name: /\+ Add Action/i });
+    for (const txt of ['Simplify READY checklist', 'Drop redundant weekly sync', 'Automate smoke deploy']) {
+      await user.type(actInput, txt);
+      await user.click(addBtn);
+    }
+    expect(screen.getByTestId('action-wip-badge').textContent).toMatch(/Action WIP: 4 \/ 3/i);
+    expect(screen.getByTestId('action-wip-warning')).toBeInTheDocument();
+
+    // 3. Mark carried-forward action Done and capture Verified Impact -> propagates to Ways of Working Improvement
+    const carriedCheckbox = screen.getByRole('checkbox', { name: /Keep PR review turnaround under 4h/i });
+    await user.click(carriedCheckbox);
+    const impactInput = screen.getByTestId('verified-impact-input-act_1');
+    await user.clear(impactInput);
+    await user.type(impactInput, 'PR review fell to 3.1h and IN PROGRESS turned Green');
+
+    await user.click(screen.getByRole('button', { name: /Ways of Working Improvement/i }));
+    await user.selectOptions(screen.getByLabelText(/Portfolio scope/i), 'pf_consumer');
+    await user.selectOptions(screen.getByLabelText(/Journey Lab scope/i), 'lab_purchase');
+    await user.selectOptions(screen.getByLabelText(/Domain scope/i), 'dom_payments');
+    await user.selectOptions(screen.getByLabelText(/Squad scope/i), 'sq_checkout');
+    expect(screen.getByTestId('verified-impact-display-act_1').textContent).toMatch(
+      /PR review fell to 3\.1h and IN PROGRESS turned Green/i
+    );
+  });
+
+  it('Usability P0/P1: Delivery Healthcheck exposes Outcome Rating & Duration labels + sticky save bar, toasts are dismissible, and Quick Jump supports keyboard Enter navigation', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // 1. Open Delivery Healthcheck -> verify Outcome Rating control, Duration labels & sticky save bar
+    await user.click(screen.getByRole('button', { name: /Delivery Healthcheck/i }));
+    await user.click(screen.getByRole('button', { name: /Expand All/i }));
+    const hcButtons = screen.getAllByRole('button', { name: /✅ Healthcheck/i });
+    await user.click(hcButtons[0]);
+
+    const outcomeSel = screen.getByLabelText(/Outcome Rating/i) as HTMLSelectElement;
+    expect(outcomeSel).toBeInTheDocument();
+    await user.selectOptions(outcomeSel, 'partial');
+    expect(outcomeSel.value).toBe('partial');
+    expect(screen.getAllByLabelText(/Duration \(days\):/i).length).toBe(7);
+    expect(screen.getByTestId('sticky-save-bar')).toBeInTheDocument();
+
+    // Save via sticky bottom bar and verify toast can be manually dismissed
+    await user.click(screen.getByRole('button', { name: /Save Changes/i }));
+    expect(screen.getByTestId('toast')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Dismiss notification/i }));
+    expect(screen.queryByTestId('toast')).not.toBeInTheDocument();
+
+    // 2. Quick Jump keyboard navigation works without mouse
+    await user.click(screen.getByRole('button', { name: /Quick Jump/i }));
+    const qjInput = screen.getByLabelText(/Quick Jump search/i);
+    await user.type(qjInput, 'Playbooks');
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { name: /Playbooks/i })).toBeInTheDocument();
+  });
 });

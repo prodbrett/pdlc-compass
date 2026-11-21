@@ -256,6 +256,87 @@ export const TrendsView: React.FC = () => {
         )}
       </div>
 
+      {/* Stage-to-Outcome & Stage-to-TTM Causality Diagnostic Callouts */}
+      <div className="card metric-section-wow" data-testid="stage-causality-callout" style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <MetricPillarPill pillar="wow" />
+            <MetricPillarPill pillar="delivery" />
+            <MetricPillarPill pillar="goals" />
+            <h3 className="card-title" style={{ margin: 0 }}>
+              🔬 Stage-to-Outcome &amp; Stage-to-TTM Causality Diagnostics
+            </h3>
+          </div>
+          <span className="badge badge-standard">{td.causality.sampleCount} scoped deliverables analyzed</span>
+        </div>
+        <div className="two-col">
+          <div className="sop-box" data-testid="diagnostic-ideate-outcome" style={{ borderLeft: '4px solid var(--pillar-goals)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+              <strong style={{ fontSize: 12.5 }}>💡 IDEATE Quality → Outcome Success</strong>
+              <RagBadge
+                rag={td.causality.ideateToOutcome.greenIdeateHitRatePct >= td.causality.ideateToOutcome.weakIdeateHitRatePct ? 'green' : 'amber'}
+                label={`${td.causality.ideateToOutcome.greenIdeateHitRatePct}% vs ${td.causality.ideateToOutcome.weakIdeateHitRatePct}% Hit-Rate`}
+              />
+            </div>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+              Deliverables with <strong>Green IDEATE</strong> quality achieved <strong>Met / Exceeded</strong> outcomes{' '}
+              <strong>{td.causality.ideateToOutcome.greenIdeateHitRatePct}%</strong> of the time (
+              {td.causality.ideateToOutcome.greenIdeateSuccess}/{td.causality.ideateToOutcome.greenIdeateTotal}, avg TTE{' '}
+              {td.causality.ideateToOutcome.greenIdeateAvgTte}d), compared to{' '}
+              <strong>{td.causality.ideateToOutcome.weakIdeateHitRatePct}%</strong> (
+              {td.causality.ideateToOutcome.weakIdeateSuccess}/{td.causality.ideateToOutcome.weakIdeateTotal}, avg TTE{' '}
+              {td.causality.ideateToOutcome.weakIdeateAvgTte}d) when IDEATE was Amber/Red.
+            </div>
+          </div>
+          <div className="sop-box" data-testid="diagnostic-ready-ttm" style={{ borderLeft: '4px solid var(--pillar-delivery)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+              <strong style={{ fontSize: 12.5 }}>⚡ READY + IN PROGRESS Quality → TTM Speed</strong>
+              <RagBadge
+                rag={
+                  td.causality.execToTtm.greenExecAvgTtm <= td.causality.execToTtm.weakExecAvgTtm ||
+                  !td.causality.execToTtm.weakExecTotal
+                    ? 'green'
+                    : 'amber'
+                }
+                label={`${td.causality.execToTtm.greenExecAvgTtm}d vs ${td.causality.execToTtm.weakExecAvgTtm}d Avg TTM`}
+              />
+            </div>
+            <div style={{ fontSize: 12.5, lineHeight: 1.5, color: 'var(--text-muted)' }}>
+              Deliverables with <strong>Green READY &amp; IN PROGRESS</strong> averaged{' '}
+              <strong>{td.causality.execToTtm.greenExecAvgTtm}d TTM</strong> (
+              {td.causality.execToTtm.greenExecOnTimePct}% on-time across {td.causality.execToTtm.greenExecTotal} items) vs.{' '}
+              <strong>{td.causality.execToTtm.weakExecAvgTtm}d TTM</strong> (
+              {td.causality.execToTtm.weakExecOnTimePct}% on-time across {td.causality.execToTtm.weakExecTotal} items) with
+              Amber/Red execution
+              {td.causality.execToTtm.ttmSavedDays > 0 && (
+                <>
+                  {' '}
+                  — <strong>{td.causality.execToTtm.ttmSavedDays}d faster TTM</strong>
+                </>
+              )}
+              .
+            </div>
+          </div>
+        </div>
+        {firstPt && latestPt && (
+          <div style={{ marginTop: 10, paddingTop: 8, borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text-muted)' }}>
+            📈 Longitudinal trajectory: as standard Green RAG shifted from{' '}
+            <strong>
+              {firstPt.dist.greenPct}% → {latestPt.dist.greenPct}%
+            </strong>
+            , TTM moved from{' '}
+            <strong>
+              {firstPt.ttmDays}d → {latestPt.ttmDays}d
+            </strong>{' '}
+            and TTE moved from{' '}
+            <strong>
+              {firstPt.tteDays}d → {latestPt.tteDays}d
+            </strong>
+            .
+          </div>
+        )}
+      </div>
+
       {/* Active Improvement Actions */}
       <div className="card" style={{ marginBottom: 16, borderLeft: '4px solid var(--violet)' }}>
         <h3 className="card-title">🎯 Active Improvement Actions ({openCount} Open{stageObj ? ` · ${stageObj.code}` : ''})</h3>
@@ -265,18 +346,25 @@ export const TrendsView: React.FC = () => {
               const u = getUnitsForLevel(state, a.level).find((x) => x.id === a.unitId);
               const overdue = isImprovementActionOverdue(a);
               return (
-                <label key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-canvas)' }}>
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>
-                    <input type="checkbox" checked={a.status === 'done'} onChange={(e) => toggleImprovementAction(a.id, e.target.checked)} />
-                    <span className="badge badge-standard">{a.stageId.toUpperCase().replace('_', ' ')}</span>
-                    {isAggregated && u && <strong>{u.name}:</strong>}
-                    <span>{a.text}</span>
-                  </span>
-                  <span style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
-                    {a.owner} · {a.targetDate}{' '}
-                    {a.status === 'done' ? <RagBadge rag="green" label="Done" /> : overdue ? <RagBadge rag="red" label="Overdue" /> : <RagBadge rag="amber" label="Open" />}
-                  </span>
-                </label>
+                <div key={a.id} style={{ padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-canvas)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, cursor: 'pointer', flexWrap: 'wrap' }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>
+                      <input type="checkbox" checked={a.status === 'done'} onChange={(e) => toggleImprovementAction(a.id, e.target.checked)} />
+                      <span className="badge badge-standard">{a.stageId.toUpperCase().replace('_', ' ')}</span>
+                      {isAggregated && u && <strong>{u.name}:</strong>}
+                      <span>{a.text}</span>
+                    </span>
+                    <span style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
+                      {a.owner} · {a.targetDate}{' '}
+                      {a.status === 'done' ? <RagBadge rag="green" label="Done" /> : overdue ? <RagBadge rag="red" label="Overdue" /> : <RagBadge rag="amber" label="Open" />}
+                    </span>
+                  </label>
+                  {a.status === 'done' && a.verifiedImpact && (
+                    <div data-testid={`verified-impact-display-${a.id}`} style={{ paddingLeft: 24, fontSize: 11.5, color: 'var(--green-text)', fontWeight: 600 }}>
+                      ✓ Verified Impact: {a.verifiedImpact}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

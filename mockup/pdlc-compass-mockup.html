@@ -200,6 +200,15 @@
       .sidebar:not(.force-open) .nav-btn { justify-content: center; padding: 8px 0; }
       .sidebar:not(.force-open) .sidebar-toggle { margin-left: 0; }
     }
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    @media (max-width: 1100px) {
+      .kpi-grid, .hierarchy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 768px) {
+      .kpi-grid, .two-col, .hierarchy-grid { grid-template-columns: 1fr; }
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
     .brand-icon {
       width: 30px; height: 30px; border-radius: 6px;
@@ -846,6 +855,10 @@ document.addEventListener('mouseout', (e) => {
 });
 
 // ==================== STAGES, BLUEPRINT ROLES, STAGE GOALS, CHECKS & SOPS ====================
+function getCurrentQuarter(refDate = new Date()) {
+  const qNum = Math.floor(refDate.getMonth() / 3) + 1;
+  return `Q${qNum} ${refDate.getFullYear()}`;
+}
 function buildPlanningQuarters(aheadCount = 5, refDate = new Date()) {
   const startQ = Math.floor(refDate.getMonth() / 3); // 0..3
   const startYear = refDate.getFullYear();
@@ -870,6 +883,13 @@ function buildResultsQuarters(pastCount = 3, refDate = new Date()) {
   }
   return out;
 }
+const DEFAULT_WORK_MIX_CATEGORIES = [
+  { id: 'strategic', label: 'Strategic', icon: '🚀', badgeClass: 'badge-approved' },
+  { id: 'simplification', label: 'Simplification', icon: '🪶', badgeClass: 'badge-custom' },
+  { id: 'resilience', label: 'Resilience', icon: '🛡️', badgeClass: 'rag-green' },
+  { id: 'ktlo', label: 'KTLO', icon: '🔧', badgeClass: 'badge-standard' }
+];
+const CURRENT_QUARTER = getCurrentQuarter();
 const QUARTERS = buildPlanningQuarters(5); // Current quarter + up to 5 quarters in advance (6 total)
 const RESULTS_QUARTERS = buildResultsQuarters(3); // Last 3 quarters + Current quarter (4 total)
 const STAGES = [
@@ -1001,6 +1021,52 @@ const SOPS = {
   'sop_rel_canary': { id: 'sop_rel_canary', code: 'SOP-SQ-REL', title: 'Progressive Canary Rollout & 14-Day Review', docUrl: 'https://docs.pdlc-compass.org/display/PDLC/Canary+Rollout+and+Outcome+Review', purpose: 'Ship safely and measure real customer outcomes at Day 14.', steps: ['Ramp 5% → 25% → 100%.', 'Watch SLOs.', 'Run Day-14 Outcome Review.'], checklist: ['Outcome OKR measured'] }
 };
 
+const DEFAULT_RETROSPECTIVE_EVENTS = {
+  portfolio: { name: 'Portfolio Inspect & Adapt Retrospective', cadence: 'Quarterly', purpose: 'Review Portfolio Ways of Working across all 7 stages, prune governance weight, and verify action impact.', docUrl: 'https://docs.pdlc-compass.org/events/portfolio-retrospective', link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' } },
+  lab: { name: 'Journey Lab Inspect & Adapt Retrospective', cadence: 'Monthly', purpose: 'Inspect cross-domain flow across all 7 stages and simplify handoffs.', docUrl: 'https://docs.pdlc-compass.org/events/lab-retrospective', link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' } },
+  domain: { name: 'Domain Ways of Working Retrospective', cadence: 'Monthly', purpose: 'Evaluate architectural contracts, quality checks, and stage flow across all 7 stages.', docUrl: 'https://docs.pdlc-compass.org/events/domain-retrospective', link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' } },
+  squad: { name: 'Squad Ways of Working Retrospective', cadence: 'Bi-Weekly', purpose: 'Inspect all 7 PDLC stages, retire friction, and track verified improvement impact.', docUrl: 'https://docs.pdlc-compass.org/events/squad-retrospective', link: { type: 'internal', viewId: 'healthcheck', label: 'Ways of Working Healthcheck' } }
+};
+
+function getRetrospectiveEvent(level, unit) {
+  if (unit && !unit.isDefault && unit.retrospectiveEvent) return unit.retrospectiveEvent;
+  if (state.defaultRetrospectiveEvents && state.defaultRetrospectiveEvents[level]) return state.defaultRetrospectiveEvents[level];
+  return DEFAULT_RETROSPECTIVE_EVENTS[level] || DEFAULT_RETROSPECTIVE_EVENTS.squad;
+}
+
+function agileEventLinkHtml(ev) {
+  if (!ev) return '';
+  const parts = [];
+  if (ev.docUrl) {
+    parts.push(`<a class="doc-link" style="font-size:10px;" href="${ev.docUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📖 Event Docs</a>`);
+  }
+  if (ev.link && ev.link.type === 'internal' && ev.link.viewId) {
+    parts.push(`<button type="button" class="btn btn-secondary btn-xs" style="padding:1px 6px;font-size:10px;" onclick="event.stopPropagation(); navigateTo('${ev.link.viewId}')">↗ ${ev.link.label || ev.link.viewId}</button>`);
+  } else if (ev.link && ev.link.type === 'external' && ev.link.url) {
+    parts.push(`<a class="doc-link" style="font-size:10px;" href="${ev.link.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔗 ${ev.link.label || 'Supporting Event Page'}</a>`);
+  }
+  return parts.join(' ');
+}
+
+function buildRetrospectiveBannerHtml(level, unit, editable) {
+  const retro = getRetrospectiveEvent(level, unit);
+  return `
+    <div class="card" style="margin-bottom:12px;border-left:4px solid var(--violet);background:var(--violet-soft);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge badge-custom">🔄 All-Stages Retrospective Event</span>
+          <strong style="font-size:13px;">${retro.name}</strong>
+          ${retro.cadence ? `<span class="badge badge-standard">${retro.cadence}</span>` : ''}
+        </div>
+        ${retro.purpose ? `<div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${retro.purpose}</div>` : ''}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${agileEventLinkHtml(retro)}
+      </div>
+    </div>
+  `;
+}
+
 function getDefaultProcedureForLevelStage(level, stageId) {
   const roles = BLUEPRINT_ROLES[level];
   const byLevel = {
@@ -1050,7 +1116,16 @@ function getDefaultProcedureForLevelStage(level, stageId) {
     else if (cfg.i.includes(r.id)) { raci[r.id] = 'I'; notes[r.id] = 'Kept informed'; }
     else { raci[r.id] = ''; notes[r.id] = ''; }
   });
-  return { name: cfg.name, sopId: cfg.sopId, docUrl: SOPS[cfg.sopId].docUrl, isCustom: false, raci, notes };
+  const defaultStageEvents = {
+    intake: { name: 'Opportunity & Demand Triage', cadence: 'Weekly', link: { type: 'internal', viewId: 'kpis', label: 'Quarterly Goals' } },
+    backlog: { name: 'Backlog Refinement & Sequencing', cadence: 'Weekly', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    ideate: { name: 'Discovery & Architecture Sync', cadence: 'Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    ready: { name: 'Three Amigos / Readiness Gate', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'run_review', label: 'Delivery Healthcheck' } },
+    in_progress: { name: 'Flow Sync / Daily Stand-Up', cadence: 'Daily', link: { type: 'internal', viewId: 'portfolio', label: 'Delivery Rollup' } },
+    done: { name: 'Demo & Release Readiness Review', cadence: 'Bi-Weekly', link: { type: 'internal', viewId: 'workitems', label: 'Delivery Reviews' } },
+    released: { name: 'Outcome & QBR Value Review', cadence: 'Per Release', link: { type: 'internal', viewId: 'qbr', label: 'QBR' } }
+  };
+  return { name: cfg.name, sopId: cfg.sopId, docUrl: SOPS[cfg.sopId].docUrl, agileEvent: defaultStageEvents[stageId], isCustom: false, raci, notes };
 }
 
 // ==================== APPLICATION STATE ====================
@@ -3429,6 +3504,62 @@ function saveKpiDocUrl(recId, idx) {
   showToast(url ? 'Saved Goal methodology documentation link!' : 'Removed Goal documentation link.');
 }
 
+// ==================== SIMPLIFICATION TRACKING ENGINE ====================
+const ACTION_WIP_LIMIT = 3;
+
+function analyzeStageProcessWeight(level, unit, stageId) {
+  const proc = getStageProcedure(level, unit, stageId);
+  const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
+  const values = Object.values(proc.raci || {});
+  const aCount = values.filter(v => v === 'A').length;
+  const rCount = values.filter(v => v === 'R').length;
+  const cCount = values.filter(v => v === 'C').length;
+  const iCount = values.filter(v => v === 'I').length;
+  const activeCount = aCount + rCount + cCount;
+  const sopStepCount = (sop.steps?.length || 0) + (sop.checklist?.length || 0);
+  const hasConsultationBloat = cCount >= 3 || (rCount + cCount >= 5);
+  const isHeavyProcess = sopStepCount >= 7 || activeCount >= 5;
+  const warnings = [];
+  if (cCount >= 3) warnings.push(`Consultation bloat (${cCount} C roles)`);
+  if (rCount + cCount >= 5) warnings.push(`High handoff load (${rCount} R + ${cCount} C)`);
+  if (sopStepCount >= 7) warnings.push(`Heavy SOP (${sopStepCount} steps/checks)`);
+  const levelRag = warnings.length >= 2 ? 'red' : warnings.length === 1 ? 'amber' : 'green';
+  return { stageId, aCount, rCount, cCount, iCount, activeCount, sopStepCount, hasConsultationBloat, isHeavyProcess, warnings, levelRag };
+}
+
+function computeUnitProcessWeightSummary(level, unit) {
+  const stages = STAGES.map(st => ({ stage: st, ...analyzeStageProcessWeight(level, unit, st.id) }));
+  const bloatedStages = stages.filter(s => s.hasConsultationBloat);
+  const heavyStages = stages.filter(s => s.isHeavyProcess);
+  const flaggedStages = stages.filter(s => s.warnings.length > 0);
+  const avgActiveRoles = +(stages.reduce((acc, s) => acc + s.activeCount, 0) / stages.length).toFixed(1);
+  return { stages, bloatedStages, heavyStages, flaggedStages, avgActiveRoles };
+}
+
+function buildProcessWeightBannerHtml(level, unit) {
+  const pw = computeUnitProcessWeightSummary(level, unit);
+  const isClean = pw.flaggedStages.length === 0;
+  return `
+    <div class="card" data-testid="process-weight-banner" style="margin-bottom:12px;border-left:4px solid ${isClean ? 'var(--green)' : 'var(--amber)'};background:${isClean ? 'var(--surface)' : 'var(--amber-bg)'};">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${metricPillHtml('wow')}
+          <strong style="font-size:13px;">🪶 Process Weight &amp; Simplification Check</strong>
+          ${isClean
+            ? ragBadgeHtml('green', `Lean · Avg ${pw.avgActiveRoles} A/R/C roles/stage`)
+            : ragBadgeHtml('amber', `${pw.flaggedStages.length} Stage${pw.flaggedStages.length === 1 ? '' : 's'} with Consultation Bloat / Heavy Weight`)}
+        </div>
+        <span style="font-size:11.5px;color:var(--text-muted);">Avg active roles (A/R/C): <strong>${pw.avgActiveRoles}</strong> · Consultation bloat threshold: ≥3 C or ≥5 R+C</span>
+      </div>
+      ${!isClean ? `
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${pw.flaggedStages.map(s => `<span class="badge rag-${s.levelRag}" title="${s.warnings.join(' · ')}">⚠️ ${s.stage.code}: ${s.warnings[0]}</span>`).join('')}
+        </div>
+      ` : `<div style="margin-top:4px;font-size:12px;color:var(--text-muted);">No consultation bloat detected across all 7 stages — keep simplifying as you go.</div>`}
+    </div>
+  `;
+}
+
 // ==================== WAYS OF WORKING: RACI GRID, ONBOARDING & AUDIT ====================
 function buildRaciGridHtml(level, unit, editable) {
   const isDefault = !!unit?.isDefault;
@@ -3440,6 +3571,8 @@ function buildRaciGridHtml(level, unit, editable) {
   const tteSt = isDefault ? null : evaluateKpiStatus(hc.tteDays, kpi.tte);
 
   return `
+    ${buildRetrospectiveBannerHtml(level, unit, editable)}
+    ${buildProcessWeightBannerHtml(level, unit)}
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:12px;">
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
         <span><span class="raci-pill raci-A" style="height:21px;font-size:11px;">A</span> <strong>Accountable</strong> (strictly 1)</span>
@@ -3470,11 +3603,12 @@ function buildRaciGridHtml(level, unit, editable) {
             ${STAGES.map(st => `<th class="stage-th"><div class="stage-code"><span>${st.code}</span></div><div style="margin-top:5px;">${isDefault ? '<span class="badge badge-approved" style="font-size:9.5px;">Standard Default</span>' : ragCompactBarCellHtml(smap[st.id])}</div><div class="stage-goal-text" style="cursor:default;">${state.stageGoals[level][st.id]}</div></th>`).join('')}
           </tr>
           <tr class="proc-row">
-            <th class="role-td" style="background:var(--primary-soft);"><div style="font-size:11px;text-transform:uppercase;color:var(--primary);font-weight:700;">Procedure & Docs</div></th>
+            <th class="role-td" style="background:var(--primary-soft);"><div style="font-size:11px;text-transform:uppercase;color:var(--primary);font-weight:700;">Procedure, SOP & Agile Event</div></th>
             ${STAGES.map(st => {
               const proc = getStageProcedure(level, unit, st.id);
               const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
-              return `<th style="cursor:${editable?'pointer':'default'};" ${editable ? `onclick="openProcedureDrawer('${st.id}', null)"` : ''}><div class="proc-name">${proc.name}</div><div class="proc-links" onclick="event.stopPropagation()">${proc.docUrl ? `<a class="doc-link" href="${proc.docUrl}" target="_blank">🔗 Documentation</a>` : ''}<a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${st.code}','${proc.docUrl||''}')">📄 SOP</a></div></th>`;
+              const ev = proc.agileEvent;
+              return `<th style="cursor:${editable?'pointer':'default'};" ${editable ? `onclick="openProcedureDrawer('${st.id}', null)"` : ''}><div class="proc-name">${proc.name}</div><div class="proc-links" onclick="event.stopPropagation()">${proc.docUrl ? `<a class="doc-link" href="${proc.docUrl}" target="_blank">🔗 Documentation</a>` : ''}<a class="doc-link" style="background:var(--violet-soft);color:var(--violet);" href="#" onclick="event.preventDefault(); openSopDrawer('${sop.id}','${st.code}','${proc.docUrl||''}')">📄 SOP</a></div>${ev ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--border);font-size:10.5px;font-weight:600;color:var(--text);">🗓️ ${ev.name}${ev.cadence ? ` <span style="color:var(--text-soft);font-weight:500;">(${ev.cadence})</span>` : ''}<div style="margin-top:3px;">${agileEventLinkHtml(ev)}</div></div>` : ''}</th>`;
             }).join('')}
           </tr>
         </thead>
@@ -3644,12 +3778,19 @@ function addDraftHealthcheckAction() {
   const txtEl = document.getElementById('newHcActText');
   const txt = (txtEl?.value || '').trim();
   if (!txt) { showToast('Enter an improvement action description first.'); return; }
+  const selected = getSelectedHealthcheckTeam();
+  const openCarried = selected ? state.improvementActions.filter(a => a.level === selected.level && a.unitId === selected.unit.id && a.status !== 'done').length : 0;
+  const nextTotalOpen = openCarried + state.draftHealthcheckActions.length + 1;
   const stageId = document.getElementById('newHcActStage')?.value || 'ideate';
   const owner = (document.getElementById('newHcActOwner')?.value || '').trim() || 'Team Lead';
   const targetDate = document.getElementById('newHcActDate')?.value || '2026-12-15';
   state.draftHealthcheckActions.push({ id: 'dact_' + Date.now(), stageId, text: txt, owner, targetDate, status: 'open' });
   render();
-  showToast('Added improvement action to this healthcheck.');
+  if (nextTotalOpen > ACTION_WIP_LIMIT) {
+    showToast(`Added action — ⚠️ Action WIP Guard: ${nextTotalOpen} open actions exceed the recommended max of ${ACTION_WIP_LIMIT}. Finish or close existing actions first.`);
+  } else {
+    showToast('Added improvement action to this healthcheck.');
+  }
 }
 function removeDraftHealthcheckAction(idx) {
   state.draftHealthcheckActions.splice(idx, 1);
@@ -3657,8 +3798,15 @@ function removeDraftHealthcheckAction(idx) {
 }
 function toggleExistingImprovementAction(actId, done) {
   const a = state.improvementActions.find(x => x.id === actId);
-  if (a) a.status = done ? 'done' : 'open';
+  if (a) {
+    a.status = done ? 'done' : 'open';
+    if (done && !a.verifiedImpact) a.verifiedImpact = 'Verified during periodic healthcheck.';
+  }
   render();
+}
+function updateImprovementActionImpact(actId, val) {
+  const a = state.improvementActions.find(x => x.id === actId);
+  if (a) a.verifiedImpact = val;
 }
 
 function renderHealthcheck() {
@@ -3759,26 +3907,37 @@ function renderHealthcheck() {
     </div>
 
     <!-- IMPROVEMENT ACTIONS (CLOSES INSPECT -> ADAPT LOOP) -->
-    <div class="card" style="border-left:4px solid var(--violet);">
-      <div style="margin-bottom:12px;">
-        <h2 class="card-title">🎯 Improvement Actions (Inspect → Adapt)</h2>
-        <p class="card-sub" style="margin:0;">Review carried-forward actions from previous check-ins and log concrete next steps for Amber/Red findings.</p>
+    ${(() => {
+      const totalOpenWip = carriedActions.filter(a => a.status !== 'done').length + state.draftHealthcheckActions.length;
+      const wipExceeded = totalOpenWip > ACTION_WIP_LIMIT;
+      return `<div class="card" style="border-left:4px solid var(--violet);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div>
+          <h2 class="card-title">🎯 Improvement Actions (Inspect → Adapt)</h2>
+          <p class="card-sub" style="margin:0;">Review carried-forward actions from previous check-ins, record <strong>Verified Impact</strong> when closing actions, and respect the <strong>Action WIP Guard (≤${ACTION_WIP_LIMIT} open)</strong>.</p>
+        </div>
+        <span data-testid="action-wip-badge" class="badge ${wipExceeded ? 'rag-red' : totalOpenWip === ACTION_WIP_LIMIT ? 'rag-amber' : 'rag-green'}">Action WIP: ${totalOpenWip} / ${ACTION_WIP_LIMIT}</span>
       </div>
+      ${wipExceeded ? `<div data-testid="action-wip-warning" style="padding:8px 11px;margin-bottom:12px;border-radius:var(--radius);background:var(--red-bg);border:1px solid var(--red);color:var(--red-text);font-size:12px;font-weight:600;">⚠️ Action WIP Guard Exceeded (${totalOpenWip} open vs. recommended max ${ACTION_WIP_LIMIT}): Focus on completing and verifying impact on existing actions before adding more.</div>` : ''}
       ${carriedActions.length ? `
         <div style="margin-bottom:12px;">
           <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-soft);margin-bottom:6px;">Carried Forward from Previous Check-ins</div>
           <div class="stack" style="gap:6px;">
-            ${carriedActions.map(a => `<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);cursor:pointer;flex-wrap:wrap;">
-              <span style="display:flex;align-items:center;gap:8px;${a.status==='done'?'text-decoration:line-through;opacity:0.65;':''}">
-                <input type="checkbox" ${a.status==='done'?'checked':''} onchange="toggleExistingImprovementAction('${a.id}', this.checked)" />
-                <span class="badge badge-standard">${a.stageId.toUpperCase().replace('_',' ')}</span>
-                <strong style="font-size:12.5px;">${a.text}</strong>
-              </span>
-              <span style="font-size:11.5px;color:var(--text-soft);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span> ${a.status==='done' ? ragBadgeHtml('green','Done') : ragBadgeHtml('amber','Open')}</span>
-            </label>`).join('')}
+            ${carriedActions.map(a => `<div style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);display:flex;flex-direction:column;gap:6px;">
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;flex-wrap:wrap;">
+                <span style="display:flex;align-items:center;gap:8px;${a.status==='done'?'text-decoration:line-through;opacity:0.65;':''}">
+                  <input type="checkbox" ${a.status==='done'?'checked':''} onchange="toggleExistingImprovementAction('${a.id}', this.checked)" />
+                  <span class="badge badge-standard">${a.stageId.toUpperCase().replace('_',' ')}</span>
+                  <strong style="font-size:12.5px;">${a.text}</strong>
+                </span>
+                <span style="font-size:11.5px;color:var(--text-soft);">Owner: <strong>${a.owner}</strong> · Target: <span style="font-family:var(--mono);">${a.targetDate}</span> ${a.status==='done' ? ragBadgeHtml('green','Done · Verified') : ragBadgeHtml('amber','Open')}</span>
+              </label>
+              ${a.status === 'done' ? `<div style="display:flex;align-items:center;gap:8px;padding-left:22px;"><span style="font-size:11px;font-weight:700;color:var(--green-text);white-space:nowrap;">✓ Verified Impact:</span><input type="text" style="flex:1;font-size:11.5px;padding:4px 8px;" value="${(a.verifiedImpact || '').replace(/"/g,'&quot;')}" placeholder="Describe verified RAG/flow impact (e.g., READY turned Green, TTM -3d)..." oninput="updateImprovementActionImpact('${a.id}', this.value)" /></div>` : ''}
+            </div>`).join('')}
           </div>
         </div>
-      ` : ''}
+      ` : ''}`;
+    })()}
 
       ${state.draftHealthcheckActions.length ? `
         <div style="margin-bottom:12px;">
@@ -4016,12 +4175,189 @@ function resolveTrendsData() {
   const kpi = getTtmTteTargets(kpiAnchorLevel, kpiAnchorUnitId);
   const scopeName = scopeUnit ? scopeUnit.name : 'All Portfolios';
 
+  // Stage-to-Outcome & Stage-to-TTM Diagnostic Callouts across scoped deliverables
+  const scopedItems = state.workItems.filter(w => {
+    if (s.squadId !== 'all') return w.level === 'squad' && w.unitId === s.squadId;
+    if (s.domainId !== 'all') {
+      if (w.level === 'domain' && w.unitId === s.domainId) return true;
+      const sqIds = new Set(getSquadsForScope(s.portfolioId, s.labId, s.domainId).map(x => x.id));
+      return w.level === 'squad' && sqIds.has(w.unitId);
+    }
+    if (s.labId !== 'all') {
+      if (w.level === 'lab' && w.unitId === s.labId) return true;
+      const domIds = new Set(getDomainsForScope(s.portfolioId, s.labId).map(x => x.id));
+      const sqIds = new Set(getSquadsForScope(s.portfolioId, s.labId, 'all').map(x => x.id));
+      return (w.level === 'domain' && domIds.has(w.unitId)) || (w.level === 'squad' && sqIds.has(w.unitId));
+    }
+    if (s.portfolioId !== 'all') return getWorkItemPortfolioId(w) === s.portfolioId;
+    return true;
+  });
+  const causality = computeStageCausalityDiagnostics(scopedItems);
+
   return {
     scopeLevel, scopeUnit, scopeName,
     ragLevel, allowedRagLevels, targetUnits, isAggregated,
     stageFilter, stageObj, scopedActions,
-    series, versions, resolvedItems, kpi
+    series, versions, resolvedItems, kpi, causality
   };
+}
+
+function isStageGreenForWorkItem(w) {
+  const smap = computeStageRagMap(w.level, getWorkItemCheckRatings(w));
+  return {
+    ideateDist: smap.ideate,
+    readyDist: smap.ready,
+    ipDist: smap.in_progress,
+    ideateGreen: smap.ideate.red === 0 && smap.ideate.greenPct >= 67,
+    execGreen: smap.ready.red === 0 && smap.in_progress.red === 0 && smap.ready.greenPct >= 67 && smap.in_progress.greenPct >= 67
+  };
+}
+
+function computeStageCausalityDiagnostics(items) {
+  let greenIdeateTotal = 0, greenIdeateSuccess = 0, greenIdeateTteSum = 0;
+  let weakIdeateTotal = 0, weakIdeateSuccess = 0, weakIdeateTteSum = 0;
+  let greenExecTotal = 0, greenExecTtmSum = 0, greenExecOnTime = 0;
+  let weakExecTotal = 0, weakExecTtmSum = 0, weakExecOnTime = 0;
+
+  items.forEach(w => {
+    const idx = getStageIndex(w.currentStage || 'released');
+    const st = isStageGreenForWorkItem(w);
+    const tte = +(w.durations?.ideate || 0).toFixed(1);
+    const ttm = +((w.durations?.ideate || 0) + (w.durations?.ready || 0) + (w.durations?.in_progress || 0)).toFixed(1);
+    const outcomeMet = w.outcomeRating === 'exceeded' || w.outcomeRating === 'met';
+    const onTime = !!w.resolutionDate && (!w.dueDate || w.resolutionDate <= w.dueDate);
+
+    if (idx >= 2) {
+      if (st.ideateGreen) {
+        greenIdeateTotal++;
+        if (outcomeMet) greenIdeateSuccess++;
+        greenIdeateTteSum += tte;
+      } else {
+        weakIdeateTotal++;
+        if (outcomeMet) weakIdeateSuccess++;
+        weakIdeateTteSum += tte;
+      }
+    }
+    if (idx >= 4) {
+      if (st.execGreen) {
+        greenExecTotal++;
+        greenExecTtmSum += ttm;
+        if (onTime) greenExecOnTime++;
+      } else {
+        weakExecTotal++;
+        weakExecTtmSum += ttm;
+        if (onTime) weakExecOnTime++;
+      }
+    }
+  });
+
+  const greenIdeateHitRatePct = greenIdeateTotal ? Math.round((greenIdeateSuccess / greenIdeateTotal) * 100) : 0;
+  const weakIdeateHitRatePct = weakIdeateTotal ? Math.round((weakIdeateSuccess / weakIdeateTotal) * 100) : 0;
+  const greenExecAvgTtm = greenExecTotal ? +(greenExecTtmSum / greenExecTotal).toFixed(1) : 0;
+  const weakExecAvgTtm = weakExecTotal ? +(weakExecTtmSum / weakExecTotal).toFixed(1) : 0;
+  const ttmSavedDays = (greenExecTotal && weakExecTotal) ? +(weakExecAvgTtm - greenExecAvgTtm).toFixed(1) : 0;
+
+  return {
+    sampleCount: items.length,
+    ideateToOutcome: {
+      greenIdeateTotal, greenIdeateSuccess, greenIdeateHitRatePct,
+      weakIdeateTotal, weakIdeateSuccess, weakIdeateHitRatePct,
+      hitRateLiftPts: greenIdeateHitRatePct - weakIdeateHitRatePct,
+      greenIdeateAvgTte: greenIdeateTotal ? +(greenIdeateTteSum / greenIdeateTotal).toFixed(1) : 0,
+      weakIdeateAvgTte: weakIdeateTotal ? +(weakIdeateTteSum / weakIdeateTotal).toFixed(1) : 0,
+    },
+    execToTtm: {
+      greenExecTotal, greenExecAvgTtm,
+      greenExecOnTimePct: greenExecTotal ? Math.round((greenExecOnTime / greenExecTotal) * 100) : 0,
+      weakExecTotal, weakExecAvgTtm,
+      weakExecOnTimePct: weakExecTotal ? Math.round((weakExecOnTime / weakExecTotal) * 100) : 0,
+      ttmSavedDays,
+    }
+  };
+}
+
+function computeItemStageDiagnostic(w) {
+  const st = isStageGreenForWorkItem(w);
+  const kpi = getTtmTteTargets(w.level, w.unitId);
+  const tte = +(w.durations?.ideate || 0).toFixed(1);
+  const ttm = +((w.durations?.ideate || 0) + (w.durations?.ready || 0) + (w.durations?.in_progress || 0)).toFixed(1);
+  const tteSt = evaluateKpiStatus(tte, kpi.tte);
+  const ttmSt = evaluateKpiStatus(ttm, kpi.ttm);
+  const outcomeMet = w.outcomeRating === 'exceeded' || w.outcomeRating === 'met';
+
+  const ideateSignal = st.ideateGreen && outcomeMet ? 'green' : (!st.ideateGreen && (w.outcomeRating === 'partial' || w.outcomeRating === 'missed')) ? 'red' : 'amber';
+  const ideateCausalNote = st.ideateGreen && outcomeMet
+    ? `Green IDEATE discovery (${st.ideateDist.greenPct}% Green, TTE ${tte}d vs ≤${kpi.tte.goal}d goal) validated customer value upfront and directly drove a ${w.outcomeRating.toUpperCase()} outcome.`
+    : !st.ideateGreen && (w.outcomeRating === 'partial' || w.outcomeRating === 'missed')
+      ? `Amber/Red IDEATE discovery (${st.ideateDist.greenPct}% Green, TTE ${tte}d) left assumptions unvalidated early, contributing to a ${w.outcomeRating.toUpperCase()} outcome.`
+      : st.ideateGreen
+        ? `Green IDEATE discovery (${st.ideateDist.greenPct}% Green, TTE ${tte}d) established a clear hypothesis while outcome verification is ${w.outcomeRating.replace('_',' ')}.`
+        : `Amber/Red IDEATE discovery (${st.ideateDist.greenPct}% Green, TTE ${tte}d) signals discovery friction that required downstream compensation.`;
+
+  const ttmSignal = st.execGreen && ttmSt.rag === 'green' ? 'green' : (!st.execGreen && ttmSt.rag !== 'green') ? 'red' : 'amber';
+  const ttmCausalNote = st.execGreen && ttmSt.rag === 'green'
+    ? `Green READY (${st.readyDist.greenPct}%G) & IN PROGRESS (${st.ipDist.greenPct}%G) discipline kept flow fast at TTM ${ttm}d (beating ≤${kpi.ttm.goal}d goal).`
+    : !st.execGreen && ttmSt.rag !== 'green'
+      ? `Gaps in READY (${st.readyDist.greenPct}%G, ${st.readyDist.red}R) or IN PROGRESS (${st.ipDist.greenPct}%G, ${st.ipDist.red}R) inflated build rework and pushed TTM to ${ttm}d (above ≤${kpi.ttm.goal}d goal).`
+      : `READY (${st.readyDist.greenPct}%G) & IN PROGRESS (${st.ipDist.greenPct}%G) execution resulted in TTM ${ttm}d (${ttmSt.label} vs ≤${kpi.ttm.goal}d goal).`;
+
+  return {
+    ideateGreenPct: st.ideateDist.greenPct,
+    ideateSignal,
+    ideateCausalNote,
+    readyGreenPct: st.readyDist.greenPct,
+    inProgressGreenPct: st.ipDist.greenPct,
+    ttmSignal,
+    ttmCausalNote,
+    tte, ttm,
+    tteGoal: kpi.tte.goal,
+    ttmGoal: kpi.ttm.goal
+  };
+}
+
+function buildStageCausalityCalloutHtml(causality, series) {
+  const io = causality.ideateToOutcome;
+  const et = causality.execToTtm;
+  const firstPt = series && series.length > 1 ? series[0] : null;
+  const latestPt = series && series.length > 1 ? series[series.length - 1] : null;
+  const longitudinalNote = (firstPt && latestPt)
+    ? `Longitudinal trajectory: as standard Green RAG shifted from <strong>${firstPt.dist.greenPct}% → ${latestPt.dist.greenPct}%</strong>, TTM moved from <strong>${firstPt.ttmDays}d → ${latestPt.ttmDays}d</strong> and TTE moved from <strong>${firstPt.tteDays}d → ${latestPt.tteDays}d</strong>.`
+    : '';
+
+  return `
+    <div class="card metric-section-wow" data-testid="stage-causality-callout" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${metricPillHtml('wow')}
+          ${metricPillHtml('delivery')}
+          ${metricPillHtml('goals')}
+          <h3 class="card-title" style="margin:0;">🔬 Stage-to-Outcome &amp; Stage-to-TTM Causality Diagnostics</h3>
+        </div>
+        <span class="badge badge-standard">${causality.sampleCount} scoped deliverables analyzed</span>
+      </div>
+      <div class="two-col">
+        <div class="sop-box" data-testid="diagnostic-ideate-outcome" style="border-left:4px solid var(--pillar-goals);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">💡 IDEATE Quality → Outcome Success</strong>
+            ${ragBadgeHtml(io.greenIdeateHitRatePct >= io.weakIdeateHitRatePct ? 'green' : 'amber', `${io.greenIdeateHitRatePct}% vs ${io.weakIdeateHitRatePct}% Hit-Rate`)}
+          </div>
+          <div style="font-size:12.5px;line-height:1.5;color:var(--text-muted);">
+            Deliverables with <strong>Green IDEATE</strong> quality achieved <strong>Met / Exceeded</strong> outcomes <strong>${io.greenIdeateHitRatePct}%</strong> of the time (${io.greenIdeateSuccess}/${io.greenIdeateTotal}, avg TTE ${io.greenIdeateAvgTte}d), compared to <strong>${io.weakIdeateHitRatePct}%</strong> (${io.weakIdeateSuccess}/${io.weakIdeateTotal}, avg TTE ${io.weakIdeateAvgTte}d) when IDEATE was Amber/Red.
+          </div>
+        </div>
+        <div class="sop-box" data-testid="diagnostic-ready-ttm" style="border-left:4px solid var(--pillar-delivery);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:12.5px;">⚡ READY + IN PROGRESS Quality → TTM Speed</strong>
+            ${ragBadgeHtml(et.greenExecAvgTtm <= et.weakExecAvgTtm || !et.weakExecTotal ? 'green' : 'amber', `${et.greenExecAvgTtm}d vs ${et.weakExecAvgTtm}d Avg TTM`)}
+          </div>
+          <div style="font-size:12.5px;line-height:1.5;color:var(--text-muted);">
+            Deliverables with <strong>Green READY &amp; IN PROGRESS</strong> averaged <strong>${et.greenExecAvgTtm}d TTM</strong> (${et.greenExecOnTimePct}% on-time across ${et.greenExecTotal} items) vs. <strong>${et.weakExecAvgTtm}d TTM</strong> (${et.weakExecOnTimePct}% on-time across ${et.weakExecTotal} items) with Amber/Red execution${et.ttmSavedDays > 0 ? ` — <strong>${et.ttmSavedDays}d faster TTM</strong>` : ''}.
+          </div>
+        </div>
+      </div>
+      ${longitudinalNote ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-muted);">📈 ${longitudinalNote}</div>` : ''}
+    </div>
+  `;
 }
 
 function buildTrendChartSvg(td) {
@@ -4283,6 +4619,8 @@ function renderTrends() {
         </div>
       ` : ''}
     </div>
+
+    ${buildStageCausalityCalloutHtml(td.causality, series)}
 
     <!-- ACTIVE IMPROVEMENT ACTIONS (CLOSES INSPECT -> ADAPT VISIBILITY) -->
     <div class="card" style="margin-bottom:16px;border-left:4px solid var(--violet);">
@@ -4800,6 +5138,128 @@ function matchesDeliveryReviewFilter(w, filter) {
   return true;
 }
 
+// ==================== WORK MIX & OUTCOME HIT-RATE ENGINE (CONFIGURABLE + OPTION A CASCADE) ====================
+function getWorkMixCategories() {
+  if (!state.workMixCategories || !state.workMixCategories.length) {
+    state.workMixCategories = DEFAULT_WORK_MIX_CATEGORIES.map(c => ({ ...c }));
+  }
+  return state.workMixCategories;
+}
+function findWorkMixCategory(catId) {
+  if (!catId) return null;
+  const s = String(catId).trim().toLowerCase();
+  return getWorkMixCategories().find(c => c.id.toLowerCase() === s || c.label.toLowerCase() === s) || null;
+}
+function resolveKpiWorkMix(kpiId) {
+  if (!kpiId) return { category: null, source: 'Unclassified' };
+  const visited = new Set();
+  let curId = kpiId;
+  while (curId && !visited.has(curId)) {
+    visited.add(curId);
+    let found = null;
+    for (const rec of state.quarterlyKpis) {
+      const it = rec.items.find(k => k.id === curId);
+      if (it) { found = it; break; }
+    }
+    if (!found) break;
+    if (found.workMixId) {
+      const cat = findWorkMixCategory(found.workMixId);
+      if (cat) return { category: cat, source: `via Goal ${found.code}` };
+    }
+    curId = found.parentKpiRef || null;
+  }
+  return { category: null, source: 'Unclassified' };
+}
+function resolveWorkItemWorkMix(item) {
+  if (!item) return { category: null, source: 'Unclassified' };
+  // 1. Explicit assignment on the deliverable itself (e.g., Portfolio Epic or explicit override)
+  if (item.workMix) {
+    const direct = findWorkMixCategory(item.workMix);
+    if (direct) return { category: direct, source: item.level === 'portfolio' ? 'Portfolio Epic' : 'Direct Override' };
+  }
+  // 2. Option A: Primary Goal (KPI) cascade first (walking up parentKpiRef)
+  if (item.primaryKpiId) {
+    const fromKpi = resolveKpiWorkMix(item.primaryKpiId);
+    if (fromKpi.category) return fromKpi;
+  }
+  // 3. Fallback: Ancestor Portfolio Epic chain (parentWorkItemId)
+  const visited = new Set([item.id]);
+  let curParentId = item.parentWorkItemId;
+  while (curParentId && !visited.has(curParentId)) {
+    visited.add(curParentId);
+    const parent = state.workItems.find(w => w.id === curParentId);
+    if (!parent) break;
+    if (parent.workMix) {
+      const cat = findWorkMixCategory(parent.workMix);
+      if (cat) return { category: cat, source: `via ${parent.key}` };
+    }
+    if (parent.primaryKpiId) {
+      const fromParentKpi = resolveKpiWorkMix(parent.primaryKpiId);
+      if (fromParentKpi.category) return { category: fromParentKpi.category, source: `${fromParentKpi.source} (${parent.key})` };
+    }
+    curParentId = parent.parentWorkItemId;
+  }
+  return { category: null, source: 'Unclassified' };
+}
+function workMixBadgeHtml(workMix, item) {
+  const res = item ? resolveWorkItemWorkMix(item) : { category: findWorkMixCategory(workMix), source: 'Direct' };
+  if (!res.category) return `<span class="badge badge-standard" title="No Work Mix assigned via Goal or Portfolio Epic">⬜ Unclassified</span>`;
+  return `<span class="badge ${res.category.badgeClass || 'badge-standard'}" title="Work Mix: ${res.category.label} (${res.source})">${res.category.icon} ${res.category.label}</span>`;
+}
+function computeWorkMixAndOutcomeSummary(items) {
+  const cats = getWorkMixCategories();
+  const counts = {};
+  cats.forEach(c => { counts[c.id] = 0; });
+  let unclassified = 0;
+  items.forEach(w => {
+    const res = resolveWorkItemWorkMix(w);
+    if (res.category && counts[res.category.id] !== undefined) counts[res.category.id]++;
+    else unclassified++;
+  });
+  const total = items.length;
+  const breakdown = cats.map(c => ({
+    key: c.id,
+    label: c.label,
+    icon: c.icon,
+    count: counts[c.id] || 0,
+    pct: total ? Math.round(((counts[c.id] || 0) / total) * 100) : 0
+  }));
+  if (unclassified > 0) {
+    breakdown.push({ key: 'unclassified', label: 'Unclassified', icon: '⬜', count: unclassified, pct: total ? Math.round((unclassified / total) * 100) : 0 });
+  }
+  const evaluated = items.filter(w => w.outcomeRating !== 'on_track');
+  const hits = evaluated.filter(w => w.outcomeRating === 'exceeded' || w.outcomeRating === 'met').length;
+  const misses = evaluated.filter(w => w.outcomeRating === 'partial' || w.outcomeRating === 'missed').length;
+  const hitRatePct = evaluated.length ? Math.round((hits / evaluated.length) * 100) : 0;
+  return { total, breakdown, evaluatedCount: evaluated.length, hits, misses, hitRatePct };
+}
+function buildWorkMixOutcomeStripHtml(summary, title) {
+  const hitRag = summary.hitRatePct >= 75 ? 'green' : summary.hitRatePct >= 50 ? 'amber' : 'red';
+  return `
+    <div class="card metric-section-goals" data-testid="work-mix-outcome-strip" style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${metricPillHtml('goals')}
+          ${metricPillHtml('delivery')}
+          <strong style="font-size:13px;">${title || '⚖️ Outcome Hit-Rate & Work Mix Balance'}</strong>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span data-testid="outcome-hit-rate-badge" class="badge rag-${hitRag}">Outcome Hit-Rate: ${summary.hitRatePct}% (${summary.hits}/${summary.evaluatedCount} Met/Exceeded)</span>
+          <span class="badge badge-standard">${summary.total} deliverables</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:8px;">
+        ${summary.breakdown.map(b => `
+          <div style="padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-canvas);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;font-weight:700;">${b.icon} ${b.label}</span>
+            <span style="font-family:var(--mono);font-size:12px;font-weight:700;">${b.count} <span style="color:var(--text-soft);font-weight:500;">(${b.pct}%)</span></span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function buildDeliveryHierarchyRows(mode) {
   // Exact Delivery Hierarchy: Portfolio -> Portfolio Epics -> Business Epics -> Capabilities -> Features
   const ds = state.deliveryScope;
@@ -4863,6 +5323,7 @@ function buildDeliveryHierarchyRows(mode) {
                 ${deliveryLevelTag(w.level)}
                 <code style="font-size:11px;color:var(--text-soft);">${w.key}</code>
                 <strong style="cursor:pointer;" onclick="${mode==='review' ? `state.selectedWorkItemId='${w.id}'; render();` : mode==='admin' ? `openEditWorkItemDrawer('${w.id}')` : `startWorkItemCheck('${w.id}')`}">${w.title}</strong>
+                ${workMixBadgeHtml(w.workMix, w)}
                 ${stageStatusBadgeHtml(w.currentStage)}
                 ${hasKids ? `<span style="font-size:11px;color:var(--text-soft);font-weight:500;">(${kids.length} ${childLevelPlural(w.level)})</span>` : ''}
               </div>
@@ -5504,10 +5965,15 @@ function renderWorkItems() {
   const ttm = +((item.durations.ideate || 0) + (item.durations.ready || 0) + (item.durations.in_progress || 0)).toFixed(1);
   const tteSt = evaluateKpiStatus(tte, kpi.tte), ttmSt = evaluateKpiStatus(ttm, kpi.ttm);
   const primaryKpiObj = findKpiById(item.primaryKpiId);
+  const scopeCausality = computeStageCausalityDiagnostics(rawScopedItems);
+  const scopeWorkMix = computeWorkMixAndOutcomeSummary(rawScopedItems);
+  const itemDiag = computeItemStageDiagnostic(item);
 
   return `
     ${headerHtml}
     ${filterBarHtml}
+    ${buildWorkMixOutcomeStripHtml(scopeWorkMix, '⚖️ Outcome Hit-Rate & Work Mix Balance (Scoped Deliverables)')}
+    ${buildStageCausalityCalloutHtml(scopeCausality, null)}
 
     <!-- HIERARCHICAL DELIVERY TREE (MATCHES DELIVERY ROLLUP!) -->
     <div class="card metric-section-delivery" style="overflow-x:auto;margin-bottom:18px;">
@@ -5598,6 +6064,23 @@ function renderWorkItems() {
               </div>`;
             }).join('');
           })()}
+        </div>
+
+        <div class="two-col" data-testid="item-stage-diagnostic" style="margin-bottom:12px;">
+          <div class="sop-box" style="border-left:4px solid var(--pillar-goals);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <h4 style="margin:0;">💡 IDEATE → Outcome Diagnostic</h4>
+              ${ragBadgeHtml(itemDiag.ideateSignal, `IDEATE ${itemDiag.ideateGreenPct}% Green`)}
+            </div>
+            <p style="margin:0;font-size:12.5px;line-height:1.5;">${itemDiag.ideateCausalNote}</p>
+          </div>
+          <div class="sop-box" style="border-left:4px solid var(--pillar-delivery);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+              <h4 style="margin:0;">⚡ READY + IN PROGRESS → TTM Diagnostic</h4>
+              ${ragBadgeHtml(itemDiag.ttmSignal, `TTM ${itemDiag.ttm}d`)}
+            </div>
+            <p style="margin:0;font-size:12.5px;line-height:1.5;">${itemDiag.ttmCausalNote}</p>
+          </div>
         </div>
 
         <div class="two-col" style="margin-bottom:12px;">
@@ -5988,7 +6471,10 @@ function renderResultsHealthcheck() {
 // ==================== REVIEW & INSIGHTS: QUARTERLY BUSINESS REVIEW (EXECUTIVE + PRESENTATION EXPORT) ====================
 function parseQuarterLabel(qStr) {
   const m = String(qStr || '').match(/^Q([1-4])\s+(\d{4})$/);
-  if (!m) return { q: 4, year: 2026 };
+  if (!m) {
+    const now = new Date();
+    return { q: Math.floor(now.getMonth() / 3) + 1, year: now.getFullYear() };
+  }
   return { q: parseInt(m[1], 10), year: parseInt(m[2], 10) };
 }
 function shiftQuarter(qStr, delta) {
@@ -6500,6 +6986,7 @@ function renderQbr() {
       </div>
 
       <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--green-text);margin-bottom:8px;">1. Delivered Business Epics — Resolution Date in ${qbr.quarter} (${qbr.completedBusEpics.length})</div>
+      ${buildWorkMixOutcomeStripHtml(computeWorkMixAndOutcomeSummary([...qbr.completedBusEpics, ...qbr.dueUnresolvedBusEpics]), `⚖️ ${qbr.quarter} Business Epics — Outcome Hit-Rate & Work Mix`)}
       ${qbr.deliveryGroups.length ? `
         <div class="stack" style="gap:14px;">
           ${qbr.deliveryGroups.map(grp => `

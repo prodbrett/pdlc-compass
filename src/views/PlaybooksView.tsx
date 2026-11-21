@@ -2,7 +2,12 @@ import React from 'react';
 import { LEVEL_INFO, SOPS, STAGES, STANDARD_CHECKS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { getEffectiveRolesForUnit, getStageProcedure, resolveSingleTeamSelection } from '@/domain/orgHelpers';
-import { LevelTag, SingleTeamPickerCard } from '@/components/common/Badges';
+import {
+  AgileEventLinkButton,
+  LevelTag,
+  RetrospectiveEventBanner,
+  SingleTeamPickerCard,
+} from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const PlaybooksView: React.FC = () => {
@@ -77,6 +82,8 @@ export const PlaybooksView: React.FC = () => {
         </div>
       </div>
 
+      <RetrospectiveEventBanner level={level} unit={unit} editable={false} />
+
       <div className="stack">
         {shown.map(({ st, idx, proc, code, isActive }) => {
           const sop = SOPS[proc.sopId] || SOPS.sop_intake_pm;
@@ -104,6 +111,14 @@ export const PlaybooksView: React.FC = () => {
                     {code ? <span className={`raci-pill raci-${code}`}>{code}</span> : <span className="badge badge-standard">Not directly assigned</span>}
                     <span style={{ color: 'var(--text-muted)' }}>{proc.notes[role.id] || ''}</span>
                   </div>
+                  {proc.agileEvent && (
+                    <div style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginTop: 6 }}>
+                      <strong>🗓️ Key Agile Event:</strong>
+                      <span>{proc.agileEvent.name}</span>
+                      {proc.agileEvent.cadence && <span className="badge badge-standard">{proc.agileEvent.cadence}</span>}
+                      <AgileEventLinkButton event={proc.agileEvent} level={level} unit={unit} />
+                    </div>
+                  )}
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button

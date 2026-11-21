@@ -17,7 +17,7 @@ export const ResultsHealthcheckView: React.FC = () => {
   const { state, updateState, showToast } = useApp();
   const s = state.scope;
   const q = state.resultsQuarter;
-  const qIdx = RESULTS_QUARTERS.indexOf(q as (typeof RESULTS_QUARTERS)[number]);
+  const qIdx = RESULTS_QUARTERS.indexOf(q);
   const prevQ = qIdx > 0 ? RESULTS_QUARTERS[qIdx - 1] : null;
 
   const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter((p) => p.id === s.portfolioId);
@@ -232,21 +232,24 @@ export const ResultsHealthcheckView: React.FC = () => {
 
           return (
             <div key={cardKey} className="card">
-              <div
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', marginBottom: collapsed ? 0 : 10 }}
+              <button
+                type="button"
+                className="collapsible-card-btn"
+                aria-expanded={!collapsed}
+                style={{ marginBottom: collapsed ? 0 : 10 }}
                 onClick={() => updateState((p) => ({ ...p, resultsCollapsedCards: { ...p.resultsCollapsedCards, [cardKey]: !collapsed } }))}
               >
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <span>{collapsed ? '▶' : '▼'}</span>
+                <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <span aria-hidden="true">{collapsed ? '▶' : '▼'}</span>
                   <LevelTag level={ownerType} />
                   <strong>{owner.name}</strong>
-                </div>
-                <div style={{ display: 'flex', gap: 5 }}>
+                </span>
+                <span style={{ display: 'flex', gap: 5 }}>
                   <span className="badge rag-green">{tStats.green}G</span>
                   <span className="badge rag-amber">{tStats.amber}A</span>
                   <span className="badge rag-red">{tStats.red}R</span>
-                </div>
-              </div>
+                </span>
+              </button>
 
               {!collapsed && (
                 <table className="data-table" data-testid="results-team-table">
@@ -281,6 +284,7 @@ export const ResultsHealthcheckView: React.FC = () => {
                               <input
                                 type="number"
                                 step="0.1"
+                                aria-label={`Actual value for ${k.code}`}
                                 data-testid={liveAuto !== null ? 'results-auto-input' : undefined}
                                 style={{ width: 78 }}
                                 value={act ?? ''}

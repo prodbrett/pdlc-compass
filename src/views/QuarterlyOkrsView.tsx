@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { BaseOrgUnit, OrgLevel, QuarterlyKpiItem, QuarterlyKpiRecord } from '@/types/pdlc';
-import { QUARTERS } from '@/data/framework';
+import { DEFAULT_WORK_MIX_CATEGORIES, QUARTERS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
 import { evaluateKpiStatus, formatKpiVal } from '@/domain/qualityModel';
 import { getDomainsForScope, getLabsForPortfolio, getSquadsForScope } from '@/domain/orgHelpers';
@@ -12,12 +12,16 @@ import {
   isAutoDerivedKpiCode,
   isManualOverrideOnAutoKpi,
 } from '@/domain/kpiEngine';
+import { getWorkMixCategories, resolveKpiWorkMix } from '@/domain/workItemEngine';
 import { downloadCsvFile, exportQuarterlyGoalsCsv } from '@/domain/configCsvEngine';
 import { LevelTag, OkrDocLink, RagBadge } from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const QuarterlyOkrsView: React.FC = () => {
   const { state, updateState, navigateTo, openDrawer, showToast } = useApp();
+  const [newCatIcon, setNewCatIcon] = useState('🏷️');
+  const [newCatLabel, setNewCatLabel] = useState('');
+  const workMixCats = getWorkMixCategories(state);
   const s = state.scope;
   const scopedPfs = s.portfolioId === 'all' ? state.portfolios : state.portfolios.filter((p) => p.id === s.portfolioId);
   const scopedLabs = s.labId !== 'all' ? state.journeyLabs.filter((l) => l.id === s.labId) : getLabsForPortfolio(state, s.portfolioId);
@@ -32,7 +36,7 @@ export const QuarterlyOkrsView: React.FC = () => {
   ];
   const visibleTargets =
     state.kpiLevelFilter === 'all' ? allTargets : allTargets.filter((t) => t.ownerType === state.kpiLevelFilter);
-  const isFutureQuarter = QUARTERS.indexOf(state.activeQuarter as (typeof QUARTERS)[number]) > 0;
+  const isFutureQuarter = QUARTERS.indexOf(state.activeQuarter) > 0;
 
   const scopedKpiIds = new Set<string>();
   allTargets.forEach(({ ownerType, owner }) => {
@@ -51,7 +55,7 @@ export const QuarterlyOkrsView: React.FC = () => {
     ownerType: OrgLevel,
     ownerId: string,
     code: string,
-    field: 'goal' | 'minExpected' | 'parentKpiRef',
+    field: 'goal' | 'minExpected' | 'parentKpiRef' | 'workMixId',
     value: string | number | null
   ) => {
     updateState((prev) => {
@@ -69,6 +73,50 @@ export const QuarterlyOkrsView: React.FC = () => {
       };
     });
     showToast('Updated Quarterly Goal.');
+  };
+
+  const addWorkMixCategory = () => {
+    const cleanLabel = newCatLabel.trim();
+    if (!cleanLabel) return;
+    const baseId = cleanLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || `cat_${Date.now()}`;
+    const id = workMixCats.some((c) => c.id === baseId) ? `${baseId}_${Date.now()}` : baseId;
+    const icon = newCatIcon.trim() || '🏷️';
+    updateState((prev) => ({
+      ...prev,
+      workMixCategories: [
+        ...getWorkMixCategories(prev),
+        { id, label: cleanLabel, icon, badgeClass: 'badge-custom' },
+      ],
+    }));
+    setNewCatLabel('');
+    setNewCatIcon('🏷️');
+    showToast(`Added Work Mix category "${icon} ${cleanLabel}".`);
+  };
+
+  const renameWorkMixCategory = (id: string, nextLabel: string) => {
+    updateState((prev) => ({
+      ...prev,
+      workMixCategories: getWorkMixCategories(prev).map((c) =>
+        c.id === id ? { ...c, label: nextLabel } : c
+      ),
+    }));
+  };
+
+  const removeWorkMixCategory = (id: string) => {
+    if (workMixCats.length <= 1) return;
+    updateState((prev) => ({
+      ...prev,
+      workMixCategories: getWorkMixCategories(prev).filter((c) => c.id !== id),
+    }));
+    showToast('Removed Work Mix category.');
+  };
+
+  const resetWorkMixCategories = () => {
+    updateState((prev) => ({
+      ...prev,
+      workMixCategories: DEFAULT_WORK_MIX_CATEGORIES.map((c) => ({ ...c })),
+    }));
+    showToast('Restored default Work Mix categories.');
   };
 
   const deleteOkrItem = (ownerType: OrgLevel, ownerId: string, kpiItem: QuarterlyKpiItem) => {
@@ -130,6 +178,7 @@ export const QuarterlyOkrsView: React.FC = () => {
 
     const renderBranch = (node: Node, depth: number): React.ReactNode => {
       const kids = childMap.get(node.k.id) || [];
+      const wmRes = resolveKpiWorkMix(state, node.k.id);
       return (
         <React.Fragment key={node.k.id}>
           <div style={{ marginLeft: depth * 24, padding: '8px 12px', border: '1px solid var(--border)', borderRadius: 3, marginBottom: 6, background: depth === 0 ? 'var(--row-pf-bg)' : 'var(--surface)' }}>
@@ -139,6 +188,14 @@ export const QuarterlyOkrsView: React.FC = () => {
                 <strong>{node.owner.name}</strong>
                 <span className="badge badge-standard">{node.k.code}</span>
                 <span>{node.k.name}</span>
+                {wmRes.category && (
+                  <span
+                    className={`badge ${wmRes.category.badgeClass || 'badge-standard'}`}
+                    title={wmRes.inherited ? `Inherited from Goal ${wmRes.sourceKpiCode}` : 'Assigned directly'}
+                  >
+                    {wmRes.category.icon} {wmRes.category.label}
+                  </span>
+                )}
                 <OkrDocLink docUrl={node.k.docUrl} />
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -257,6 +314,77 @@ export const QuarterlyOkrsView: React.FC = () => {
         </div>
       </div>
 
+      {/* Configurable Work Mix Categories Card */}
+      <div className="card" data-testid="work-mix-config-card" style={{ marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+          <div>
+            <strong style={{ fontSize: 13 }}>⚖️ Configurable Work Mix Categories</strong>
+            <div style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
+              Assign categories once at the <strong>Portfolio Goal</strong> or <strong>Portfolio Epic</strong> level — child Goals and Deliverables inherit automatically (Primary Goal takes precedence over Portfolio Epic).
+            </div>
+          </div>
+          <button type="button" className="btn btn-ghost btn-xs" onClick={resetWorkMixCategories}>
+            ↺ Reset Defaults
+          </button>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+          {workMixCats.map((cat) => (
+            <div
+              key={cat.id}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                padding: '3px 6px',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
+                background: 'var(--bg-canvas)',
+              }}
+            >
+              <span>{cat.icon}</span>
+              <input
+                type="text"
+                aria-label={`Category label ${cat.id}`}
+                value={cat.label}
+                onChange={(e) => renameWorkMixCategory(cat.id, e.target.value)}
+                style={{ width: 115, padding: '2px 5px', fontSize: 12 }}
+              />
+              {workMixCats.length > 1 && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  title={`Remove ${cat.label}`}
+                  onClick={() => removeWorkMixCategory(cat.id)}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input
+            type="text"
+            aria-label="New category icon"
+            value={newCatIcon}
+            onChange={(e) => setNewCatIcon(e.target.value)}
+            style={{ width: 46, textAlign: 'center', fontSize: 12 }}
+            placeholder="🏷️"
+          />
+          <input
+            type="text"
+            aria-label="New Work Mix Category Name"
+            value={newCatLabel}
+            onChange={(e) => setNewCatLabel(e.target.value)}
+            style={{ width: 210, fontSize: 12 }}
+            placeholder="e.g., Regulatory / Compliance"
+          />
+          <button type="button" className="btn btn-secondary btn-xs" onClick={addWorkMixCategory}>
+            + Add Category
+          </button>
+        </div>
+      </div>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <div className="seg">
@@ -306,6 +434,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                     <tr>
                       <th>Goal</th>
                       <th>{ownerType !== 'portfolio' ? 'Maps to Parent Goal' : 'Child Alignment'}</th>
+                      <th>Work Mix</th>
                       <th>Goal</th>
                       <th>Min Expected</th>
                       <th>{isFutureQuarter ? 'Quarter Status' : 'Current Actual'}</th>
@@ -321,6 +450,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                       const st = !isFutureQuarter && act !== null ? evaluateKpiStatus(act, k) : null;
                       const children = getAlignedChildrenForKpi(state, k.id, state.activeQuarter);
                       const isOrphan = ownerType !== 'portfolio' && (!k.parentKpiRef || !scopedKpiIds.has(k.parentKpiRef));
+                      const inheritedWm = k.parentKpiRef ? resolveKpiWorkMix(state, k.parentKpiRef) : null;
                       return (
                         <tr key={k.id}>
                           <td>
@@ -347,8 +477,30 @@ export const QuarterlyOkrsView: React.FC = () => {
                             )}
                           </td>
                           <td>
+                            <select
+                              aria-label={`Work Mix for ${k.code}`}
+                              value={k.workMixId || ''}
+                              onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'workMixId', e.target.value || null)}
+                              style={{ maxWidth: 165 }}
+                            >
+                              <option value="">
+                                {ownerType === 'portfolio'
+                                  ? '— Unassigned —'
+                                  : inheritedWm?.category
+                                    ? `✨ Inherit (${inheritedWm.category.icon} ${inheritedWm.category.label})`
+                                    : '✨ Inherit (Unclassified)'}
+                              </option>
+                              {workMixCats.map((cat) => (
+                                <option key={cat.id} value={cat.id}>
+                                  {cat.icon} {cat.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
                             <input
                               type="number"
+                              aria-label={`Goal target for ${k.code}`}
                               style={{ width: 72 }}
                               value={k.goal}
                               onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'goal', parseFloat(e.target.value) || 0)}
@@ -357,6 +509,7 @@ export const QuarterlyOkrsView: React.FC = () => {
                           <td>
                             <input
                               type="number"
+                              aria-label={`Minimum expected for ${k.code}`}
                               style={{ width: 72 }}
                               value={k.minExpected}
                               onChange={(e) => updateKpiField(ownerType, owner.id, k.code, 'minExpected', parseFloat(e.target.value) || 0)}

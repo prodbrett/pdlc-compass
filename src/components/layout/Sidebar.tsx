@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { ViewId } from '@/types/pdlc';
 import type { MetricPillarKey } from '@/components/ui/MetricPillar';
 import { useApp } from '@/state/AppContext';
@@ -50,12 +50,19 @@ export const Sidebar: React.FC = () => {
     resetDemoData,
   } = useApp();
 
+  const [forceOpen, setForceOpen] = useState(false);
+
   const toggleSidebar = () => {
-    updateState((prev) => ({ ...prev, sidebarCollapsed: !prev.sidebarCollapsed }));
+    const nextCollapsed = !state.sidebarCollapsed;
+    setForceOpen(!nextCollapsed);
+    updateState((prev) => ({ ...prev, sidebarCollapsed: nextCollapsed }));
   };
 
   return (
-    <aside className={`sidebar${state.sidebarCollapsed ? ' collapsed' : ''}`} id="appSidebar">
+    <aside
+      className={`sidebar${state.sidebarCollapsed ? ' collapsed' : ''}${forceOpen ? ' force-open' : ''}`}
+      id="appSidebar"
+    >
       <div className="brand">
         <div className="brand-icon">PC</div>
         <div className="brand-text">
@@ -122,6 +129,8 @@ export const Sidebar: React.FC = () => {
             key={item.view}
             type="button"
             data-view={item.view}
+            title={item.label}
+            aria-current={state.view === item.view ? 'page' : undefined}
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >
@@ -157,6 +166,8 @@ export const Sidebar: React.FC = () => {
             key={item.view}
             type="button"
             data-view={item.view}
+            title={item.label}
+            aria-current={state.view === item.view ? 'page' : undefined}
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >
@@ -181,6 +192,8 @@ export const Sidebar: React.FC = () => {
             key={item.view}
             type="button"
             data-view={item.view}
+            title={item.label}
+            aria-current={state.view === item.view ? 'page' : undefined}
             className={`nav-btn${state.view === item.view ? ' active' : ''}`}
             onClick={() => navigateTo(item.view)}
           >

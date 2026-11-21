@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { ViewId } from '@/types/pdlc';
 import { LEVEL_INFO } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
@@ -26,6 +26,7 @@ const QUICK_JUMP_VIEWS: Array<{ id: ViewId; icon: string; title: string; sub: st
 export const QuickJumpModal: React.FC = () => {
   const { state, quickJumpOpen, setQuickJumpOpen, navigateTo, setScope, openDeliveryReviewForItem } = useApp();
   const [query, setQuery] = useState('');
+  const [activeIdx, setActiveIdx] = useState(0);
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,6 +98,29 @@ export const QuickJumpModal: React.FC = () => {
     return catalog.filter((c) => c.search.includes(q)).slice(0, 18);
   }, [query, state, navigateTo, setScope, openDeliveryReviewForItem]);
 
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [query, quickJumpOpen]);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setQuickJumpOpen(false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIdx((prev) => (items.length ? (prev + 1) % items.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIdx((prev) => (items.length ? (prev - 1 + items.length) % items.length : 0));
+    } else if (e.key === 'Enter' && items[activeIdx]) {
+      e.preventDefault();
+      const target = items[activeIdx];
+      setQuickJumpOpen(false);
+      setQuery('');
+      target.run();
+    }
+  };
+
   return (
     <div
       className={`qj-backdrop${quickJumpOpen ? ' open' : ''}`}
@@ -108,12 +132,19 @@ export const QuickJumpModal: React.FC = () => {
       }}
     >
       {quickJumpOpen && (
-        <div className="qj-modal" role="dialog" aria-label="Quick Jump">
+        <div
+          className="qj-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quick Jump"
+          onKeyDown={handleKeyDown}
+        >
           <div className="qj-head">
-            <span>🔍</span>
+            <span aria-hidden="true">🔍</span>
             <input
               type="text"
               autoFocus
+              aria-label="Quick Jump search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Jump to view, Portfolio, Lab, Domain, Squad, deliverable key (e.g. PUR-44), or Goal..."
@@ -124,11 +155,12 @@ export const QuickJumpModal: React.FC = () => {
           </div>
           <div className="qj-list">
             {items.length ? (
-              items.map((it) => (
+              items.map((it, idx) => (
                 <button
                   key={it.key}
                   type="button"
-                  className="qj-item"
+                  className={`qj-item${idx === activeIdx ? ' active' : ''}`}
+                  onMouseEnter={() => setActiveIdx(idx)}
                   onClick={() => {
                     setQuickJumpOpen(false);
                     setQuery('');

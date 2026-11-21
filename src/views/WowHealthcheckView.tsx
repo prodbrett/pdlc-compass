@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 import type { RagScore, StageId } from '@/types/pdlc';
 import { LEVEL_INFO, STAGES, STANDARD_CHECKS } from '@/data/framework';
 import { useApp } from '@/state/AppContext';
-import { computeStageRagMap, computeStandardRagDist } from '@/domain/qualityModel';
+import { ACTION_WIP_LIMIT, computeStageRagMap, computeStandardRagDist } from '@/domain/qualityModel';
 import { getLatestHealthcheck, resolveSingleTeamSelection } from '@/domain/orgHelpers';
 import { LevelTag, RagBadge, RagDistLozenges, SingleTeamPickerCard } from '@/components/common/Badges';
 import { MetricPillarPill } from '@/components/ui/MetricPillar';
 
 export const WowHealthcheckView: React.FC = () => {
-  const { state, updateState, openDrawer, showToast, toggleImprovementAction } = useApp();
+  const { state, updateState, openDrawer, showToast, toggleImprovementAction, updateImprovementActionImpact } = useApp();
   const selected = resolveSingleTeamSelection(state, state.wowHealthcheckTeam, false);
 
   const [metaDate, setMetaDate] = useState('2026-11-19');
@@ -70,6 +70,7 @@ export const WowHealthcheckView: React.FC = () => {
 
   const addDraftAction = () => {
     if (!newActText.trim()) return;
+    const nextOpenTotal = carriedActions.filter((a) => a.status !== 'done').length + draftActions.length + 1;
     setDraftActions((prev) => [
       ...prev,
       {
@@ -81,6 +82,9 @@ export const WowHealthcheckView: React.FC = () => {
     ]);
     setNewActText('');
     setNewActOwner('');
+    if (nextOpenTotal > ACTION_WIP_LIMIT) {
+      showToast(`Action WIP Guard: ${nextOpenTotal} open actions exceed recommended max of ${ACTION_WIP_LIMIT}.`);
+    }
   };
 
   const handleSave = () => {
@@ -288,62 +292,132 @@ export const WowHealthcheckView: React.FC = () => {
       </div>
 
       {/* Improvement Actions */}
-      <div className="card" style={{ borderLeft: '4px solid var(--violet)' }}>
-        <h2 className="card-title">🎯 Improvement Actions (Inspect → Adapt)</h2>
-        {carriedActions.length > 0 && (
-          <div style={{ marginBottom: 12 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-soft)', marginBottom: 6 }}>
-              Carried Forward from Previous Check-ins
-            </div>
-            <div className="stack" style={{ gap: 6 }}>
-              {carriedActions.map((a) => (
-                <label key={a.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-canvas)' }}>
-                  <span style={{ display: 'flex', gap: 8, alignItems: 'center', textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>
-                    <input type="checkbox" checked={a.status === 'done'} onChange={(e) => toggleImprovementAction(a.id, e.target.checked)} />
-                    <span className="badge badge-standard">{a.stageId.toUpperCase().replace('_', ' ')}</span>
-                    <strong>{a.text}</strong>
-                  </span>
-                  <span style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
-                    {a.owner} · {a.targetDate}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {draftActions.length > 0 && (
-          <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
-            {draftActions.map((a, idx) => (
-              <div key={`${a.text}_${idx}`} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', border: '1px solid var(--violet-bold)', borderRadius: 3, background: 'var(--violet-soft)' }}>
-                <span><strong>{a.stageId.toUpperCase()}</strong>: {a.text} ({a.owner} · {a.targetDate})</span>
-                <button type="button" className="btn btn-ghost btn-xs" onClick={() => setDraftActions((p) => p.filter((_, i) => i !== idx))}>✕</button>
+      {(() => {
+        const totalOpenWip = carriedActions.filter((a) => a.status !== 'done').length + draftActions.length;
+        const wipExceeded = totalOpenWip > ACTION_WIP_LIMIT;
+        return (
+          <div className="card" style={{ borderLeft: '4px solid var(--violet)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+              <div>
+                <h2 className="card-title" style={{ marginBottom: 2 }}>🎯 Improvement Actions (Inspect → Adapt)</h2>
+                <p className="card-sub" style={{ margin: 0 }}>
+                  Close actions with <strong>Verified Impact</strong> and respect the <strong>Action WIP Guard (≤{ACTION_WIP_LIMIT} open)</strong>.
+                </p>
               </div>
-            ))}
-          </div>
-        )}
+              <span
+                data-testid="action-wip-badge"
+                className={`badge ${wipExceeded ? 'rag-red' : totalOpenWip === ACTION_WIP_LIMIT ? 'rag-amber' : 'rag-green'}`}
+              >
+                Action WIP: {totalOpenWip} / {ACTION_WIP_LIMIT}
+              </span>
+            </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 130px 140px 135px auto', gap: 8, alignItems: 'end', paddingTop: 10, borderTop: '1px solid var(--border)' }}>
-          <div className="form-field" style={{ margin: 0 }}>
-            <label htmlFor="newHcActText">New Improvement Action</label>
-            <input id="newHcActText" type="text" value={newActText} onChange={(e) => setNewActText(e.target.value)} placeholder="e.g., Introduce 3-Amigos slicing before READY exit..." />
+            {wipExceeded && (
+              <div
+                data-testid="action-wip-warning"
+                style={{
+                  padding: '8px 11px',
+                  marginBottom: 12,
+                  borderRadius: 'var(--radius)',
+                  background: 'var(--red-bg)',
+                  border: '1px solid var(--red)',
+                  color: 'var(--red-text)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                ⚠️ Action WIP Guard Exceeded ({totalOpenWip} open vs. recommended max {ACTION_WIP_LIMIT}): Finish and verify impact on existing actions before adding more.
+              </div>
+            )}
+
+            {carriedActions.length > 0 && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-soft)', marginBottom: 6 }}>
+                  Carried Forward from Previous Check-ins
+                </div>
+                <div className="stack" style={{ gap: 6 }}>
+                  {carriedActions.map((a) => (
+                    <div key={a.id} style={{ padding: '8px 10px', border: '1px solid var(--border)', borderRadius: 3, background: 'var(--bg-canvas)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <label style={{ display: 'flex', justifyContent: 'space-between', gap: 8, cursor: 'pointer', flexWrap: 'wrap' }}>
+                        <span style={{ display: 'flex', gap: 8, alignItems: 'center', textDecoration: a.status === 'done' ? 'line-through' : 'none' }}>
+                          <input type="checkbox" checked={a.status === 'done'} onChange={(e) => toggleImprovementAction(a.id, e.target.checked)} />
+                          <span className="badge badge-standard">{a.stageId.toUpperCase().replace('_', ' ')}</span>
+                          <strong>{a.text}</strong>
+                        </span>
+                        <span style={{ fontSize: 11.5, color: 'var(--text-soft)' }}>
+                          {a.owner} · {a.targetDate}{' '}
+                          {a.status === 'done' ? <RagBadge rag="green" label="Done · Verified" /> : <RagBadge rag="amber" label="Open" />}
+                        </span>
+                      </label>
+                      {a.status === 'done' && (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 22 }}>
+                          <label htmlFor={`impact-${a.id}`} style={{ fontSize: 11, fontWeight: 700, color: 'var(--green-text)', whiteSpace: 'nowrap' }}>
+                            ✓ Verified Impact:
+                          </label>
+                          <input
+                            id={`impact-${a.id}`}
+                            data-testid={`verified-impact-input-${a.id}`}
+                            type="text"
+                            style={{ flex: 1, fontSize: 11.5, padding: '4px 8px' }}
+                            value={a.verifiedImpact || ''}
+                            placeholder="Describe verified RAG/flow impact (e.g., READY turned Green, TTM -3d)..."
+                            onChange={(e) => updateImprovementActionImpact(a.id, e.target.value)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {draftActions.length > 0 && (
+              <div className="stack" style={{ gap: 6, marginBottom: 12 }}>
+                {draftActions.map((a, idx) => (
+                  <div key={`${a.text}_${idx}`} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', border: '1px solid var(--violet-bold)', borderRadius: 3, background: 'var(--violet-soft)' }}>
+                    <span><strong>{a.stageId.toUpperCase()}</strong>: {a.text} ({a.owner} · {a.targetDate})</span>
+                    <button type="button" className="btn btn-ghost btn-xs" onClick={() => setDraftActions((p) => p.filter((_, i) => i !== idx))}>✕</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="hc-action-form">
+              <div className="form-field" style={{ margin: 0 }}>
+                <label htmlFor="newHcActText">New Improvement Action</label>
+                <input id="newHcActText" type="text" value={newActText} onChange={(e) => setNewActText(e.target.value)} placeholder="e.g., Introduce 3-Amigos slicing before READY exit..." />
+              </div>
+              <div className="form-field" style={{ margin: 0 }}>
+                <label htmlFor="newHcActStage">Stage</label>
+                <select id="newHcActStage" value={newActStage} onChange={(e) => setNewActStage(e.target.value as StageId)}>
+                  {STAGES.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
+                </select>
+              </div>
+              <div className="form-field" style={{ margin: 0 }}>
+                <label htmlFor="newHcActOwner">Owner</label>
+                <input id="newHcActOwner" type="text" value={newActOwner} onChange={(e) => setNewActOwner(e.target.value)} placeholder="Name..." />
+              </div>
+              <div className="form-field" style={{ margin: 0 }}>
+                <label htmlFor="newHcActDate">Target Date</label>
+                <input id="newHcActDate" type="date" value={newActDate} onChange={(e) => setNewActDate(e.target.value)} />
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={addDraftAction}>+ Add Action</button>
+            </div>
           </div>
-          <div className="form-field" style={{ margin: 0 }}>
-            <label htmlFor="newHcActStage">Stage</label>
-            <select id="newHcActStage" value={newActStage} onChange={(e) => setNewActStage(e.target.value as StageId)}>
-              {STAGES.map((s) => <option key={s.id} value={s.id}>{s.code}</option>)}
-            </select>
-          </div>
-          <div className="form-field" style={{ margin: 0 }}>
-            <label htmlFor="newHcActOwner">Owner</label>
-            <input id="newHcActOwner" type="text" value={newActOwner} onChange={(e) => setNewActOwner(e.target.value)} placeholder="Name..." />
-          </div>
-          <div className="form-field" style={{ margin: 0 }}>
-            <label htmlFor="newHcActDate">Target Date</label>
-            <input id="newHcActDate" type="date" value={newActDate} onChange={(e) => setNewActDate(e.target.value)} />
-          </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={addDraftAction}>+ Add Action</button>
+        );
+      })()}
+
+      <div className="sticky-save-bar" data-testid="sticky-save-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
+          <strong>{unit.name}</strong>
+          <RagDistLozenges dist={stdDist} />
+          {draftActions.length > 0 && (
+            <span className="badge badge-custom">+{draftActions.length} new action{draftActions.length === 1 ? '' : 's'}</span>
+          )}
         </div>
+        <button type="button" className="btn btn-primary btn-sm" onClick={handleSave}>
+          💾 Save Changes
+        </button>
       </div>
     </div>
   );

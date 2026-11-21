@@ -15,6 +15,7 @@ const PersistedSchema = z.object({
   blueprintRoles: z.record(z.any()).optional(),
   stageGoals: z.record(z.any()),
   defaultStageProcedures: z.record(z.any()),
+  defaultRetrospectiveEvents: z.record(z.any()).optional(),
   defaultWowVersionNames: z.record(z.string()),
   quarterlyKpis: z.array(z.any()),
   healthchecks: z.array(z.any()),
@@ -23,6 +24,7 @@ const PersistedSchema = z.object({
   workItems: z.array(z.any()),
   improvementActions: z.array(z.any()),
   resultsSnapshots: z.array(z.any()),
+  workMixCategories: z.array(z.any()).optional(),
 });
 
 export function persistStateToStorage(state: AppState): void {
@@ -37,6 +39,7 @@ export function persistStateToStorage(state: AppState): void {
       blueprintRoles: state.blueprintRoles,
       stageGoals: state.stageGoals,
       defaultStageProcedures: state.defaultStageProcedures,
+      defaultRetrospectiveEvents: state.defaultRetrospectiveEvents,
       defaultWowVersionNames: state.defaultWowVersionNames,
       quarterlyKpis: state.quarterlyKpis,
       healthchecks: state.healthchecks,
@@ -45,6 +48,7 @@ export function persistStateToStorage(state: AppState): void {
       workItems: state.workItems,
       improvementActions: state.improvementActions,
       resultsSnapshots: state.resultsSnapshots,
+      workMixCategories: state.workMixCategories,
     };
     localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
   } catch {
@@ -69,6 +73,7 @@ export function hydrateStateFromStorage(baseState: AppState): AppState {
       blueprintRoles: d.blueprintRoles || baseState.blueprintRoles,
       stageGoals: d.stageGoals,
       defaultStageProcedures: d.defaultStageProcedures,
+      defaultRetrospectiveEvents: d.defaultRetrospectiveEvents || baseState.defaultRetrospectiveEvents,
       defaultWowVersionNames: d.defaultWowVersionNames,
       quarterlyKpis: d.quarterlyKpis,
       healthchecks: d.healthchecks,
@@ -77,6 +82,10 @@ export function hydrateStateFromStorage(baseState: AppState): AppState {
       workItems: d.workItems,
       improvementActions: d.improvementActions,
       resultsSnapshots: d.resultsSnapshots,
+      workMixCategories:
+        d.workMixCategories && d.workMixCategories.length > 0
+          ? d.workMixCategories
+          : baseState.workMixCategories,
     };
     const active = getActiveUser(hydrated);
     return active.kind === 'roster' ? applyUserAutoFilter(hydrated, active) : hydrated;
